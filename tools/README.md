@@ -85,7 +85,7 @@ export default ({ line, dashes, dot, block }) => ({
 ```
 
 - `area` is the group on the dashboard, such as Testing or Design. Write it in English and use the same word in every language of the subject. Reuse an area that exists when it fits.
-- `summary` is shown on the dashboard card, in the language of the first edition (English if there is one). Without it, the card uses `description`.
+- `summary` is written in the language of its own edition. The dashboard card shows the English `summary` when the subject has an English version, and the Sinhala one only when it has no English version. Without it, the card uses `description`.
 - `short` is the label on the home page map. Keep it to one to three words.
 - A line in `about` can have links, written as `[text](https://...)`.
 - `art` is a small drawing that shows the idea of the topic, 600 wide and 300 high. The helpers are explained in `lib\art.mjs`.
