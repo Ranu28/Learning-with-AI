@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Goals: SLI, SLO and SLA | Performance Testing Notes</title>
+<meta name="description" content="Decide what &quot;fast enough&quot; means before the test. Otherwise nobody can say whether it passed.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA" aria-current="page">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">5</span> Goals: SLI, SLO and SLA</h1><p>Decide what "fast enough" means <em>before</em> the test. Otherwise nobody can say whether it passed.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 110H590"/><circle class="pop fill" style="--i:0" cx="40" cy="200" r="15"/><circle class="pop fill" style="--i:1" cx="100" cy="175" r="15"/><circle class="pop fill" style="--i:2" cx="160" cy="215" r="15"/><circle class="pop fill" style="--i:3" cx="220" cy="150" r="15"/><circle class="pop fill" style="--i:4" cx="280" cy="190" r="15"/><circle class="pop fill" style="--i:5" cx="340" cy="165" r="15"/><circle class="pop fill" style="--i:6" cx="400" cy="205" r="15"/><circle class="pop" fill="#FF7A5C" style="--i:7" cx="460" cy="60" r="15"/><circle class="pop fill" style="--i:8" cx="520" cy="180" r="15"/><path class="ln dim" pathLength="1" style="--i:0" d="M40 200L100 175L160 215L220 150L280 190L340 165L400 205L460 60L520 180"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#sli-slo-and-sla">SLI, SLO and SLA</a></li><li><a href="#what-do-the-nines-mean">What do the "nines" mean?</a></li><li><a href="#real-world-scenarios">Real-world scenarios</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>"The site should be fast" is not a goal, because two people can look at the same result and disagree. A pizza shop that promises "delivery within 30 minutes" has a clear goal. Everyone knows whether it was met.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Unclear</th>
+<th scope="col">Clear</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Search must be fast."</td>
+<td>"95% of searches finish within 1 second, with 600 users at the same time."</td>
+</tr>
+<tr>
+<td>"It should not crash."</td>
+<td>"Fewer than 0.1% of requests fail during a 1-hour peak test."</td>
+</tr>
+<tr>
+<td>"It must support many users."</td>
+<td>"Checkout handles 50 orders per second and stays within its speed goal."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A good goal has five parts:</strong></p>
+<ol>
+<li>Which action? <em>(checkout)</em></li>
+<li>How fast? <em>(within 2 seconds)</em></li>
+<li>For how many requests? <em>(95%)</em></li>
+<li>Under which load? <em>(600 users at the same time)</em></li>
+<li>How many errors are allowed? <em>(less than 0.1%)</em></li>
+</ol>
+<h2 id="sli-slo-and-sla">SLI, SLO and SLA</h2>
+<figure class="figure"><a href="assets/images/sli-slo-sla.png" title="Open the full-size picture"><img src="assets/images/sli-slo-sla.png" alt="Three boxes: SLI is the measurement, SLO is the target, SLA is the contract" width="1300" height="468" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Term</th>
+<th scope="col">Full name</th>
+<th scope="col">Simple meaning</th>
+<th scope="col">Pizza example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SLI</strong></td>
+<td>Service Level Indicator</td>
+<td>What we measured</td>
+<td>"96% of pizzas arrived within 30 minutes."</td>
+</tr>
+<tr>
+<td><strong>SLO</strong></td>
+<td>Service Level Objective</td>
+<td>The target we set for ourselves</td>
+<td>"We aim for 95%."</td>
+</tr>
+<tr>
+<td><strong>SLA</strong></td>
+<td>Service Level Agreement</td>
+<td>A promise to customers, with a penalty</td>
+<td>"If it is late, your pizza is free."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Quick trick:</strong> ask, "What happens if we miss it?" If the answer is a penalty, it is an SLA. If not, it is probably an SLO.</p>
+<p>Teams usually make the SLO stricter than the SLA. That way they get an early warning before the contract is broken.</p>
+<h2 id="what-do-the-nines-mean">What do the "nines" mean?</h2>
+<p>Availability is the share of time that a service works. Small differences in the number are large differences in real life:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Availability</th>
+<th scope="col">Allowed downtime in a 30-day month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td>7 hours 12 minutes</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>43 minutes</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td>22 minutes</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>4 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each extra nine is much harder and more expensive to reach. Choose what your users really need.</p>
+<h2 id="real-world-scenarios">Real-world scenarios</h2>
+<section class="incident case" aria-labelledby="amazon-ec2-an-sla-with-real-penalties"><div class="when"><span>Case study</span></div><div class="what"><h3 id="amazon-ec2-an-sla-with-real-penalties">Amazon EC2: an SLA with real penalties</h3><p class="fact "><b>What it is</b> Amazon rents servers through a service called EC2. Its public agreement promises at least 99.99% monthly uptime for customers who spread their servers over more than one location in a region.</p><p class="fact "><b>What happens if they miss it</b> Customers can claim part of their bill back as credit.</p><div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Monthly uptime</th>
+<th scope="col">Credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below 99.99%</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Below 99.0%</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>Below 95.0%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div><p class="fact lesson"><b>Lesson</b> An SLA turns performance into money. Also read the details: here the customer has to <em>ask</em> for the credit, and it does not cover the business the customer lost.</p><p class="fact source"><b>Source</b> <a href="https://aws.amazon.com/compute/sla/" target="_blank" rel="noopener">Amazon Compute SLA</a> (version dated 25 May 2022)</p></div></section>
+
+
+
+<section class="incident good" aria-labelledby="google-switches-off-its-own-service-on-purpose"><div class="when"><span>Done well</span></div><div class="what"><h3 id="google-switches-off-its-own-service-on-purpose">Google switches off its own service on purpose</h3><p class="fact "><b>What happened</b> Google has an internal service called Chubby. It was so reliable that other teams started to assume it would <em>never</em> fail. When it did fail, their services failed as well.</p><p class="fact "><b>What they did</b> If Chubby has had no real outage in a quarter, Google <strong>deliberately takes it down</strong> for a short time, while still meeting its SLO.</p><p class="fact lesson"><b>Lesson</b> A goal is also a message to others about what to expect. If you are always much better than your goal, people will start to rely on it.</p><p class="fact source"><b>Source</b> <a href="https://sre.google/sre-book/service-level-objectives/" target="_blank" rel="noopener">Google SRE Book, chapter 4</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=tEylFyxbDLE" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/tEylFyxbDLE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>SLIs, SLOs, SLAs, oh my!</b><span class="m">Google Cloud Tech, 8 minutes. Google engineers explain the three terms.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>Improve this goal: "Login should be quick."</li>
+<li>A team aims for 99.9% but gives its customers no penalty or refund. Is that an SLO or an SLA?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>For example: "95% of logins finish within 1 second with 1,000 users at the same time, and fewer than 0.1% fail."</li>
+<li>An SLO. Nothing happens under a contract if they miss it.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="04-workload-modelling.html">Previous<b>Workload modelling: acting like real users</b></a><a class="nx" href="06-testing-process.html">Next<b>The performance testing process</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

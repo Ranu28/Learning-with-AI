@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Key metrics: the numbers you will read | Performance Testing Notes</title>
+<meta name="description" content="Look at four things together: how long users wait, how much work gets done, how many requests fail, and how hard the machines are working.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read" aria-current="page">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">2</span> Key metrics: the numbers you will read</h1><p>Look at four things together: how long users wait, how much work gets done, how many requests fail, and how hard the machines are working.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M20 270 C70 270 80 40 130 40 C185 40 185 225 260 250 C340 268 460 268 590 270"/><path class="ln dim" pathLength="1" style="--i:3" d="M130 270V70"/><path class="ln dim" pathLength="1" style="--i:4" d="M430 270V110"/><circle class="pop fill" style="--i:14" cx="430" cy="110" r="14"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-main-numbers">The main numbers</a></li><li><a href="#response-time-and-latency">Response time and latency</a></li><li><a href="#why-you-should-not-trust-the-average">Why you should not trust the average</a></li><li><a href="#always-read-the-numbers-together">Always read the numbers together</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-main-numbers">The main numbers</h2>
+<p>Imagine a restaurant:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Metric</th>
+<th scope="col">In the restaurant</th>
+<th scope="col">In a system</th>
+<th scope="col">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Response time</strong></td>
+<td>Time from ordering until your full meal arrives</td>
+<td>Time from sending a request until the full reply arrives</td>
+<td>500 ms</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td>Meals served per hour</td>
+<td>Requests finished per second</td>
+<td>200 requests per second</td>
+</tr>
+<tr>
+<td><strong>Concurrent users</strong></td>
+<td>People inside right now</td>
+<td>People using the system at the same time</td>
+<td>1,000 users</td>
+</tr>
+<tr>
+<td><strong>Error rate</strong></td>
+<td>Wrong or missing meals</td>
+<td>Percentage of requests that fail</td>
+<td>0.5%</td>
+</tr>
+<tr>
+<td><strong>Resource usage</strong></td>
+<td>How busy the kitchen is</td>
+<td>CPU, memory, disk and network in use</td>
+<td>CPU at 70%</td>
+</tr>
+</tbody>
+</table></div>
+<p>1 second = 1,000 milliseconds (ms).</p>
+<h2 id="response-time-and-latency">Response time and latency</h2>
+<p>These two words are often mixed up. Here is one page request, step by step:</p>
+<figure class="figure"><a href="assets/images/response-time-breakdown.png" title="Open the full-size picture"><img src="assets/images/response-time-breakdown.png" alt="Timeline from click to full reply, showing latency and response time" width="1300" height="481" loading="lazy"></a></figure>
+<ul>
+<li><strong>Latency</strong> ends when the <em>first</em> piece of the reply arrives.</li>
+<li><strong>Response time</strong> ends when the <em>whole</em> reply has arrived.</li>
+</ul>
+<p>Look at the orange block. Waiting in a queue does no useful work, and it is the part that grows most when a system gets busy.</p>
+<aside class="callout"><p><strong>Note:</strong> Tools and teams do not all define latency in the same way. Check the documentation of your tool before comparing numbers.</p></aside>
+<h2 id="why-you-should-not-trust-the-average">Why you should not trust the average</h2>
+<p>Suppose 10 people open a page:</p>
+<ul>
+<li>9 people wait 0.2 seconds.</li>
+<li>1 person waits 8.2 seconds.</li>
+</ul>
+<p>The average is (9 × 0.2 + 8.2) ÷ 10 = <strong>1.0 second</strong>. That sounds acceptable, but <em>nobody</em> waited 1 second. Nine people had a great experience and one had a terrible one.</p>
+<p>This is why testers use <strong>percentiles</strong>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Name</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>p50</strong> (median)</td>
+<td>Half of the requests were this fast or faster</td>
+</tr>
+<tr>
+<td><strong>p95</strong></td>
+<td>95 of every 100 requests were this fast or faster. The other 5 were slower.</td>
+</tr>
+<tr>
+<td><strong>p99</strong></td>
+<td>99 of every 100 requests were this fast or faster. The last 1 was slower.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The next chart shows 10,000 simulated requests. The average is 447 ms, which looks good. But p95 is about 2.6 seconds, so 1 in every 20 requests took longer than that.</p>
+<figure class="figure"><a href="assets/images/average-vs-percentiles.png" title="Open the full-size picture"><img src="assets/images/average-vs-percentiles.png" alt="Chart of response times with p50, average, p95 and p99 marked" width="1300" height="598" loading="lazy"></a></figure>
+<aside class="callout"><p><strong>Rule to remember:</strong> report p95 and p99, not only the average.</p></aside><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/average-vs-p95.jpg" width="1280" height="720" aria-label="Why the average can fool you"><source src="assets/videos/average-vs-p95.mp4" type="video/mp4"><a href="assets/videos/average-vs-p95.mp4">Open the video</a></video><figcaption><strong>Watch: Why the average can fool you (49 seconds)</strong><details><summary>Read the words instead</summary><p>One hundred people open the same page. Ninety of them wait only 0.2 seconds. The other ten wait 8.2 seconds. The average is 1 second. That sounds fine, but nobody actually waited 1 second. So testers put every wait in order, from the fastest to the slowest, and use percentiles. p50 is the middle person: 0.2 seconds. A typical user is happy. p95 is 8.2 seconds. Now you can see the slow users that the average was hiding. So always ask for p95 and p99, not only the average.</p></details></figcaption></figure>
+<h2 id="always-read-the-numbers-together">Always read the numbers together</h2>
+<p>One number alone can fool you.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">What you see</th>
+<th scope="col">What could really be happening</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Response time suddenly gets <em>better</em></td>
+<td>Requests may be failing quickly. An error page is fast. Check the error rate.</td>
+</tr>
+<tr>
+<td>Throughput stops growing while users increase</td>
+<td>The system has reached its limit.</td>
+</tr>
+<tr>
+<td>CPU is low but users are waiting</td>
+<td>The system may be waiting for something else, such as a database.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident case" aria-labelledby="google-and-the-slow-1-2013"><div class="when"><b>2013</b><span>Case study</span></div><div class="what"><h3 id="google-and-the-slow-1-2013">Google and the slow 1%</h3><p class="fact "><b>What happened</b> Google engineers explained how a rare slow reply becomes a common problem in large systems.</p><p class="fact "><b>Why</b> Imagine that each server is slow (1 second) only once in every 100 requests. If your page needs a reply from <strong>one</strong> server, 1% of users have a slow page. If your page needs replies from <strong>100</strong> servers, it must wait for the slowest one, so <strong>63%</strong> of users have a slow page.</p><p class="fact lesson"><b>Lesson</b> "Only 1% are slow" can still affect most of your users. That is why p99 matters.</p><p class="fact source"><b>Source</b> <a href="https://cacm.acm.org/research/the-tail-at-scale/" target="_blank" rel="noopener">The Tail at Scale, Communications of the ACM</a></p></div></section>
+
+<section class="incident " aria-labelledby="gta-online-and-the-six-minute-loading-screen-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="gta-online-and-the-six-minute-loading-screen-2021">GTA Online and the six-minute loading screen</h3><p class="fact "><b>What happened</b> For years, many players waited several minutes for GTA Online to load on PC. A player investigated on his own and cut his loading time from about six minutes to under two. The game's developer, Rockstar, confirmed the problem and paid him $10,000.</p><p class="fact "><b>Why</b> The game read a 10 MB list with about 63,000 items in a very inefficient way, repeating the same checks again and again.</p><p class="fact lesson"><b>Lesson</b> Poor performance does not need thousands of users. Always measure response time with <strong>one user</strong> first. If one user waits six minutes, more servers will not help.</p><p class="fact source"><b>Source</b> <a href="https://arstechnica.com/gaming/2021/03/hacker-reduces-gta-online-load-times-by-over-70-percent/" target="_blank" rel="noopener">Ars Technica: the discovery</a>, <a href="https://arstechnica.com/gaming/2021/03/developers-to-update-gta-online-to-address-poor-load-times-after-community-fix/" target="_blank" rel="noopener">Ars Technica: the official fix</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=lJ8ydIuPFeU" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/lJ8ydIuPFeU/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How NOT to Measure Latency, by Gil Tene</b><span class="m">Strange Loop Conference, 43 minutes. A well-known talk about percentiles. More advanced, so come back to it later.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A report says "average response time: 300 ms". What would you ask next?</li>
+<li>p95 is 2 seconds and there were 1,000 requests. About how many took longer than 2 seconds?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>What are p95 and p99? What was the error rate? How many users were active?</li>
+<li>About 50, because 5% of 1,000 is 50.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="01-what-is-performance-testing.html">Previous<b>What is performance testing?</b></a><a class="nx" href="03-types-of-performance-tests.html">Next<b>Types of performance tests</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

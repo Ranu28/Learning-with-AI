@@ -1,0 +1,39 @@
+[
+ {"id":"why-queues-grow","title":"Why a busy system slows down","beats":[
+  {"c":"This shop has one cashier, who can serve five people per minute."},
+  {"c":"On a quiet day, about three people arrive each minute. Nobody waits long."},
+  {"c":"Now it gets busy. Seven people arrive each minute."},
+  {"c":"The cashier is not slower than before. There is simply more work than one cashier can do."},
+  {"c":"So the queue keeps growing, for as long as the rush lasts."},
+  {"c":"When a second cashier opens, ten people can be served each minute, and the queue starts to shrink."},
+  {"c":"Computer systems work the same way. The cashier is a server, and the people are requests."},
+  {"c":"Performance testing creates this rush on purpose, in a safe place, before real users do."}]},
+ {"id":"average-vs-p95","title":"Why the average can fool you","beats":[
+  {"c":"One hundred people open the same page."},
+  {"c":"Ninety of them wait only 0.2 seconds.","s":"Ninety of them wait only zero point two seconds."},
+  {"c":"The other ten wait 8.2 seconds.","s":"The other ten wait eight point two seconds."},
+  {"c":"The average is 1 second. That sounds fine, but nobody actually waited 1 second.","s":"The average is one second. That sounds fine, but nobody actually waited one second."},
+  {"c":"So testers put every wait in order, from the fastest to the slowest, and use percentiles."},
+  {"c":"p50 is the middle person: 0.2 seconds. A typical user is happy.","s":"P fifty is the middle person. Zero point two seconds. A typical user is happy."},
+  {"c":"p95 is 8.2 seconds. Now you can see the slow users that the average was hiding.","s":"P ninety five is eight point two seconds. Now you can see the slow users that the average was hiding."},
+  {"c":"So always ask for p95 and p99, not only the average.","s":"So always ask for P ninety five and P ninety nine, not only the average."}]},
+ {"id":"eight-test-types","title":"The shape of each performance test","beats":[
+  {"c":"Every test type has its own shape. The height shows the number of users, and the dashed line is your expected peak."},
+  {"c":"A smoke test uses one or two users, to check that everything basically works."},
+  {"c":"A load test rises to the expected peak and stays there. Can it handle a normal busy day?"},
+  {"c":"A stress test goes above the peak, to see how the system behaves and how it recovers."},
+  {"c":"A spike test jumps suddenly, like the moment when concert tickets go on sale."},
+  {"c":"A soak test holds normal load for many hours, to find slow problems such as memory leaks."},
+  {"c":"A volume test keeps the users the same, but adds much more data."},
+  {"c":"A scalability test adds users and servers together. Do more servers really help?"},
+  {"c":"A breakpoint test keeps climbing until the system fails, so you know the exact limit."},
+  {"c":"Always start with the smoke test. Then choose the shape that matches your worry."}]},
+ {"id":"find-the-bottleneck","title":"Finding the bottleneck","beats":[
+  {"c":"Every request passes through several parts of a system."},
+  {"c":"The web servers can handle 500 requests per second, the app servers 300, but the database only 100.","s":"The web servers can handle five hundred requests per second, the app servers three hundred, but the database only one hundred."},
+  {"c":"So only 100 requests per second get through. The rest wait in front of the database.","s":"So only one hundred requests per second get through. The rest wait in front of the database."},
+  {"c":"What if we double the web servers? Nothing changes. The database is still the limit."},
+  {"c":"Now we fix the database, so that it can handle 400 requests per second.","s":"Now we fix the database, so that it can handle four hundred requests per second."},
+  {"c":"The total rises to 300, and now the app servers are the new bottleneck.","s":"The total rises to three hundred, and now the app servers are the new bottleneck."},
+  {"c":"That is why testing is a cycle. Find the narrowest part, fix it, and test again."}]}
+]

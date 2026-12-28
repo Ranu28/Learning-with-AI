@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Web requests and HTTPS | Security Testing Notes</title>
+<meta name="description" content="The browser asks, the server replies, and HTTPS protects that conversation.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS" aria-current="page">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">3</span> Web requests and HTTPS</h1><p>The browser asks, the server replies, and HTTPS protects that conversation.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop fill" style="--i:0" x="65" y="96" width="120" height="108" rx="8"/><rect class="pop soft" style="--i:1" x="415" y="96" width="120" height="108" rx="8"/><path class="ln " pathLength="1" style="--i:2" d="M210 125H385L363 104M390 175H215L237 196"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#what-the-messages-tell-you">What the messages tell you</a></li><li><a href="#real-example">Real example</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>At a library desk you ask for a title and the librarian answers. On the web, the browser sends the <strong>request</strong>, and the server sends a <strong>response</strong>.</p>
+<figure class="figure"><img src="assets/images/request-cycle.gif" alt="Animated request, server check and response between a browser and server" width="800" height="310" loading="lazy" data-still="assets/images/request-cycle-still.png"></figure>
+<h2 id="what-the-messages-tell-you">What the messages tell you</h2>
+<p><strong>HTTP</strong> is the set of rules for these messages. The response includes a <strong>status code</strong>, a short number that tells you the outcome. For example, <code>200</code> usually means the request succeeded; <code>403</code> means the server understood the request but refuses it.</p>
+<p><strong>HTTPS</strong> uses encryption to make the conversation unreadable to people listening in. It also helps the browser verify that it is talking to the named site and protects the messages from being changed in transit. HTTPS does not decide whether you may view a particular record. That decision still belongs to the app.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" target="_blank" rel="noopener">Read the request-and-response explanation on MDN</a>.</p>
+<h2 id="real-example">Real example</h2>
+<section class="incident good" aria-labelledby="a-good-example-lets-encrypt-2015"><div class="when"><b>2015</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-lets-encrypt-2015">Let's Encrypt</h3><p class="fact "><b>What happened</b> Let's Encrypt opened its public beta, allowing site owners to get free certificates without an invitation.</p><p class="fact "><b>Why</b> It wanted HTTPS to be easier for website owners to set up and manage.</p><p class="fact lesson"><b>Lesson</b> Protect data while it travels, then check the app's access rules separately.</p><p class="fact source"><b>Source</b> <a href="https://letsencrypt.org/2015/12/03/entering-public-beta/" target="_blank" rel="noopener">Let's Encrypt announcement</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=NDJN-u1w4hQ" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/NDJN-u1w4hQ/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How HTTPS Works: Encryption, TLS, Certificates and the Padlock</b><span class="m">Bytes Explained. See what a protected connection does and does not do.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>Which side normally sends the first request?</summary>
+The browser.
+</details><details>
+<summary>Does HTTPS decide who may read a library record?</summary>
+No. It protects the conversation. The app still has to decide who may see the record.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="02-permission-and-scope.html">Previous<b>Permission and scope</b></a><a class="nx" href="04-identity-and-permissions.html">Next<b>Identity and permissions</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

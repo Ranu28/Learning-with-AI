@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. What is system design? | System Design Notes</title>
+<meta name="description" content="System design means deciding which parts a system needs and how they work together, so that it does its job today and can still do it when it grows.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?" aria-current="page">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">1</span> What is system design?</h1><p>System design means deciding which parts a system needs and how they work together, so that it does its job today and can still do it when it grows.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:1" d="M150 150H250 M350 90L450 60 M350 150H450 M350 210L450 240"/><rect class="pop soft" style="--i:0" x="30" y="105" width="120" height="90" rx="14"/><rect class="pop fill" style="--i:3" x="250" y="60" width="100" height="180" rx="14"/><rect class="pop soft" style="--i:5" x="450" y="25" width="120" height="70" rx="14"/><rect class="pop soft" style="--i:6" x="450" y="115" width="120" height="70" rx="14"/><rect class="pop soft" style="--i:7" x="450" y="205" width="120" height="70" rx="14"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#how-is-it-different-from-writing-code">How is it different from writing code?</a></li><li><a href="#start-with-two-lists">Start with two lists</a></li><li><a href="#four-words-you-will-meet-everywhere">Four words you will meet everywhere</a></li><li><a href="#every-choice-has-a-price">Every choice has a price</a></li><li><a href="#the-steps-of-a-design">The steps of a design</a></li><li><a href="#real-world-examples">Real-world examples</a></li><li><a href="#common-beliefs-that-are-wrong">Common beliefs that are wrong</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>Think of opening a small café. On the first day, one person takes orders, makes coffee and washes cups. That is fine for 20 customers.</p>
+<p>With 500 customers a day, the same plan fails. Now you must decide:</p>
+<ul>
+<li>Who takes orders, and who makes coffee?</li>
+<li>Where do orders wait when the kitchen is busy?</li>
+<li>What happens when the coffee machine breaks?</li>
+<li>Do we need a second café in another part of town?</li>
+</ul>
+<p>None of these questions is about <em>how to make coffee</em>. They are about how the parts fit together. System design asks the same kind of questions about software.</p>
+<figure class="figure"><a href="assets/images/small-and-large-system.png" title="Open the full-size picture"><img src="assets/images/small-and-large-system.png" alt="A small app with everything on one server, next to a larger one with separate parts" width="1560" height="650" loading="lazy"></a></figure>
+<p>Both pictures show a good design. The left one suits a new app with a few users. The right one suits a busy app. Topics 2 to 8 explain every box in the right picture.</p>
+<h2 id="how-is-it-different-from-writing-code">How is it different from writing code?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Writing code</th>
+<th scope="col">System design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main question</td>
+<td>How does this feature work?</td>
+<td>Which parts do we need, and how do they connect?</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>"Sort the photos by date."</td>
+<td>"Where do we keep 36 million new photos each year?"</td>
+</tr>
+<tr>
+<td>A mistake is</td>
+<td>Often quick to fix</td>
+<td>Often slow and expensive to change</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="start-with-two-lists">Start with two lists</h2>
+<p>Before you draw any boxes, write down what the system must do. These are called <strong>requirements</strong>, and there are two kinds.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Kind</th>
+<th scope="col">Question</th>
+<th scope="col">Example for a photo app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Functional</strong></td>
+<td>What can people do?</td>
+<td>Upload a photo, follow a friend, see new photos</td>
+</tr>
+<tr>
+<td><strong>Non-functional</strong></td>
+<td>How well must it work?</td>
+<td>Photos open within 1 second. No photo is ever lost</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second list changes the design the most. "Users can upload a photo" needs one server. "10 million users can upload photos, and none may be lost" needs a very different system.</p>
+<h2 id="four-words-you-will-meet-everywhere">Four words you will meet everywhere</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Word</th>
+<th scope="col">Simple meaning</th>
+<th scope="col">Café example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>It can handle more work when you add more resources</td>
+<td>A second coffee machine serves more people</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>It is working when people need it</td>
+<td>The café is open when the sign says so</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>How long one request waits for its answer</td>
+<td>Minutes from order to coffee</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>Everyone sees the same, latest data</td>
+<td>Every menu shows the same price</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="every-choice-has-a-price">Every choice has a price</h2>
+<p>A <strong>trade-off</strong> means that you get one good thing and give up another. This is the heart of system design.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">You choose</th>
+<th scope="col">You gain</th>
+<th scope="col">You pay with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep copies of data in two cities</td>
+<td>It survives a disaster in one city</td>
+<td>More money, and copies that can disagree</td>
+</tr>
+<tr>
+<td>Remember answers instead of working them out again</td>
+<td>Speed</td>
+<td>Answers that can be out of date</td>
+</tr>
+<tr>
+<td>Split one app into many small ones</td>
+<td>Teams can work separately</td>
+<td>More parts that can fail</td>
+</tr>
+</tbody>
+</table></div>
+<p class="formula">There is no perfect design. There is only a design that fits your requirements.</p>
+<p>So a good answer sounds like this: "I chose A because we need X, and I accept problem Y."</p>
+<h2 id="the-steps-of-a-design">The steps of a design</h2>
+<ol>
+<li><strong>Ask</strong> what the system must do, and for how many people.</li>
+<li><strong>Estimate</strong> the size with simple sums. See <a href="03-estimating-size.html">topic 3</a>.</li>
+<li><strong>Draw</strong> the simplest design that could work.</li>
+<li><strong>Find</strong> the first part that would break or fill up.</li>
+<li><strong>Improve</strong> that part, and say what the improvement costs.</li>
+<li><strong>Repeat</strong> steps 4 and 5 until the requirements are met.</li>
+</ol>
+<p><a href="09-example-link-shortener.html">Topic 9</a> follows these steps for a real example.</p>
+<h2 id="real-world-examples">Real-world examples</h2>
+<section class="incident " aria-labelledby="twitter-and-the-presidents-first-tweet-2010"><div class="when"><b>2010</b><span>Went wrong</span></div><div class="what"><h3 id="twitter-and-the-presidents-first-tweet-2010">Twitter and the president's first tweet</h3><p class="fact "><b>What happened</b> The president of Russia visited Twitter's office to send his first tweet in front of the press. Twitter could not keep its site running reliably that summer, so its engineers built a separate site for him to tweet from.</p><p class="fact "><b>Why</b> The service was one large app that had not been designed for so many people. Traffic from the football World Cup made it worse. Twitter then rebuilt it as about 200 smaller services that talk to each other. Small services like these are often called <strong>microservices</strong>.</p><p class="fact "><b>Result</b> On 3 August 2013, people sent 143,199 tweets in one second. A normal second had about 5,700. The site stayed up.</p><p class="fact lesson"><b>Lesson</b> A design that is right for a small product can be wrong for a large one. Changing it later is possible, but it is a big job.</p><p class="fact source"><b>Source</b> <a href="https://www.wired.com/2013/09/the-second-coming-of-java/" target="_blank" rel="noopener">Wired</a></p></div></section>
+
+<section class="incident good" aria-labelledby="a-good-example-shopify-keeps-one-big-app-2020"><div class="when"><b>2020</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-shopify-keeps-one-big-app-2020">Shopify keeps one big app</h3><p class="fact "><b>What happened</b> Shopify runs online shops for many businesses. Its main app had more than 2.8 million lines of code and hundreds of developers, but the company did not split it into hundreds of small services.</p><p class="fact "><b>What they did</b> They kept one app, which is called a <strong>monolith</strong>, and divided the code <em>inside</em> it into clear parts, each owned by a team.</p><p class="fact lesson"><b>Lesson</b> Twitter and Shopify had growing apps and chose different answers. Copying a famous company is not a design. Start from your own problem.</p><p class="fact source"><b>Source</b> <a href="https://shopify.engineering/shopify-monolith" target="_blank" rel="noopener">Shopify Engineering</a></p></div></section>
+
+<h2 id="common-beliefs-that-are-wrong">Common beliefs that are wrong</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Belief</th>
+<th scope="col">Reality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"A good design has many parts."</td>
+<td>Each part can fail and needs care. Fewer is better, if it meets the requirements.</td>
+</tr>
+<tr>
+<td>"We must plan for a billion users now."</td>
+<td>Plan for what you expect, and know what you would change next.</td>
+</tr>
+<tr>
+<td>"There is one correct answer."</td>
+<td>Two good designers can choose differently. The reasons matter.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=m8Icp_Cid5o" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/m8Icp_Cid5o/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>System Design for Beginners Course</b><span class="m">freeCodeCamp.org, 85 minutes. A full beginner course if you prefer listening to reading.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>"The app must answer within 1 second" and "Users can delete a photo". Which one is a functional requirement?</li>
+<li>A friend builds an app for a school club with 40 members and wants servers in three countries. What would you ask?</li>
+<li>What is a trade-off?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>"Users can delete a photo", because it says what people can do. The other one says how well the system must work.</li>
+<li>"Which requirement needs that?" For 40 members in one place, one server and a tested backup are probably enough. Three countries add cost and work.</li>
+<li>You gain one thing and give up another. For example, a second copy of the data makes it safer, but costs more.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="index.html">Back to<b>All topics</b></a><a class="nx" href="02-journey-of-a-request.html">Next<b>The journey of a request</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

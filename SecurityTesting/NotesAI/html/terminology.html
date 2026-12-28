@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminology | Security Testing Notes</title>
+<meta name="description" content="Short, simple meanings of the words used in Security Testing.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" aria-current="page">Terminology</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Terminology</h1><p>Short, simple meanings in alphabetical order. Type a word to find it, or jump to a letter.</p></div></div></div>
+<div class="az"><div class="wrap"><input class="find" id="filter" type="search" placeholder="Find a word" aria-label="Find a word"><nav aria-label="Letters"><a href="#a">A</a><a href="#c">C</a><a href="#e">E</a><a href="#f">F</a><a href="#h">H</a><a href="#i">I</a><a href="#l">L</a><a href="#m">M</a><a href="#p">P</a><a href="#r">R</a><a href="#s">S</a><a href="#v">V</a></nav></div></div>
+<main class="wrap terms" id="main"><section class="first" style="display:none"><h2>Learn these no first</h2><dl class="g"></dl></section>
+<section class="letter" id="a"><h2>A</h2><dl class="g"><div id="term-access-token"><dt>Access token</dt><dd>A value an app hands out that grants access, like a temporary pass. Keep it out of logs and reports.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div>
+<div id="term-authentication"><dt>Authentication</dt><dd>Checking who someone is.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div>
+<div id="term-authorization"><dt>Authorization</dt><dd>Deciding what that person is allowed to do.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div>
+<div id="term-availability"><dt>Availability</dt><dd>People can use the service when they need it.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div></dl></section>
+<section class="letter" id="c"><h2>C</h2><dl class="g"><div id="term-confidentiality"><dt>Confidentiality</dt><dd>Only people with permission can see the data.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div>
+<div id="term-control"><dt>Control</dt><dd>Something that reduces a security risk, like a permission check.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div>
+<div id="term-credential"><dt>Credential</dt><dd>Something you present to prove who you are.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div></dl></section>
+<section class="letter" id="e"><h2>E</h2><dl class="g"><div id="term-encryption"><dt>Encryption</dt><dd>Scrambling data so only people or systems with the right key can read it.</dd><dd class="go"><a href="03-web-requests-and-https.html">Topic 3</a></dd></div>
+<div id="term-evidence"><dt>Evidence</dt><dd>Facts that support a finding without exposing unnecessary private details.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div></dl></section>
+<section class="letter" id="f"><h2>F</h2><dl class="g"><div id="term-finding"><dt>Finding</dt><dd>One problem you found, written so someone else can understand and repeat it.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div></dl></section>
+<section class="letter" id="h"><h2>H</h2><dl class="g"><div id="term-http"><dt>HTTP</dt><dd>The rules browsers and servers use to exchange messages.</dd><dd class="go"><a href="03-web-requests-and-https.html">Topic 3</a></dd></div>
+<div id="term-https"><dt>HTTPS</dt><dd>HTTP with a protected connection.</dd><dd class="go"><a href="03-web-requests-and-https.html">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="i"><h2>I</h2><dl class="g"><div id="term-impact"><dt>Impact</dt><dd>The harm a weakness could cause.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div>
+<div id="term-integrity"><dt>Integrity</dt><dd>Data stays correct and can only be changed in allowed ways.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div></dl></section>
+<section class="letter" id="l"><h2>L</h2><dl class="g"><div id="term-least-privilege"><dt>Least privilege</dt><dd>Give each person only the permissions they need.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div>
+<div id="term-log"><dt>Log</dt><dd>A record of events an app observed.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div></dl></section>
+<section class="letter" id="m"><h2>M</h2><dl class="g"><div id="term-multi-factor-authentication"><dt>Multi-factor authentication</dt><dd>Sign-in that requires different types of proof, such as a password and a security key.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div></dl></section>
+<section class="letter" id="p"><h2>P</h2><dl class="g"><div id="term-phishing"><dt>Phishing</dt><dd>A deceptive message that tries to trick someone into sharing information or taking an action.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div></dl></section>
+<section class="letter" id="r"><h2>R</h2><dl class="g"><div id="term-regression-test"><dt>Regression test</dt><dd>A repeatable check that catches an old problem if it returns.</dd><dd class="go"><a href="08-checking-a-fix.html">Topic 8</a></dd></div>
+<div id="term-request-and-response"><dt>Request and response</dt><dd>A message sent to a server and the reply it sends back.</dd><dd class="go"><a href="03-web-requests-and-https.html">Topic 3</a></dd></div>
+<div id="term-risk"><dt>Risk</dt><dd>How likely harm is and how serious it could be.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div>
+<div id="term-root-cause"><dt>Root cause</dt><dd>The underlying reason a problem happened.</dd><dd class="go"><a href="08-checking-a-fix.html">Topic 8</a></dd></div></dl></section>
+<section class="letter" id="s"><h2>S</h2><dl class="g"><div id="term-scope"><dt>Scope</dt><dd>The agreed limits of a test.</dd><dd class="go"><a href="02-permission-and-scope.html">Topic 2</a></dd></div>
+<div id="term-secret"><dt>Secret</dt><dd>A private value that grants access, like a password.</dd><dd class="go"><a href="05-data-and-input.html">Topic 5</a></dd></div>
+<div id="term-severity"><dt>Severity</dt><dd>How urgently a finding needs attention, judged from how easy it is to cause and how bad the harm is.</dd><dd class="go"><a href="07-logs-and-findings.html">Topic 7</a></dd></div>
+<div id="term-session"><dt>Session</dt><dd>The state that lets an app recognize you across requests after sign-in.</dd><dd class="go"><a href="04-identity-and-permissions.html">Topic 4</a></dd></div>
+<div id="term-status-code"><dt>Status code</dt><dd>A short number in a web response that tells you the outcome.</dd><dd class="go"><a href="03-web-requests-and-https.html">Topic 3</a></dd></div>
+<div id="term-stop-condition"><dt>Stop condition</dt><dd>A sign that you must stop testing and notify the owner.</dd><dd class="go"><a href="02-permission-and-scope.html">Topic 2</a></dd></div></dl></section>
+<section class="letter" id="v"><h2>V</h2><dl class="g"><div id="term-validation"><dt>Validation</dt><dd>Checking that input follows your rules before using it.</dd><dd class="go"><a href="05-data-and-input.html">Topic 5</a></dd></div>
+<div id="term-variant"><dt>Variant</dt><dd>The same problem in a slightly different place, such as another page that returns the same data.</dd><dd class="go"><a href="08-checking-a-fix.html">Topic 8</a></dd></div>
+<div id="term-vulnerability"><dt>Vulnerability</dt><dd>A weakness that could cause harm if someone took advantage of it.</dd><dd class="go"><a href="01-what-is-security-testing.html">Topic 1</a></dd></div></dl></section>
+<p class="none" hidden>No word matches. Try a shorter word, or check the spelling.</p></main>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

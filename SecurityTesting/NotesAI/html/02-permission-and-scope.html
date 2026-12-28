@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Permission and scope | Security Testing Notes</title>
+<meta name="description" content="Know what you can test, and when you must stop, before you start.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope" aria-current="page">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">2</span> Permission and scope</h1><p>Know what you can test, and when you must stop, before you start.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M155 64H445V236H155Z"/><circle class="pop fill" style="--i:1" cx="250" cy="150" r="21"/><circle class="pop fill" style="--i:2" cx="350" cy="150" r="21"/><circle class="pop dim" style="--i:3" cx="505" cy="150" r="21"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#write-the-scope-down">Write the scope down</a></li><li><a href="#real-example">Real example</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A teacher lends you the key to one classroom so you can check the windows. That does not give you permission to enter the staff room.</p>
+<h2 id="write-the-scope-down">Write the scope down</h2>
+<p><strong>Scope</strong> means the limits of the test. In this course, the example library and its data are fictional. The exercise runs offline and does not send requests to a website.</p>
+<ul>
+<li>Name the owner and get clear permission.</li>
+<li>List the systems, accounts, actions and times that are allowed.</li>
+<li>Use made-up data and agree on who receives results.</li>
+<li>Set a <strong>stop condition</strong>: for example, if real user data appears, stop, do not copy it, and notify the agreed contact.</li>
+</ul>
+<aside class="callout"><p><strong>Important:</strong> A public website is not an invitation to test it.</p></aside>
+<h2 id="real-example">Real example</h2>
+<section class="incident good" aria-labelledby="a-good-example-us-department-of-justice-disclosure-policy"><div class="when"><span>Done well</span></div><div class="what"><h3 id="a-good-example-us-department-of-justice-disclosure-policy">US Department of Justice disclosure policy</h3><p class="fact "><b>What happened</b> The department publishes a policy that says which security research it considers authorized and how to report results.</p><p class="fact "><b>Why</b> It wants to learn about weaknesses while protecting users and keeping services running.</p><p class="fact lesson"><b>Lesson</b> Read the exact limits before assuming permission. This policy is an example to read, not a practice target.</p><p class="fact source"><b>Source</b> <a href="https://www.justice.gov/jmd/vulnerability-disclosure-policy" target="_blank" rel="noopener">Department of Justice disclosure policy</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>The team approved the test copy. Does that include the live site?</summary>
+No. Permission is limited to the systems that were agreed.
+</details><details>
+<summary>What should you do if real customer data appears?</summary>
+Stop, avoid copying or sharing the data, and notify the agreed contact.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="01-what-is-security-testing.html">Previous<b>What is security testing?</b></a><a class="nx" href="03-web-requests-and-https.html">Next<b>Web requests and HTTPS</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

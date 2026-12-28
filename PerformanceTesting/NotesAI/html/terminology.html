@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminology | Performance Testing Notes</title>
+<meta name="description" content="Short, simple meanings of the words used in Performance Testing.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" aria-current="page">Terminology</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Terminology</h1><p>Short, simple meanings in alphabetical order. Type a word to find it, or jump to a letter.</p></div></div></div>
+<div class="az"><div class="wrap"><input class="find" id="filter" type="search" placeholder="Find a word" aria-label="Find a word"><nav aria-label="Letters"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a><a href="#g">G</a><a href="#h">H</a><a href="#i">I</a><a href="#k">K</a><a href="#l">L</a><a href="#m">M</a><a href="#n">N</a><a href="#o">O</a><a href="#p">P</a><a href="#q">Q</a><a href="#r">R</a><a href="#s">S</a><a href="#t">T</a><a href="#u">U</a><a href="#v">V</a><a href="#w">W</a></nav></div></div>
+<main class="wrap terms" id="main"><section class="first"><h2>Learn these ten first</h2><dl class="g"><div><dt>Response time</dt><dd>How long the user waits for the full reply</dd></div><div><dt>Throughput</dt><dd>How much work is finished per second</dd></div><div><dt>Concurrent users</dt><dd>People using the system at the same time</dd></div><div><dt>Error rate</dt><dd>Percentage of requests that fail</dd></div><div><dt>Percentile (p95, p99)</dt><dd>The time that 95% or 99% of requests stayed within</dd></div><div><dt>Virtual user</dt><dd>A pretend user created by the testing tool</dd></div><div><dt>Think time</dt><dd>The pause while a person reads or types</dd></div><div><dt>Ramp-up</dt><dd>Adding users gradually</dd></div><div><dt>Bottleneck</dt><dd>The slowest part, which limits everything else</dd></div><div><dt>Baseline</dt><dd>Saved results that you compare later results with</dd></div></dl></section>
+<section class="letter" id="a"><h2>A</h2><dl class="g"><div id="term-api"><dt>API</dt><dd>A way for programs to talk to each other</dd><dd class="go"></dd></div>
+<div id="term-arrival-rate"><dt>Arrival rate</dt><dd>How many new users or requests come in per second</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-auto-scaling"><dt>Auto-scaling</dt><dd>Adding or removing servers automatically when the load changes</dd><dd class="go"><a href="03-types-of-performance-tests.html#spike-testing">Topic 3</a></dd></div>
+<div id="term-availability"><dt>Availability</dt><dd>The share of time a service is working, such as 99.9%</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div>
+<div id="term-average"><dt>Average</dt><dd>All values added together and divided by how many there are. Hides extreme values.</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div></dl></section>
+<section class="letter" id="b"><h2>B</h2><dl class="g"><div id="term-baseline"><dt>Baseline</dt><dd>Saved results that you compare later results with</dd><dd class="go"><a href="06-testing-process.html">Topic 6</a></dd></div>
+<div id="term-bottleneck"><dt>Bottleneck</dt><dd>The slowest part, which limits the whole system</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-breakpoint-test"><dt>Breakpoint test</dt><dd>Adding load until the system fails, to find its exact limit</dd><dd class="go"><a href="03-types-of-performance-tests.html#breakpoint-testing">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="c"><h2>C</h2><dl class="g"><div id="term-cache"><dt>Cache</dt><dd>A fast store for recently used data, so the work is not repeated</dd><dd class="go"></dd></div>
+<div id="term-capacity"><dt>Capacity</dt><dd>The most load a system can handle and still meet its goals</dd><dd class="go"><a href="01-what-is-performance-testing.html">Topic 1</a></dd></div>
+<div id="term-cascading-failure"><dt>Cascading failure</dt><dd>One part fails and causes others to fail, like dominoes</dd><dd class="go"></dd></div>
+<div id="term-closed-workload"><dt>Closed workload</dt><dd>A fixed number of users, each waiting for a reply before sending the next request</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-cold-cache"><dt>Cold cache</dt><dd>An empty cache, for example after a restart. The first requests are slower.</dd><dd class="go"><a href="04-workload-modelling.html#slack-on-the-first-working-day-of-the-year-2021">Topic 4</a></dd></div>
+<div id="term-concurrent-users"><dt>Concurrent users</dt><dd>People using the system at the same time</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-connection-pool"><dt>Connection pool</dt><dd>A limited set of ready-to-use database connections shared by all requests. When all are in use, others wait.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-coordinated-omission"><dt>Coordinated omission</dt><dd>A measuring mistake: when the system is slow, the tool sends fewer requests, so the worst waits are never recorded</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-cpu"><dt>CPU</dt><dd>The part of a computer that does the calculating</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="d"><h2>D</h2><dl class="g"><div id="term-dns"><dt>DNS</dt><dd>The internet's phone book. It turns names into addresses that computers use.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-downtime"><dt>Downtime</dt><dd>Time when the service is not working</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div></dl></section>
+<section class="letter" id="e"><h2>E</h2><dl class="g"><div id="term-endurance-test"><dt>Endurance test</dt><dd>Another name for a soak test</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">Topic 3</a></dd></div>
+<div id="term-environment"><dt>Environment</dt><dd>The complete setup where software runs: servers, settings and data</dd><dd class="go"><a href="06-testing-process.html">Topic 6</a></dd></div>
+<div id="term-error-rate"><dt>Error rate</dt><dd>Percentage of requests that fail</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div></dl></section>
+<section class="letter" id="g"><h2>G</h2><dl class="g"><div id="term-game-day"><dt>Game day</dt><dd>A planned rehearsal of a big event or failure</dd><dd class="go"><a href="03-types-of-performance-tests.html#a-good-example-hotstar-live-cricket-2019">Topic 3</a></dd></div>
+<div id="term-graceful-degradation"><dt>Graceful degradation</dt><dd>Turning off less important features so the important ones keep working</dd><dd class="go"><a href="03-types-of-performance-tests.html#a-good-example-hotstar-live-cricket-2019">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="h"><h2>H</h2><dl class="g"><div id="term-headroom"><dt>Headroom</dt><dd>Spare capacity kept for surprises</dd><dd class="go"></dd></div>
+<div id="term-horizontal-scaling"><dt>Horizontal scaling</dt><dd>Adding more machines (scale out)</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="i"><h2>I</h2><dl class="g"><div id="term-index-database"><dt>Index (database)</dt><dd>Like the index of a book. It finds data without reading everything.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-iteration"><dt>Iteration</dt><dd>One complete run of a test script by one virtual user</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="k"><h2>K</h2><dl class="g"><div id="term-knee"><dt>Knee</dt><dd>The point where response time starts to rise quickly</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div></dl></section>
+<section class="letter" id="l"><h2>L</h2><dl class="g"><div id="term-latency"><dt>Latency</dt><dd>Waiting time until the first piece of the reply arrives. Some tools define it differently.</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-littles-law"><dt>Little's Law</dt><dd>People inside = arrival rate × time each person stays</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-load"><dt>Load</dt><dd>The amount of work the system is asked to do</dd><dd class="go"></dd></div>
+<div id="term-load-balancer"><dt>Load balancer</dt><dd>Shares incoming requests between several servers</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-load-generator"><dt>Load generator</dt><dd>The machine or tool that creates the pretend users</dd><dd class="go"><a href="08-common-mistakes-and-checklist.html">Topic 8</a></dd></div>
+<div id="term-load-test"><dt>Load test</dt><dd>Testing with the expected normal and peak number of users</dd><dd class="go"><a href="03-types-of-performance-tests.html#load-testing">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="m"><h2>M</h2><dl class="g"><div id="term-median"><dt>Median</dt><dd>The middle value. The same as p50.</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-memory-leak"><dt>Memory leak</dt><dd>A program keeps taking memory and never gives it back</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">Topic 3</a></dd></div>
+<div id="term-metric"><dt>Metric</dt><dd>Something you measure as a number</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-millisecond-ms"><dt>Millisecond (ms)</dt><dd>One thousandth of a second</dd><dd class="go"></dd></div>
+<div id="term-monitoring"><dt>Monitoring</dt><dd>Watching the health of a system while it runs</dd><dd class="go"><a href="06-testing-process.html">Topic 6</a></dd></div></dl></section>
+<section class="letter" id="n"><h2>N</h2><dl class="g"><div id="term-non-functional-requirement-nfr"><dt>Non-functional requirement (NFR)</dt><dd>A rule about how well a system works, such as speed or security, not what it does</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div></dl></section>
+<section class="letter" id="o"><h2>O</h2><dl class="g"><div id="term-open-workload"><dt>Open workload</dt><dd>New users keep arriving, no matter how slow the system is</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-outage"><dt>Outage</dt><dd>A period when a service is down</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="p"><h2>P</h2><dl class="g"><div id="term-p50-p95-p99"><dt>p50, p95, p99</dt><dd>The time that 50%, 95% or 99% of requests stayed within</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-pacing"><dt>Pacing</dt><dd>A fixed time between the start of one iteration and the start of the next, used to control the load</dd><dd class="go"></dd></div>
+<div id="term-peak-load"><dt>Peak load</dt><dd>The busiest level you expect</dd><dd class="go"><a href="03-types-of-performance-tests.html#load-testing">Topic 3</a></dd></div>
+<div id="term-percentile"><dt>Percentile</dt><dd>See p50, p95, p99</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-postmortem"><dt>Postmortem</dt><dd>A written explanation of what went wrong and how to prevent it</dd><dd class="go"></dd></div>
+<div id="term-production"><dt>Production</dt><dd>The live system that real users use</dd><dd class="go"><a href="06-testing-process.html">Topic 6</a></dd></div>
+<div id="term-profiling"><dt>Profiling</dt><dd>Measuring which parts of the code use the most time or memory</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div></dl></section>
+<section class="letter" id="q"><h2>Q</h2><dl class="g"><div id="term-query"><dt>Query</dt><dd>A question sent to a database</dd><dd class="go"></dd></div>
+<div id="term-queue"><dt>Queue</dt><dd>Requests waiting for their turn</dd><dd class="go"><a href="01-what-is-performance-testing.html">Topic 1</a></dd></div></dl></section>
+<section class="letter" id="r"><h2>R</h2><dl class="g"><div id="term-ramp-down"><dt>Ramp-down</dt><dd>Removing users gradually at the end of a test</dd><dd class="go"></dd></div>
+<div id="term-ramp-up"><dt>Ramp-up</dt><dd>Adding users gradually at the start of a test</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-regression"><dt>Regression</dt><dd>Something that was fine before and became worse after a change</dd><dd class="go"></dd></div>
+<div id="term-request"><dt>Request</dt><dd>One message asking a system to do something</dd><dd class="go"></dd></div>
+<div id="term-resource-usage"><dt>Resource usage</dt><dd>How much CPU, memory, disk and network is being used</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-response-time"><dt>Response time</dt><dd>Time from sending the request until the full reply arrives</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-rps"><dt>RPS</dt><dd>Requests per second. A way to measure throughput.</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div></dl></section>
+<section class="letter" id="s"><h2>S</h2><dl class="g"><div id="term-saturation"><dt>Saturation</dt><dd>A resource is completely full, so new work must wait</dd><dd class="go"><a href="07-bottlenecks-and-results.html">Topic 7</a></dd></div>
+<div id="term-scalability"><dt>Scalability</dt><dd>The ability to handle more load by adding resources</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">Topic 3</a></dd></div>
+<div id="term-server"><dt>Server</dt><dd>A computer that answers requests</dd><dd class="go"></dd></div>
+<div id="term-sla"><dt>SLA</dt><dd>A promise to customers, with a penalty if it is broken</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div>
+<div id="term-sli"><dt>SLI</dt><dd>The value you actually measured</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div>
+<div id="term-slo"><dt>SLO</dt><dd>The target you set for yourself</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div>
+<div id="term-smoke-test"><dt>Smoke test</dt><dd>A very small test to check that everything basically works</dd><dd class="go"><a href="03-types-of-performance-tests.html#smoke-testing">Topic 3</a></dd></div>
+<div id="term-soak-test"><dt>Soak test</dt><dd>Normal load for many hours, to find slow-growing problems</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">Topic 3</a></dd></div>
+<div id="term-spike-test"><dt>Spike test</dt><dd>A sudden, very large jump in users</dd><dd class="go"><a href="03-types-of-performance-tests.html#spike-testing">Topic 3</a></dd></div>
+<div id="term-steady-state"><dt>Steady state</dt><dd>The part of a test where the load is constant. Measure here.</dd><dd class="go"><a href="06-testing-process.html">Topic 6</a></dd></div>
+<div id="term-stress-test"><dt>Stress test</dt><dd>Load above the expected peak, to see how the system behaves</dd><dd class="go"><a href="03-types-of-performance-tests.html#stress-testing">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="t"><h2>T</h2><dl class="g"><div id="term-tail-latency"><dt>Tail latency</dt><dd>The slowest few requests, such as those beyond p99</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-think-time"><dt>Think time</dt><dd>The pause while a person reads or types</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-thread"><dt>Thread</dt><dd>One worker inside a program. More threads can do more things at once, up to a limit.</dd><dd class="go"><a href="03-types-of-performance-tests.html#aws-kinesis-outage-2020">Topic 3</a></dd></div>
+<div id="term-threshold"><dt>Threshold</dt><dd>A pass or fail limit set in the test tool</dd><dd class="go"></dd></div>
+<div id="term-throughput"><dt>Throughput</dt><dd>How much work is finished per second</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div>
+<div id="term-thundering-herd"><dt>Thundering herd</dt><dd>A huge number of requests rushing in at the same moment</dd><dd class="go"><a href="07-bottlenecks-and-results.html#robinhood-and-the-thundering-herd-2020">Topic 7</a></dd></div>
+<div id="term-timeout"><dt>Timeout</dt><dd>Giving up after waiting too long</dd><dd class="go"></dd></div>
+<div id="term-transaction"><dt>Transaction</dt><dd>A group of steps measured together, such as &quot;log in&quot; or &quot;check out&quot;</dd><dd class="go"></dd></div>
+<div id="term-ttfb"><dt>TTFB</dt><dd>Time to first byte. The wait until the first piece of the reply arrives.</dd><dd class="go"><a href="02-key-metrics.html">Topic 2</a></dd></div></dl></section>
+<section class="letter" id="u"><h2>U</h2><dl class="g"><div id="term-uptime"><dt>Uptime</dt><dd>Time when the service is working</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">Topic 5</a></dd></div></dl></section>
+<section class="letter" id="v"><h2>V</h2><dl class="g"><div id="term-vertical-scaling"><dt>Vertical scaling</dt><dd>Using a bigger machine (scale up)</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">Topic 3</a></dd></div>
+<div id="term-virtual-user-vu"><dt>Virtual user (VU)</dt><dd>A pretend user created by the testing tool</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div>
+<div id="term-volume-test"><dt>Volume test</dt><dd>Testing with a very large amount of data</dd><dd class="go"><a href="03-types-of-performance-tests.html#volume-testing">Topic 3</a></dd></div></dl></section>
+<section class="letter" id="w"><h2>W</h2><dl class="g"><div id="term-warm-up"><dt>Warm-up</dt><dd>A short period at the start that lets caches fill before you measure</dd><dd class="go"></dd></div>
+<div id="term-workload-model"><dt>Workload model</dt><dd>A description of who uses the system, what they do and how often</dd><dd class="go"><a href="04-workload-modelling.html">Topic 4</a></dd></div></dl></section>
+<p class="none" hidden>No word matches. Try a shorter word, or check the spelling.</p></main>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

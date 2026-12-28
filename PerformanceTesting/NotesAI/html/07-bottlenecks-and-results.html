@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Bottlenecks and reading results | Performance Testing Notes</title>
+<meta name="description" content="One part always limits the whole system. Your job is to find that part.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results" aria-current="page">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">7</span> Bottlenecks and reading results</h1><p>One part always limits the whole system. Your job is to find that part.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 270 L220 95 C250 70 280 65 320 65 H590"/><path class="ln " pathLength="1" style="--i:2" d="M20 255 H230 C300 253 330 235 380 190 L590 20"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#what-is-a-bottleneck">What is a bottleneck?</a></li><li><a href="#the-most-useful-chart-to-learn">The most useful chart to learn</a></li><li><a href="#where-to-look">Where to look</a></li><li><a href="#how-to-find-the-bottleneck">How to find the bottleneck</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="what-is-a-bottleneck">What is a bottleneck?</h2>
+<p>When you pour water from a bottle, the narrow neck decides how fast it comes out. A bigger bottle does not help.</p>
+<figure class="figure"><a href="assets/images/bottleneck.png" title="Open the full-size picture"><img src="assets/images/bottleneck.png" alt="Pipeline that narrows from 1,000 per second at the load balancer to 100 per second at the database" width="1430" height="520" loading="lazy"></a></figure>
+<p>In this picture, doubling the web servers changes nothing. The database still lets only 100 requests per second through. If you fix the database, the <em>next</em> narrowest part (the app servers, at 300) becomes the new bottleneck. That is normal, and it is why testing is a cycle.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/find-the-bottleneck.jpg" width="1280" height="720" aria-label="Finding the bottleneck"><source src="assets/videos/find-the-bottleneck.mp4" type="video/mp4"><a href="assets/videos/find-the-bottleneck.mp4">Open the video</a></video><figcaption><strong>Watch: Finding the bottleneck (49 seconds)</strong><details><summary>Read the words instead</summary><p>Every request passes through several parts of a system. The web servers can handle 500 requests per second, the app servers 300, but the database only 100. So only 100 requests per second get through. The rest wait in front of the database. What if we double the web servers? Nothing changes. The database is still the limit. Now we fix the database, so that it can handle 400 requests per second. The total rises to 300, and now the app servers are the new bottleneck. That is why testing is a cycle. Find the narrowest part, fix it, and test again.</p></details></figcaption></figure>
+<h2 id="the-most-useful-chart-to-learn">The most useful chart to learn</h2>
+<p>This animation gradually adds users to a simple modelled system.</p>
+<figure class="figure"><img src="assets/images/knee-curve.gif" alt="Animation: throughput rises then flattens, while response time stays low then climbs" width="792" height="492" loading="lazy" data-still="assets/images/knee-curve-still.png"></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Zone</th>
+<th scope="col">Requests per second</th>
+<th scope="col">Response time</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Comfortable</strong> (green)</td>
+<td>Goes up with users</td>
+<td>Low</td>
+<td>Healthy. Work here.</td>
+</tr>
+<tr>
+<td><strong>Knee</strong> (orange)</td>
+<td>Growing more slowly</td>
+<td>Starts to rise</td>
+<td>Close to the limit. Set your warnings here.</td>
+</tr>
+<tr>
+<td><strong>Overloaded</strong> (red)</td>
+<td>Flat</td>
+<td>Climbs with every user</td>
+<td>Extra users only make the queue longer</td>
+</tr>
+</tbody>
+</table></div>
+<p>In this model, going from 200 to 300 users adds <strong>no</strong> extra completed work. It only doubles the response time from 1 second to 2 seconds. Real systems can behave even worse, with errors and crashes in the red zone.</p>
+<h2 id="where-to-look">Where to look</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">What you see</th>
+<th scope="col">Possible reason</th>
+<th scope="col">Where to look next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU close to 100%</td>
+<td>Heavy calculations, inefficient code</td>
+<td>Profile the code</td>
+</tr>
+<tr>
+<td>Memory keeps growing and never drops</td>
+<td>Memory leak</td>
+<td>Run a longer soak test</td>
+</tr>
+<tr>
+<td>CPU low, but responses slow</td>
+<td>Waiting for a database, another service or a lock</td>
+<td>Slow query log, connection pools, outside services</td>
+</tr>
+<tr>
+<td>Requests per second go flat</td>
+<td>A limit has been reached</td>
+<td>Which resource is full at that moment?</td>
+</tr>
+<tr>
+<td>Errors start suddenly at a fixed number of users</td>
+<td>A configured limit, such as maximum connections</td>
+<td>Configuration settings</td>
+</tr>
+<tr>
+<td>Slow only for the first few minutes</td>
+<td>Empty caches</td>
+<td>Compare with later results</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are starting points, not proof. Confirm the reason with data before changing anything.</p>
+<h2 id="how-to-find-the-bottleneck">How to find the bottleneck</h2>
+<ol>
+<li>Find the moment when the response time starts to rise.</li>
+<li>Look at every part of the system at that <strong>same moment</strong>.</li>
+<li>Find what is full or waiting: CPU, memory, disk, network, connections or threads.</li>
+<li>Fix that one thing.</li>
+<li>Run the same test again.</li>
+</ol>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="github-database-overload-2022"><div class="when"><b>2022</b><span>Went wrong</span></div><div class="what"><h3 id="github-database-overload-2022">GitHub database overload</h3><p class="fact "><b>What happened</b> GitHub had several outages in March 2022. On 16 March, users could not save changes, such as pushing code or updating issues, for more than five hours.</p><p class="fact "><b>Why</b> At peak time, one shared database had too much work and some of its queries were inefficient. The system reached its <strong>maximum number of connections</strong>, so new requests could not get in. As part of the fix, GitHub added an index, which helps a database find data without reading everything.</p><p class="fact lesson"><b>Lesson</b> Many separate features used the same database, so one bottleneck stopped them all. A slow query may look harmless on a quiet day and still cause an outage at peak load.</p><p class="fact source"><b>Source</b> <a href="https://github.blog/news-insights/company-news/an-update-on-recent-service-disruptions/" target="_blank" rel="noopener">GitHub blog</a></p></div></section>
+
+<section class="incident " aria-labelledby="slack-and-the-misleading-cpu-number-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="slack-and-the-misleading-cpu-number-2021">Slack and the misleading CPU number</h3><p class="fact "><b>What happened</b> During the <a href="04-workload-modelling.html#slack-on-the-first-working-day-of-the-year-2021">January 2021 outage</a>, CPU usage on Slack's web servers went <strong>down</strong>. The automatic system decided that fewer servers were needed and began <em>removing</em> them.</p><p class="fact "><b>Why</b> The servers were not relaxed. They were stuck waiting for a slow network, and waiting uses very little CPU. Soon afterwards the system tried to add 1,200 servers in about 15 minutes, which overloaded the service that sets up new servers.</p><p class="fact lesson"><b>Lesson</b> Low CPU does not always mean healthy. Check what the system is waiting for.</p><p class="fact source"><b>Source</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a></p></div></section>
+
+<section class="incident " aria-labelledby="robinhood-and-the-thundering-herd-2020"><div class="when"><b>2020</b><span>Went wrong</span></div><div class="what"><h3 id="robinhood-and-the-thundering-herd-2020">Robinhood and the "thundering herd"</h3><p class="fact "><b>What happened</b> The trading app Robinhood went down in March 2020, during a period of very active markets.</p><p class="fact "><b>Why</b> The company said that record activity put its systems under stress. This caused a "thundering herd", which is when a huge number of requests rush in together. That broke its DNS, the system computers use to find each other by name.</p><p class="fact lesson"><b>Lesson</b> The part that breaks may not be the part you were watching. Include supporting services, such as DNS and login, in your tests and monitoring.</p><p class="fact source"><b>Source</b> <a href="https://robinhood.com/us/en/newsroom/an-update-from-robinhoods-founders/" target="_blank" rel="noopener">Robinhood</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=K9w2cipqfvc" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/K9w2cipqfvc/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Performance Analysis: The USE Method</b><span class="m">A talk by Brendan Gregg, 56 minutes. A step-by-step method for finding bottlenecks. More advanced.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>In the bottleneck picture, the company buys twice as many app servers. What happens to the total?</li>
+<li>Users complain that the app is slow, but CPU is only 15%. What do you check?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>Nothing changes. The database still allows only 100 requests per second.</li>
+<li>What the system is waiting for: slow database queries, a full connection pool, another service or the network.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="06-testing-process.html">Previous<b>The performance testing process</b></a><a class="nx" href="08-common-mistakes-and-checklist.html">Next<b>Common mistakes and checklist</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

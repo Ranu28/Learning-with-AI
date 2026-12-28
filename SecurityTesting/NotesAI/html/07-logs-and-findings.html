@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Logs and findings | Security Testing Notes</title>
+<meta name="description" content="Record enough to explain what happened without sharing private data, then report each problem so the owner can act on it.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings" aria-current="page">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">7</span> Logs and findings</h1><p>Record enough to explain what happened without sharing private data, then report each problem so the owner can act on it.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M180 45H365L420 100V255H180ZM365 45V100H420"/><path class="ln " pathLength="1" style="--i:2" d="M224 133H375M224 170H375M224 207H326"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#what-a-good-app-records">What a good app records</a></li><li><a href="#what-must-stay-out-of-logs">What must stay out of logs</a></li><li><a href="#turning-a-result-into-a-finding">Turning a result into a finding</a></li><li><a href="#how-serious-is-it">How serious is it?</a></li><li><a href="#report-it-privately">Report it privately</a></li><li><a href="#real-examples">Real examples</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>When a reader's card is refused at the staff office door, the library can write in a book: "10:42, card 17, staff door, refused". That note helps staff spot a problem later. It should never say the card's PIN.</p>
+<p>An app <strong>log</strong> is the same kind of book: a record of events the app observed. When you test, logs help you answer "did the protection actually happen, and would anyone notice?"</p>
+<figure class="figure"><a href="assets/images/safe-log-entry.png" title="Open the full-size picture"><img src="assets/images/safe-log-entry.png" alt="An unsafe log line copies secrets; a safe one records only what is needed" width="1300" height="468" loading="lazy"></a></figure>
+<h2 id="what-a-good-app-records">What a good app records</h2>
+<p>The OWASP Logging Cheat Sheet lists events worth recording. For a beginner, these four matter most:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Event</th>
+<th scope="col">Library example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in success and failure</td>
+<td>Reader 17 signed in; reader 17 typed a wrong password three times</td>
+</tr>
+<tr>
+<td>Access denied</td>
+<td>Reader 17 asked for reader 42's history and was refused</td>
+</tr>
+<tr>
+<td>Input that broke the rules</td>
+<td>A due date of "yesterday-ish" was rejected</td>
+</tr>
+<tr>
+<td>Higher-risk actions</td>
+<td>A staff member changed someone's permissions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry should answer: <strong>when</strong>, <strong>who</strong> (a label, not a password), <strong>what was tried</strong>, and <strong>what the app decided</strong>.</p>
+<h2 id="what-must-stay-out-of-logs">What must stay out of logs</h2>
+<ul>
+<li>Passwords and <strong>access tokens</strong> (values that grant access, like a sign-in pass the app hands out).</li>
+<li>Full private records, such as someone's whole borrowing history.</li>
+<li>Anything you would not want a staff member without permission to read. Logs are often seen by more people than the data itself.</li>
+</ul>
+<p>A test for this is simple: sign in with a made-up account using an unusual test password, such as <code>Purple-Test-Password-7</code>. Then search the logs you are allowed to read for that text. It should not appear anywhere.</p>
+<h2 id="turning-a-result-into-a-finding">Turning a result into a finding</h2>
+<p>A <strong>finding</strong> is one problem you found, written so that someone else can understand and repeat it. <strong>Evidence</strong> is the information that supports a finding. <strong>Impact</strong> is the harm the problem could cause.</p>
+<p>Here is a fictional finding:</p>
+<dl class="report"><div><dt>Finding</dt><dd>Refused requests are not logged</dd></div><div><dt>Where</dt><dd>Borrowing history page, test environment</dd></div><div><dt>Steps</dt><dd>Signed in as test reader A, asked for test reader B's history</dd></div><div><dt>Expected</dt><dd>Request refused and one safe log entry written</dd></div><div><dt>Observed</dt><dd>Request refused, but no log entry appeared</dd></div><div><dt>Impact</dt><dd>Staff might miss someone repeatedly trying to read other histories</dd></div><div><dt>Severity</dt><dd>Medium</dd></div><div><dt>Next check</dt><dd>Confirm one entry appears and contains no private data</dd></div></dl>
+<p>A missing entry may also mean you looked in the wrong place. State what you actually checked and what you have not confirmed.</p>
+<h2 id="how-serious-is-it">How serious is it?</h2>
+<p><strong>Severity</strong> is how urgently a finding needs attention. Teams often judge it from two questions: how easy is it to cause, and how bad is the harm?</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Example</th>
+<th scope="col">Easy to cause?</th>
+<th scope="col">Harm</th>
+<th scope="col">Severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any reader can read any other reader's history</td>
+<td>Yes</td>
+<td>Private data exposed</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Refusals are not logged</td>
+<td>Not a direct attack</td>
+<td>Attacks may go unnoticed</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>An error page shows the app's version number</td>
+<td>Yes</td>
+<td>Gives small hints to an attacker</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table></div>
+<p>These ratings are examples. Many teams use a formal scale, but the two questions above are the core idea.</p>
+<h2 id="report-it-privately">Report it privately</h2>
+<p>Send security findings only to the people who own the system, using the channel they asked for. Do not post them publicly before the owner has fixed them. For example, Apache's logging project asks people to report security problems privately by email and to report one finding per message.</p>
+<h2 id="real-examples">Real examples</h2>
+<section class="incident " aria-labelledby="facebook-2019"><div class="when"><b>2019</b><span>Went wrong</span></div><div class="what"><h3 id="facebook-2019">Facebook</h3><p class="fact "><b>What happened</b> During a routine security review in January 2019, Facebook found that some user passwords had been stored in a readable format in its internal data storage systems. It estimated that hundreds of millions of Facebook Lite users and tens of millions of other Facebook users were affected, and later added millions of Instagram users.</p><p class="fact "><b>Why</b> Its sign-in system was designed to make passwords unreadable, but some passwords were still kept in readable form internally. A later update said additional logs of Instagram passwords were found.</p><p class="fact lesson"><b>Lesson</b> Test that secrets never reach logs, even internal ones. Facebook said it found no evidence that anyone abused or improperly accessed them, but the passwords should never have been readable.</p><p class="fact source"><b>Source</b> <a href="https://about.fb.com/news/2019/03/keeping-passwords-secure/" target="_blank" rel="noopener">Meta newsroom: Keeping Passwords Secure</a></p></div></section>
+
+<section class="incident good" aria-labelledby="a-good-example-owasp-logging-guidance"><div class="when"><span>Done well</span></div><div class="what"><h3 id="a-good-example-owasp-logging-guidance">OWASP logging guidance</h3><p class="fact "><b>What happened</b> OWASP publishes free guidance on which events an app should record, and which data to leave out.</p><p class="fact "><b>Why</b> A web server log alone may not record why the app made a particular decision, such as refusing access.</p><p class="fact lesson"><b>Lesson</b> Check both sides: the important event is recorded, and the entry contains no secrets.</p><p class="fact source"><b>Source</b> <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Logging Cheat Sheet</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>What belongs in a report: the test account label or its password?</summary>
+The test account label. Leave out the password.
+</details><details>
+<summary>Does one denied action prove an attack happened?</summary>
+No. The denial is one recorded event. Someone may simply have made a mistake. You need more evidence, such as many denials in a row.
+</details><details>
+<summary>How can you check that passwords do not end up in the logs?</summary>
+Sign in with a made-up account and an unusual test password, then search the logs you may read for that text. It should not appear.
+</details><details>
+<summary>Why should a finding include "Expected" and "Observed"?</summary>
+So that someone else can see exactly what went wrong and repeat the check.
+</details></section>
+
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="06-planning-defensive-tests.html">Previous<b>Planning defensive tests</b></a><a class="nx" href="08-checking-a-fix.html">Next<b>Checking a fix</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Identity and permissions | Security Testing Notes</title>
+<meta name="description" content="Checking who you are is different from checking what you may do.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions" aria-current="page">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">4</span> Identity and permissions</h1><p>Checking who you are is different from checking what you may do.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><circle class="pop fill" style="--i:0" cx="108" cy="150" r="23"/><path class="ln " pathLength="1" style="--i:1" d="M142 150H450"/><rect class="pop soft" style="--i:2" x="205" y="85" width="65" height="130" rx="8"/><rect class="pop soft" style="--i:3" x="332" y="85" width="65" height="130" rx="8"/><circle class="pop fill" style="--i:4" cx="500" cy="150" r="25"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#two-separate-decisions">Two separate decisions</a></li><li><a href="#real-example">Real example</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>Your library card proves you are a reader, but it does not open the staff office. The card answers one question; the office key answers another.</p>
+<figure class="figure"><a href="assets/images/identity-and-permission.png" title="Open the full-size picture"><img src="assets/images/identity-and-permission.png" alt="Identity and permission are separate checks before a private response" width="1040" height="403" loading="lazy"></a></figure>
+<h2 id="two-separate-decisions">Two separate decisions</h2>
+<ul>
+<li><strong>Authentication</strong> checks who you are. A password or a security key is a <strong>credential</strong>, or proof you present. <strong>Multi-factor authentication</strong> asks for different types of proof.</li>
+<li>A <strong>session</strong> lets the app remember that you signed in as you move between pages.</li>
+<li><strong>Authorization</strong> checks what you may do. The server must apply the rule when it receives a protected request. Hiding a button is not enough.</li>
+<li><strong>Least privilege</strong> means granting only the access someone needs. In our example, a signed-in reader may see their own history, but that reader is not a staff member.</li>
+</ul><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/identity-or-permission.jpg" width="1280" height="720" aria-label="Identity and permission"><source src="assets/videos/identity-or-permission.mp4" type="video/mp4"><a href="assets/videos/identity-or-permission.mp4">Open the video</a></video><figcaption><strong>Watch: Identity and permission (52 seconds)</strong><details><summary>Read the words instead</summary><p>A library card shows that you are a reader, but it does not open the staff office. An app makes two decisions too. First it checks who you are. That is authentication. Once you sign in, a session helps the app remember you when you ask for another page. For private data, the app still needs to ask what you may see. That is authorization. The library rule says you can see your own history. Your own record should be allowed. A different reader is also signed in, but should not get your record. Check both cases. If both get through, sign-in alone did not protect the record. Remember the two questions: who are you, and what may you do?</p></details></figcaption></figure>
+<h2 id="real-example">Real example</h2>
+<section class="incident good" aria-labelledby="a-good-example-cloudflare-2022"><div class="when"><b>2022</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-cloudflare-2022">Cloudflare</h3><p class="fact "><b>What happened</b> Cloudflare reported that some employees fell for deceptive texts but that its systems were not compromised.</p><p class="fact "><b>Why</b> Cloudflare required physical security keys for access to its applications; a stolen password was not enough.</p><p class="fact lesson"><b>Lesson</b> Check that the stronger sign-in proof is required. Then separately check that signed-in users have only the permissions they need.</p><p class="fact source"><b>Source</b> <a href="https://blog.cloudflare.com/2022-07-sms-phishing-attacks/" target="_blank" rel="noopener">Cloudflare incident report</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>Which decision says a reader may view only their own history?</summary>
+Authorization.
+</details><details>
+<summary>Does hiding a staff button replace a server-side check?</summary>
+No. It only changes what the person sees. The server still needs to enforce the rule.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="03-web-requests-and-https.html">Previous<b>Web requests and HTTPS</b></a><a class="nx" href="05-data-and-input.html">Next<b>Data and input</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

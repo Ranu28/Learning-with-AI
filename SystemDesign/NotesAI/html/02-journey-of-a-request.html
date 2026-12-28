@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. The journey of a request | System Design Notes</title>
+<meta name="description" content="When you tap a button, your request visits several computers, each with its own job, and the answer usually comes back in less than a second.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request" aria-current="page">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">2</span> The journey of a request</h1><p>When you tap a button, your request visits several computers, each with its own job, and the answer usually comes back in less than a second.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M50 210 C130 210 130 90 220 90 S310 210 390 210 S470 90 550 90"/><circle class="pop fill" style="--i:2" cx="50" cy="210" r="22"/><circle class="pop fill" style="--i:5" cx="220" cy="90" r="22"/><circle class="pop fill" style="--i:8" cx="390" cy="210" r="22"/><circle class="pop fill" style="--i:11" cx="550" cy="90" r="22"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#step-by-step">Step by step</a></li><li><a href="#what-does-a-request-look-like">What does a request look like?</a></li><li><a href="#what-is-an-api">What is an API?</a></li><li><a href="#distance-costs-time">Distance costs time</a></li><li><a href="#real-world-incident">Real-world incident</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You want to send a letter to a friend, but you only know the name. So you look up the address, write the letter, post it, and wait for the reply.</p>
+<p>A <strong>request</strong> is that letter, and a <strong>response</strong> is the reply. The device that asks is the <strong>client</strong>: your phone or your web browser. The computer that answers is the <strong>server</strong>.</p>
+<h2 id="step-by-step">Step by step</h2>
+<p>You open <code>photos.example</code> on your phone.</p>
+<figure class="figure"><a href="assets/images/request-journey.png" title="Open the full-size picture"><img src="assets/images/request-journey.png" alt="Your phone asks DNS for the address, then the request goes to the load balancer, app server, cache and database" width="1560" height="624" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Part</th>
+<th scope="col">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>DNS</strong></td>
+<td>Turns the name <code>photos.example</code> into a number, the <strong>IP address</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Load balancer</strong></td>
+<td>Receives the request and picks a server that is free</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>App server</strong></td>
+<td>Runs the code: who are you, and what may you see?</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Cache</strong></td>
+<td>Gives a fast answer if somebody asked for the same thing recently</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Database</strong></td>
+<td>Keeps the data safely, and finds it when the cache does not have it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then the answer travels back the same way. Small systems do not have all these parts. One server can do steps 3 and 5 alone.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/journey-of-a-request.jpg" width="1280" height="720" aria-label="The journey of a request"><source src="assets/videos/journey-of-a-request.mp4" type="video/mp4"><a href="assets/videos/journey-of-a-request.mp4">Open the video</a></video><figcaption><strong>Watch: The journey of a request (57 seconds)</strong><details><summary>Read the words instead</summary><p>You tap a photo in an app. What happens before you see it? First, your phone asks DNS for the address of the app. DNS is the phone book of the internet. Then the request goes to the load balancer, which works like a receptionist. It picks a free app server. The server runs the code and checks what you may see. The server looks in the cache first. That is a small, fast store of popular answers. This time the answer is not there, so the server asks the database, where everything is kept safely. The server also puts a copy in the cache, for the next person. Then the answer travels all the way back to your phone. Each part has one job. System design means choosing these parts and connecting them well.</p></details></figcaption></figure>
+<h2 id="what-does-a-request-look-like">What does a request look like?</h2>
+<p>Most apps use <strong>HTTP</strong>, a set of rules for asking and answering. This is the start of a real answer. We asked the small server from <a href="09-example-link-shortener.html">topic 9</a> for a short link:</p>
+<div class="code"><pre><code class="language-console"><span class="hljs-meta prompt_">&gt; </span><span class="language-bash">curl.exe <span class="hljs-attr">-i</span> http://localhost:3000/1</span>
+
+HTTP/1.1 302 Found
+Location: https://example.com/a/very/long/address
+</code></pre></div>
+<p>The number is the <strong>status code</strong>. It tells the client how it went:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Code</th>
+<th scope="col">Meaning</th>
+<th scope="col">Everyday version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>OK</td>
+<td>"Here you are."</td>
+</tr>
+<tr>
+<td>302</td>
+<td>Found somewhere else</td>
+<td>"Go to this address instead."</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not found</td>
+<td>"We do not have that."</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Error in the server</td>
+<td>"Sorry, something broke here."</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Service unavailable</td>
+<td>"We cannot help right now. Try later."</td>
+</tr>
+</tbody>
+</table></div>
+<p>As a rule, codes that start with 4 mean that the request has a problem. Codes that start with 5 mean that the server has a problem.</p>
+<h2 id="what-is-an-api">What is an API?</h2>
+<p>An <strong>API</strong> is a list of things that one program may ask another program to do. A restaurant menu is similar: you order from the menu, and you do not walk into the kitchen.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Request</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /photos/42</code></td>
+<td>Show me photo 42</td>
+</tr>
+<tr>
+<td><code>POST /photos</code></td>
+<td>Save this new photo</td>
+</tr>
+<tr>
+<td><code>DELETE /photos/42</code></td>
+<td>Remove photo 42</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because everyone agrees on the menu, you can rebuild the whole kitchen without changing the app on people's phones.</p>
+<h2 id="distance-costs-time">Distance costs time</h2>
+<p>Data in a glass fibre cable travels about 200,000 km per second. That is fast, but it is not free:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">From your phone to a server</th>
+<th scope="col">One round trip, at best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In your city, 50 km away</td>
+<td>0.5 ms</td>
+</tr>
+<tr>
+<td>In another country, 2,000 km away</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>On the other side of the world, 15,000 km away</td>
+<td>150 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(ms = millisecond. 1,000 ms = 1 second. These are calculated: twice the distance, divided by the speed. Real trips take longer.)</em></p>
+<p>One page often needs several round trips, so 150 ms can become a second. No faster server can fix this. Only a server that is <strong>closer</strong> can, and <a href="05-caching-and-cdns.html">topic 5</a> shows how.</p>
+<h2 id="real-world-incident">Real-world incident</h2>
+<section class="incident " aria-labelledby="facebook-disappears-from-the-internet-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="facebook-disappears-from-the-internet-2021">Facebook disappears from the internet</h3><p class="fact "><b>What happened</b> On 4 October 2021, Facebook's apps stopped working for people everywhere. The company's own tools failed too, so engineers had to travel to the data centres to repair the problem.</p><p class="fact "><b>Why</b> During routine maintenance, a command disconnected all of Facebook's data centres from each other. A checking tool should have stopped it, but the tool had a bug. Facebook's DNS servers saw that they could not reach the data centres, so they stopped announcing where they were. They were still running, but nobody could find them.</p><p class="fact lesson"><b>Lesson</b> The first step of the journey is easy to forget. If names cannot be turned into addresses, perfect servers are useless. Also, the tools that you need for a repair should not depend on the thing that is broken.</p><p class="fact source"><b>Source</b> <a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener">Engineering at Meta</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=27r4Bzuj5NQ" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/27r4Bzuj5NQ/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Everything You Need to Know About DNS</b><span class="m">ByteByteGo, 6 minutes. The first step of the journey in more detail.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>What does DNS do?</li>
+<li>A page shows error 503. Is the problem more likely in your phone or in the service?</li>
+<li>Your users in Australia say that the app is slow. Your only server is in Europe, and it is not busy. Would a more powerful server help?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>It turns a name that people can remember into the IP address that computers use.</li>
+<li>In the service. Codes that start with 5 mean a problem on the server side.</li>
+<li>Probably not. The server is not busy, so the likely cause is the distance. Bring the content closer to the users.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="01-what-is-system-design.html">Previous<b>What is system design?</b></a><a class="nx" href="03-estimating-size.html">Next<b>Estimating size</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

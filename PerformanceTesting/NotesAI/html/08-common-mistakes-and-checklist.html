@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Common mistakes and checklist | Performance Testing Notes</title>
+<meta name="description" content="Most bad performance tests fail because they were unrealistic, not because the tool was wrong.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist" aria-current="page">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">8</span> Common mistakes and checklist</h1><p>Most bad performance tests fail because they were unrealistic, not because the tool was wrong.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 35 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:2" d="M30 60 l13 14 l38 -46"/><rect class="pop soft" style="--i:3" x="125" y="48" width="330" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 125 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:3" d="M30 150 l13 14 l38 -46"/><rect class="pop soft" style="--i:5" x="125" y="138" width="250" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:2" d="M20 215 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:4" d="M30 240 l13 14 l38 -46"/><rect class="pop soft" style="--i:7" x="125" y="228" width="390" height="22" rx="11"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#mistakes-beginners-often-make">Mistakes beginners often make</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#final-self-test">Final self-test</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="mistakes-beginners-often-make">Mistakes beginners often make</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Mistake</th>
+<th scope="col">Why it is a problem</th>
+<th scope="col">Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Testing without a goal</td>
+<td>Nobody can say if it passed</td>
+<td>Write a clear goal first (<a href="05-goals-sli-slo-sla.html">topic 5</a>)</td>
+</tr>
+<tr>
+<td>Reporting only the average</td>
+<td>It hides the slowest users</td>
+<td>Report p95 and p99 (<a href="02-key-metrics.html">topic 2</a>)</td>
+</tr>
+<tr>
+<td>No think time</td>
+<td>Virtual users act like robots</td>
+<td>Add realistic pauses (<a href="04-workload-modelling.html">topic 4</a>)</td>
+</tr>
+<tr>
+<td>Every user does the same thing with the same data</td>
+<td>The cache answers, so results look too good</td>
+<td>Use varied accounts, products and searches</td>
+</tr>
+<tr>
+<td>A tiny test database</td>
+<td>Searches are fast only because there is little data</td>
+<td>Use a realistic amount of data</td>
+</tr>
+<tr>
+<td>Ignoring errors</td>
+<td>Error pages are fast and make the speed look good</td>
+<td>Check the error rate and the page content</td>
+</tr>
+<tr>
+<td>The testing computer is overloaded</td>
+<td>You measure your own laptop, not the system</td>
+<td>Watch the CPU and network of the testing machine too</td>
+</tr>
+<tr>
+<td>Starting with a huge test</td>
+<td>If it fails, you do not know why</td>
+<td>Smoke test first, then increase slowly</td>
+</tr>
+<tr>
+<td>Changing many things at once</td>
+<td>You cannot tell what helped</td>
+<td>One change, then retest</td>
+</tr>
+<tr>
+<td>Testing once, just before launch</td>
+<td>There is no time to fix anything</td>
+<td>Test early and repeat</td>
+</tr>
+<tr>
+<td>Testing without permission</td>
+<td>It can harm others and may be illegal</td>
+<td>Get written approval first</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="disney-launch-day-2019"><div class="when"><b>2019</b><span>Went wrong</span></div><div class="what"><h3 id="disney-launch-day-2019">Disney+ launch day</h3><p class="fact "><b>What happened</b> Many users could not connect when Disney+ launched. It gained 10 million sign-ups by the next day.</p><p class="fact "><b>Why</b> The first explanation was that demand was higher than expected. A week later, a Disney executive said the problem was in how <strong>part of the app had been designed</strong>, not a shortage of cloud capacity, and that they would rewrite it.</p><p class="fact lesson"><b>Lesson</b> "Too many users" is often only what <em>reveals</em> a design problem. Look for the real cause before buying more servers.</p><p class="fact source"><b>Source</b> <a href="https://www.cnbc.com/2019/11/20/disney-exec-explains-why-disney-plus-crashed-on-its-first-day.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://www.usatoday.com/story/tech/2019/11/21/disney-plus-error-blamed-on-coding-problems/4263783002/" target="_blank" rel="noopener">USA Today</a></p></div></section>
+
+<section class="incident " aria-labelledby="slack-loses-its-own-dashboards-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="slack-loses-its-own-dashboards-2021">Slack loses its own dashboards</h3><p class="fact "><b>What happened</b> During the <a href="04-workload-modelling.html#slack-on-the-first-working-day-of-the-year-2021">January 2021 outage</a>, Slack's engineers also lost the dashboards they needed to find the problem.</p><p class="fact "><b>Why</b> The dashboards depended on the <em>same</em> network that was failing. Also, the service that sets up new servers had been load tested before, but this event was <strong>bigger than those tests</strong>.</p><p class="fact lesson"><b>Lesson</b> Keep monitoring separate from the system it watches, and repeat your tests as the system grows. An old test result does not cover today's size.</p><p class="fact source"><b>Source</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a></p></div></section>
+
+<h2 id="checklist">Checklist</h2>
+<p>You can copy this for each test.</p>
+<p><strong>Before</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-1"><span>The goal is written down: action, time, percentage, load, allowed errors</span></label></li>
+<li><label><input type="checkbox" id="check-2"><span>User behaviour is based on real data</span></label></li>
+<li><label><input type="checkbox" id="check-3"><span>The environment and the amount of data are close to production</span></label></li>
+<li><label><input type="checkbox" id="check-4"><span>Monitoring is working</span></label></li>
+<li><label><input type="checkbox" id="check-5"><span>Permission is given and affected teams know the time of the test</span></label></li>
+<li><label><input type="checkbox" id="check-6"><span>The smoke test passed</span></label></li>
+</ul>
+<p><strong>During</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-7"><span>Load increases gradually</span></label></li>
+<li><label><input type="checkbox" id="check-8"><span>Error rate and response time are being watched</span></label></li>
+<li><label><input type="checkbox" id="check-9"><span>The testing machine itself is not overloaded</span></label></li>
+<li><label><input type="checkbox" id="check-10"><span>Someone can stop the test quickly if it causes harm</span></label></li>
+</ul>
+<p><strong>After</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-11"><span>p95, p99, throughput and error rate are recorded</span></label></li>
+<li><label><input type="checkbox" id="check-12"><span>Results are compared with the goal and the baseline</span></label></li>
+<li><label><input type="checkbox" id="check-13"><span>The bottleneck is identified with evidence</span></label></li>
+<li><label><input type="checkbox" id="check-14"><span>One change is made, and the same test is repeated</span></label></li>
+<li><label><input type="checkbox" id="check-15"><span>A short report is shared, starting with pass or fail</span></label></li>
+</ul><p><button class="gifbtn" id="clear-checks" type="button" style="margin-left:0" hidden="">Clear all ticks</button> Your ticks are saved in this browser.</p>
+<section class="quiz"><h2 id="final-self-test">Final self-test</h2><p>If you can answer these without looking, you know the fundamentals.</p><ol>
+<li>What is the difference between load, stress and spike testing?</li>
+<li>Why is p95 more useful than the average?</li>
+<li>What does think time do?</li>
+<li>Throughput is flat and response time is climbing. What does that tell you?</li>
+<li>What is the difference between an SLO and an SLA?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>Load tests the expected level. Stress goes above it. A spike jumps up suddenly.</li>
+<li>The average hides slow requests. p95 shows the time that 95% of requests stayed within.</li>
+<li>It copies the pauses of real people, so the load is realistic.</li>
+<li>The system has reached its limit. New requests are only waiting in a queue.</li>
+<li>An SLO is your own target. An SLA is a promise to customers with a penalty if you miss it.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="07-bottlenecks-and-results.html">Previous<b>Bottlenecks and reading results</b></a><a class="nx" href="index.html">Finished<b>All topics</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

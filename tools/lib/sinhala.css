@@ -1,0 +1,20 @@
+/* Added to style.css for Sinhala websites: fonts for the Sinhala letters, and more space between lines, because the letters are taller. */
+@font-face{font-family:"Noto Sinhala";src:url(fonts/noto-sans-sinhala.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Gemunu Libre";src:url(fonts/gemunu-libre.woff2) format("woff2");font-weight:200 800;font-display:swap;size-adjust:116%}
+:root{--body:Atkinson,"Noto Sinhala","Nirmala UI",sans-serif;--head:Archivo,"Noto Sinhala","Nirmala UI",sans-serif}
+/* Gemunu Libre is only for large headings. It is too dense at small sizes. */
+h1,h2{font-family:Archivo,"Gemunu Libre","Nirmala UI",sans-serif}
+em,i{font-style:normal;font-weight:650}
+body{font-size:1.09rem;line-height:1.85}
+h1,h2,h3{line-height:1.4;letter-spacing:0}
+.home h1,.hero h1{line-height:1.3}
+.home h1{font-size:clamp(2.3rem,1.2rem + 4.4vw,4.4rem)}
+.homehead p,.hero p{font-size:1.2rem;line-height:1.75}
+h3,.what h3,.topics h3{font-size:1.22rem}
+table{line-height:1.7}
+.toc,.toc summary{line-height:1.6}
+.brand,.map a,.turn a,.turn b,.when span,.reel a,.years li,.more b,.more span.m,.video strong,.formula{line-height:1.5}
+.turn b,.video strong{font-size:1.1rem}
+.when span{font-size:1rem}
+@media(max-width:1020px){.toc summary::after{content:"පෙන්වන්න"}.toc[open] summary::after{content:"වහන්න"}}
+@media(max-width:640px){body{font-size:1.03rem}.brand{line-height:1.35}td{hyphens:manual}}

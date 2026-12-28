@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Caching and CDNs | System Design Notes</title>
+<meta name="description" content="Keep a copy of popular answers in a fast place nearby, so that you do not have to do the same slow work again.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs" aria-current="page">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">5</span> Caching and CDNs</h1><p>Keep a copy of popular answers in a fast place nearby, so that you do not have to do the same slow work again.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M80 110 C160 30 200 30 270 100 M270 190 C200 265 160 265 80 190"/><path class="dash" d="M340 150H470"/><circle class="pop fill" style="--i:1" cx="60" cy="150" r="26"/><rect class="pop fill" style="--i:2" x="250" y="95" width="100" height="110" rx="16"/><rect class="pop soft" style="--i:3" x="470" y="55" width="110" height="54" rx="12"/><rect class="pop soft" style="--i:4" x="470" y="121" width="110" height="54" rx="12"/><rect class="pop soft" style="--i:5" x="470" y="187" width="110" height="54" rx="12"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#hit-or-miss">Hit or miss</a></li><li><a href="#why-a-small-cache-is-enough">Why a small cache is enough</a></li><li><a href="#the-hard-part-old-copies">The hard part: old copies</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#a-cdn-is-a-cache-close-to-the-user">A CDN is a cache close to the user</a></li><li><a href="#when-the-cache-makes-things-worse">When the cache makes things worse</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You keep milk in your fridge. Without a fridge, you would walk to the shop for every cup of tea.</p>
+<ul>
+<li>The <strong>fridge</strong> is the cache: small, close and fast.</li>
+<li>The <strong>shop</strong> is the database: large, further away and slower.</li>
+<li>The <strong>date on the milk</strong> tells you when to throw it away and buy fresh milk.</li>
+</ul>
+<h2 id="hit-or-miss">Hit or miss</h2>
+<figure class="figure"><a href="assets/images/cache-hit-miss.png" title="Open the full-size picture"><img src="assets/images/cache-hit-miss.png" alt="A cache hit is answered by the cache in 1 ms. A cache miss also goes to the database and takes 51 ms" width="1430" height="546" loading="lazy"></a></figure>
+<ul>
+<li><strong>Cache hit:</strong> the answer is in the cache. Fast.</li>
+<li><strong>Cache miss:</strong> it is not there. Ask the database, and keep a copy for the next person.</li>
+</ul>
+<p>The <strong>hit rate</strong> is the share of requests that are hits. Suppose the cache needs 1 ms and the database 50 ms, and there are 1,000 requests per second:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Hit rate</th>
+<th scope="col">Average time</th>
+<th scope="col">Requests that reach the database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0% (no cache)</td>
+<td>50 ms</td>
+<td>1,000 per second</td>
+</tr>
+<tr>
+<td>90%</td>
+<td>6 ms</td>
+<td>100 per second</td>
+</tr>
+<tr>
+<td>99%</td>
+<td>1.5 ms</td>
+<td>10 per second</td>
+</tr>
+</tbody>
+</table></div>
+<p>Look at the last column. From 90% to 99% sounds like a small step, but the database gets <strong>ten times less</strong> work. It is also true the other way round: if the hit rate falls from 99% to 90%, the database suddenly gets ten times more.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/how-a-cache-helps.jpg" width="1280" height="720" aria-label="How a cache protects the database"><source src="assets/videos/how-a-cache-helps.mp4" type="video/mp4"><a href="assets/videos/how-a-cache-helps.mp4">Open the video</a></video><figcaption><strong>Watch: How a cache protects the database (47 seconds)</strong><details><summary>Read the words instead</summary><p>One hundred people open pages in the same shop. Without a cache, the database has to answer all one hundred questions. Now we put a cache in front. The first person still has to wait for the database. But the cache keeps a copy of the answer. Most people want the same popular products, so ninety of them get their answer from the cache. Only ten of the hundred questions reach the database. There is one danger. The price changes, but the cache still has the old one. So each copy gets an end time. After that, the cache asks the database for a fresh answer.</p></details></figcaption></figure>
+<h2 id="why-a-small-cache-is-enough">Why a small cache is enough</h2>
+<p>People do not ask for everything equally. A few products, songs or posts get most of the attention.</p>
+<figure class="figure"><a href="assets/images/cache-size-hit-rate.png" title="Open the full-size picture"><img src="assets/images/cache-size-hit-rate.png" alt="Simulated chart: the hit rate rises quickly with a small cache, then flattens" width="1300" height="546" loading="lazy"></a></figure>
+<p>In this simulation, a cache with room for only 10% of the products answers about 7 of every 10 requests. When it is full, it removes the product that nobody has asked for in the longest time. This rule is called <strong>LRU</strong>, "least recently used".</p>
+<h2 id="the-hard-part-old-copies">The hard part: old copies</h2>
+<p>A shop changes a price from 10 to 12, but the cache still says 10. A copy that is out of date is called <strong>stale</strong>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">How it works</th>
+<th scope="col">Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TTL</strong> (time to live)</td>
+<td>Each copy has an end time, such as 60 seconds</td>
+<td>Data that may be a little old, such as a view count</td>
+</tr>
+<tr>
+<td><strong>Delete on change</strong></td>
+<td>When the data changes, remove the copy</td>
+<td>Data that should be fresh, such as a price</td>
+</tr>
+</tbody>
+</table></div>
+<p>Many systems use both. The TTL is the safety net if a delete is forgotten.</p>
+<aside class="callout"><p><strong>Tip:</strong> Ask, "What is the worst thing that happens if this is one minute old?" For a view count: nothing. For a bank balance: do not trust the cache for that decision.</p></aside>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<p>Save this as <code>cache.cjs</code>. <code>slowDatabase</code> pretends to be a database that needs 50 ms. The TTL is one second.</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> <span class="hljs-title function_">wait</span> = ms =&gt; <span class="hljs-title class_">Atomics</span>.<span class="hljs-title function_">wait</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Int32Array</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">SharedArrayBuffer</span>(<span class="hljs-number">4</span>)), <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, ms);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">slowDatabase</span>(<span class="hljs-params">id</span>) { <span class="hljs-title function_">wait</span>(<span class="hljs-number">50</span>); <span class="hljs-keyword">return</span> <span class="hljs-string">`Product <span class="hljs-subst">${id}</span>`</span>; }
+
+<span class="hljs-keyword">const</span> cache = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">getProduct</span>(<span class="hljs-params">id</span>) {
+  <span class="hljs-keyword">const</span> saved = cache.<span class="hljs-title function_">get</span>(id);
+  <span class="hljs-keyword">if</span> (saved &amp;&amp; saved.<span class="hljs-property">expires</span> &gt; <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>()) <span class="hljs-keyword">return</span> { <span class="hljs-attr">from</span>: <span class="hljs-string">"cache"</span>, <span class="hljs-attr">value</span>: saved.<span class="hljs-property">value</span> };
+  <span class="hljs-keyword">const</span> value = <span class="hljs-title function_">slowDatabase</span>(id);
+  cache.<span class="hljs-title function_">set</span>(id, { value, <span class="hljs-attr">expires</span>: <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>() + <span class="hljs-number">1000</span> });
+  <span class="hljs-keyword">return</span> { <span class="hljs-attr">from</span>: <span class="hljs-string">"database"</span>, value };
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">show</span>(<span class="hljs-params">label</span>) {
+  <span class="hljs-keyword">const</span> start = performance.<span class="hljs-title function_">now</span>();
+  <span class="hljs-keyword">const</span> { <span class="hljs-keyword">from</span>, value } = <span class="hljs-title function_">getProduct</span>(<span class="hljs-number">7</span>);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`<span class="hljs-subst">${label}</span>: <span class="hljs-subst">${value}</span> from the <span class="hljs-subst">${<span class="hljs-keyword">from</span>}</span>, <span class="hljs-subst">${(performance.now() - start).toFixed(<span class="hljs-number">1</span>)}</span> ms`</span>);
+}
+
+<span class="hljs-title function_">show</span>(<span class="hljs-string">"First visit"</span>);
+<span class="hljs-title function_">show</span>(<span class="hljs-string">"Second visit"</span>);
+<span class="hljs-title function_">wait</span>(<span class="hljs-number">1100</span>);
+<span class="hljs-title function_">show</span>(<span class="hljs-string">"After the TTL"</span>);
+</code></pre></div>
+<p>This is what it printed when we ran it with <code>node cache.cjs</code>:</p>
+<dl class="report"><div><dt>First visit</dt><dd>Product 7 from the database, 52.0 ms</dd></div><div><dt>Second visit</dt><dd>Product 7 from the cache, 0.0 ms</dd></div><div><dt>After the TTL</dt><dd>Product 7 from the database, 50.9 ms</dd></div></dl>
+<h2 id="a-cdn-is-a-cache-close-to-the-user">A CDN is a cache close to the user</h2>
+<p>A <strong>CDN</strong> (content delivery network) is a group of servers in many cities. Each one keeps copies of your pictures, videos and other files.</p>
+<p>A user in Sydney gets the photo from a server in Sydney, not from Europe. The trip is short, and your own servers have less to do. Netflix, for example, keeps its videos on its own CDN with servers around the world.</p>
+<h2 id="when-the-cache-makes-things-worse">When the cache makes things worse</h2>
+<p>A popular item reaches its end time. At that moment, 5,000 people ask for it, all of them miss, and all of them go to the database together. This is called a <strong>cache stampede</strong>.</p>
+<p>Two simple protections:</p>
+<ul>
+<li>Let only the <strong>first</strong> request go to the database. The others wait for its answer.</li>
+<li>Give copies slightly different end times, such as 55 to 65 seconds, so that they do not all end together.</li>
+</ul>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="facebook-and-the-endless-loop-2010"><div class="when"><b>2010</b><span>Went wrong</span></div><div class="what"><h3 id="facebook-and-the-endless-loop-2010">Facebook and the endless loop</h3><p class="fact "><b>What happened</b> Facebook was down for about two and a half hours. The company called it its worst outage in more than four years.</p><p class="fact "><b>Why</b> An automatic system replaced wrong values in the cache with values from the database. One day, the value <em>in the database</em> was wrong. Every client tried to fix it, and hundreds of thousands of requests per second hit the database. Each error made clients delete the copy in the cache, which caused even more requests. To break the loop, Facebook had to switch off the site.</p><p class="fact lesson"><b>Lesson</b> A cache protects the database. Check what happens to the database when the cache is empty or wrong.</p><p class="fact source"><b>Source</b> <a href="https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/" target="_blank" rel="noopener">Engineering at Meta</a></p></div></section>
+
+<section class="incident " aria-labelledby="fastly-a-cdn-used-by-many-sites-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="fastly-a-cdn-used-by-many-sites-2021">Fastly, a CDN used by many sites</h3><p class="fact "><b>What happened</b> On 8 June 2021, 85% of Fastly's network returned errors, so websites that used it broke as well. Fastly noticed within one minute, and 95% of the network was normal again within 49 minutes.</p><p class="fact "><b>Why</b> An update in May contained a hidden bug. Weeks later, one customer changed a valid setting, and that woke up the bug.</p><p class="fact lesson"><b>Lesson</b> If every request passes through one company, that company is part of your system. Decide what your site should do when it fails.</p><p class="fact source"><b>Source</b> <a href="https://www.fastly.com/blog/summary-of-june-8-outage" target="_blank" rel="noopener">Fastly</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=dGAgxozNWFE" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/dGAgxozNWFE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Cache Systems Every Developer Should Know</b><span class="m">ByteByteGo, 6 minutes. The many places where caches are used.</span></span></a><a class="more" href="https://www.youtube.com/watch?v=RI9np1LWzqw" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/RI9np1LWzqw/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>What Is A CDN? How Does It Work?</b><span class="m">ByteByteGo, 4 minutes. A short introduction to CDNs.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>The hit rate is 95% and there are 2,000 requests per second. How many reach the database?</li>
+<li>Which would you keep in a cache for ten minutes: a list of countries, or the number of concert seats left?</li>
+<li>Why should the copies not all end at the same moment?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>5% of 2,000 = 100 requests per second.</li>
+<li>The list of countries. It almost never changes. The number of seats changes all the time, and an old number would disappoint buyers.</li>
+<li>Many requests would miss together and overload the database. That is a cache stampede.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="04-scaling-and-load-balancing.html">Previous<b>Scaling and load balancing</b></a><a class="nx" href="06-choosing-a-database.html">Next<b>Choosing and growing a database</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

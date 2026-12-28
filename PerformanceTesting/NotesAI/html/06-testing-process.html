@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. The performance testing process | Performance Testing Notes</title>
+<meta name="description" content="Set a goal, copy real behaviour, measure, fix one thing, and measure again.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process" aria-current="page">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">6</span> The performance testing process</h1><p>Set a goal, copy real behaviour, measure, fix one thing, and measure again.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M130 60 H470 A90 90 0 0 1 470 240 H130 A90 90 0 0 1 130 60"/><path class="ln " pathLength="1" style="--i:5" d="M285 215 L255 240 L285 265"/><circle class="pop fill" style="--i:3" cx="170" cy="60" r="17"/><circle class="pop fill" style="--i:5" cx="300" cy="60" r="17"/><circle class="pop fill" style="--i:7" cx="430" cy="60" r="17"/><circle class="pop fill" style="--i:9" cx="430" cy="240" r="17"/><circle class="pop fill" style="--i:11" cx="180" cy="240" r="17"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-eight-steps">The eight steps</a></li><li><a href="#a-simple-report">A simple report</a></li><li><a href="#real-world-scenarios">Real-world scenarios</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<figure class="figure"><a href="assets/images/testing-process.png" title="Open the full-size picture"><img src="assets/images/testing-process.png" alt="Eight steps from setting goals to fixing and retesting" width="1430" height="598" loading="lazy"></a></figure>
+<h2 id="the-eight-steps">The eight steps</h2>
+<h3 id="step-1-set-goals">Step 1. Set goals</h3>
+<p>Agree with the business on what "fast enough" means. Use the five-part goal from <a href="05-goals-sli-slo-sla.html">topic 5</a>.</p>
+<h3 id="step-2-model-the-users">Step 2. Model the users</h3>
+<p>Decide who does what, how often, and how many people there are at the busiest time. See <a href="04-workload-modelling.html">topic 4</a>.</p>
+<h3 id="step-3-prepare">Step 3. Prepare</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Prepare</th>
+<th scope="col">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Environment</strong></td>
+<td>As close to production (the live system) as possible: same settings, similar servers</td>
+</tr>
+<tr>
+<td><strong>Test data</strong></td>
+<td>Realistic amount and variety. A database with 100 rows is not like one with 10 million.</td>
+</tr>
+<tr>
+<td><strong>Monitoring</strong></td>
+<td>You can see CPU, memory, database and errors <em>during</em> the test</td>
+</tr>
+<tr>
+<td><strong>Permission</strong></td>
+<td>Everyone affected knows about the test, including outside services you call</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout"><p><strong>Important:</strong> Only test systems you own or have clear permission to test. A load test on someone else's site can look like an attack, and may be illegal.</p></aside>
+<h3 id="step-4-write-scripts">Step 4. Write scripts</h3>
+<p>Teach the tool to behave like a user: open a page, pause, search, pause, pay. Use different accounts and products. If every virtual user searches for the same item, the system may answer from its memory (cache) and look faster than it really is.</p>
+<p>Popular tools:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Tool</th>
+<th scope="col">How you write tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apache JMeter</td>
+<td>Mostly by clicking in a window</td>
+</tr>
+<tr>
+<td>Grafana k6</td>
+<td>JavaScript</td>
+</tr>
+<tr>
+<td>Gatling</td>
+<td>Java, Kotlin, Scala or JavaScript</td>
+</tr>
+<tr>
+<td>Locust</td>
+<td>Python</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-5-run-a-smoke-test">Step 5. Run a smoke test</h3>
+<p>Use 1 or 2 users for a few minutes. Check that the pages returned are the <em>right</em> pages, not error pages.</p>
+<h3 id="step-6-run-the-real-test">Step 6. Run the real test</h3>
+<p>Increase users slowly, hold the load steady, then decrease. Watch the monitoring while it runs. Do not change anything else during the test.</p>
+<p>Run the same test more than once. If the results are very different each time, find out why before you trust any of them.</p>
+<h3 id="step-7-analyse">Step 7. Analyse</h3>
+<p>Compare the results with the goals and find the slowest part. See <a href="07-bottlenecks-and-results.html">topic 7</a>.</p>
+<h3 id="step-8-fix-and-retest">Step 8. Fix and retest</h3>
+<p>Change <strong>one thing</strong>, then run the <em>same</em> test again. If you change five things and it gets faster, you will not know which one helped, or whether one of them made it worse.</p>
+<p>Keep the results as your <strong>baseline</strong>, so that you can compare the next release with it.</p>
+<h2 id="a-simple-report">A simple report</h2>
+<p>Managers rarely read graphs. Start with the answer:</p>
+<dl class="report"><div class="bad"><dt>Result</dt><dd>FAILED. Checkout is too slow at peak load.</dd></div><div><dt>Goal</dt><dd>95% of checkouts within 2 seconds, 600 users</dd></div><div><dt>Measured</dt><dd>95% within 4.8 seconds, 0.3% errors</dd></div><div><dt>Reason</dt><dd>The order search in the database reads the whole table</dd></div><div><dt>What to do</dt><dd>Add an index, then run the same test again</dd></div><div><dt>Risk if not</dt><dd>Slow or failed payments on busy days</dd></div></dl>
+<p>(These are example numbers.)</p>
+<h2 id="real-world-scenarios">Real-world scenarios</h2>
+<section class="incident good" aria-labelledby="shopify-starts-in-april-for-a-sale-in-november-2025"><div class="when"><b>2025</b><span>Done well</span></div><div class="what"><h3 id="shopify-starts-in-april-for-a-sale-in-november-2025">Shopify starts in April for a sale in November</h3><p class="fact "><b>What they did</b> Shopify ran five full-size tests between April and October. The first two compared performance with the previous year. The next three increased traffic to the forecast for the new year. Their tool copies real behaviour such as browsing, adding to the cart and checking out, and sends traffic from three cloud regions in the US and Europe.</p><p class="fact "><b>What they gained</b> They found errors, checkout queues and routing problems, with months left to fix them.</p><p class="fact lesson"><b>Lesson</b> Performance testing is a repeated cycle, not one big test at the end.</p><p class="fact source"><b>Source</b> <a href="https://shopify.engineering/bfcm-readiness-2025" target="_blank" rel="noopener">Shopify Engineering</a></p></div></section>
+
+<section class="incident " aria-labelledby="healthcaregov-tests-the-night-before-2013"><div class="when"><b>2013</b><span>Went wrong</span></div><div class="what"><h3 id="healthcaregov-tests-the-night-before-2013">HealthCare.gov tests the night before</h3><p class="fact "><b>What happened</b> The <a href="03-types-of-performance-tests.html#healthcaregov-launch-2013">HealthCare.gov launch</a> shows the opposite. Performance tests were still running the night before the opening, and the team was still changing the configuration.</p><p class="fact lesson"><b>Lesson</b> The test did its job and gave a clear warning. But a warning one day before launch leaves no time for steps 7 and 8. Plan time for <em>fixing</em>, not only for testing.</p><p class="fact source"><b>Source</b> <a href="https://oversight.house.gov/release/aca-testing-bulletin-healthcare-gov-handle-1100-users-day-launch/" target="_blank" rel="noopener">House Oversight Committee</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>Why should you change only one thing between two tests?</li>
+<li>Your test environment has an almost empty database. Why is that a problem?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>So you know exactly what caused the difference.</li>
+<li>Searching a small table is always fast. The same search may be very slow with the real amount of data, so the test hides the problem.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="05-goals-sli-slo-sla.html">Previous<b>Goals: SLI, SLO and SLA</b></a><a class="nx" href="07-bottlenecks-and-results.html">Next<b>Bottlenecks and reading results</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

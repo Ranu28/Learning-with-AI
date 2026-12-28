@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Data and input | Security Testing Notes</title>
+<meta name="description" content="Check what people send, and return only what they need and may see.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input" aria-current="page">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">5</span> Data and input</h1><p>Check what people send, and return only what they need and may see.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><circle class="pop fill" style="--i:0" cx="130" cy="90" r="22"/><circle class="pop fill" style="--i:1" cx="130" cy="150" r="22"/><circle class="pop fill" style="--i:2" cx="130" cy="210" r="22"/><path class="ln " pathLength="1" style="--i:3" d="M220 65H420L365 155V212L275 245V155Z"/><circle class="pop fill" style="--i:4" cx="500" cy="150" r="24"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#two-rules-to-test">Two rules to test</a></li><li><a href="#real-example">Real example</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>If someone asks to borrow zero books, the librarian asks them to enter a real number of books. The receipt shows the titles and due dates, not the combination to the safe.</p>
+<h2 id="two-rules-to-test">Two rules to test</h2>
+<ol>
+<li><strong>Validate input:</strong> Decide what is allowed. In this fictional library, someone can renew a whole number of books from one to five. Try one and five as allowed examples, then zero and six as examples the app should refuse. Check that a refusal leaves the records unchanged. The server must apply the rule.</li>
+<li><strong>Return only needed data:</strong> A due-date response needs the date, not a password or other <strong>secret</strong>. A secret is a private value that grants access. Keep secrets out of responses, test records and logs.</li>
+</ol>
+<p>Validation checks whether a value makes sense. It does not replace a permission check. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP's input validation guide</a> explains the difference.</p>
+<h2 id="real-example">Real example</h2>
+<section class="incident good" aria-labelledby="a-good-example-github-secret-scanning-2023"><div class="when"><b>2023</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-github-secret-scanning-2023">GitHub secret scanning</h3><p class="fact "><b>What happened</b> GitHub made secret scanning alerts widely available for public projects on its service.</p><p class="fact "><b>Why</b> Secrets can be published by mistake, and an alert can help the owner respond.</p><p class="fact lesson"><b>Lesson</b> Keep secrets out of code and reports. If a real secret is exposed, have the owner revoke or replace it; deleting the text is not enough.</p><p class="fact source"><b>Source</b> <a href="https://blog.github.com/news-insights/product-news/secret-scanning-alerts-are-now-available-and-free-for-all-public-repositories/" target="_blank" rel="noopener">GitHub announcement</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>Which values check both sides of the upper limit in this example?</summary>
+Five should pass; six should be refused.
+</details><details>
+<summary>If a number is valid, does that prove the person can renew the books?</summary>
+No. The app still has to check permission.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="04-identity-and-permissions.html">Previous<b>Identity and permissions</b></a><a class="nx" href="06-planning-defensive-tests.html">Next<b>Planning defensive tests</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

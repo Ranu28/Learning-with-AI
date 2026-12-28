@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Checking a fix | Security Testing Notes</title>
+<meta name="description" content="Repeat the failed check, make sure normal use still works, and look for the same problem nearby.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix" aria-current="page">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">8</span> Checking a fix</h1><p>Repeat the failed check, make sure normal use still works, and look for the same problem nearby.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M426 110A135 90 0 1 0 420 200M426 110L421 65M426 110L381 103"/><path class="ln " pathLength="1" style="--i:2" d="M240 153L282 193L363 99"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#retest-both-sides">Retest both sides</a></li><li><a href="#reading-the-results">Reading the results</a></li><li><a href="#real-examples">Real examples</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>After the library fixes the staff door, you check that it stays shut for readers but still opens for staff. A door that never opens is not a useful fix. And if the back door to the staff office has the same lock, you check that one too.</p>
+<figure class="figure"><a href="assets/images/fix-retest.png" title="Open the full-size picture"><img src="assets/images/fix-retest.png" alt="Check the blocked case, the allowed case and nearby paths before calling a fix done" width="1300" height="507" loading="lazy"></a></figure>
+<h2 id="retest-both-sides">Retest both sides</h2>
+<ol>
+<li><strong>Repeat the original check.</strong> Use the same made-up data and steps from the finding, and record the result.</li>
+<li><strong>Check the nearby allowed case.</strong> For the finding in topic 7, make sure the reader can still see their own history, and that the refusal is now logged without private data.</li>
+<li><strong>Look for variants.</strong> A <strong>variant</strong> is the same problem in a slightly different place. If one page leaked another reader's history, check the other ways the app returns that history, such as a download or a phone app screen.</li>
+<li><strong>Ask what caused it.</strong> The <strong>root cause</strong> is the underlying reason it happened, not just the symptom you saw. "The history page forgot to check the owner" is a symptom. "Each page writes its own permission check" is a root cause.</li>
+<li><strong>Keep a regression test.</strong> A <strong>regression test</strong> is a repeatable check that can catch the problem if it returns. The offline check in topic 6 is a small example.</li>
+<li><strong>Write down what is still untested.</strong></li>
+</ol><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/retest-both-sides.jpg" width="1280" height="720" aria-label="Retest both sides of a fix"><source src="assets/videos/retest-both-sides.mp4" type="video/mp4"><a href="assets/videos/retest-both-sides.mp4">Open the video</a></video><figcaption><strong>Watch: Retest both sides of a fix (50 seconds)</strong><details><summary>Read the words instead</summary><p>The library fixed a door that should only open for staff. Now it needs to check the repair. A reader's card should still be refused. That checks the rule we set out to protect. But a locked door does not prove the repair is right. Maybe it is stuck shut. A staff card should still open it. That checks that normal work can continue. In an app, write down both outcomes using made-up records and test accounts. If the expected results do not match, keep the finding open and explain what you saw. Keep a repeatable check so the same problem is easier to catch next time. A good fix blocks what it should and still allows what it should.</p></details></figcaption></figure>
+<h2 id="reading-the-results">Reading the results</h2>
+<p>Imagine a made-up app that had two problems before its fix: it showed other readers' histories, and it did not log refusals.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Check</th>
+<th scope="col">Before the fix</th>
+<th scope="col">Good fix</th>
+<th scope="col">Too strict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reader A asks for reader B's history</td>
+<td>Shown (bad)</td>
+<td>Refused</td>
+<td>Refused</td>
+</tr>
+<tr>
+<td>Reader A asks for their own history</td>
+<td>Shown</td>
+<td>Shown</td>
+<td>Refused (bad)</td>
+</tr>
+<tr>
+<td>Refusal appears in the log</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the middle column passes every check. The "too strict" fix closes the hole but breaks normal use.</p>
+<h2 id="real-examples">Real examples</h2>
+<section class="incident " aria-labelledby="log4j-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="log4j-2021">Log4j</h3><p class="fact "><b>What happened</b> In December 2021, a serious weakness in Log4j, a widely used Java logging library, was fixed in version 2.15.0. Apache then found that this fix was incomplete in certain non-default configurations, and a second weakness was fixed in version 2.16.0.</p><p class="fact "><b>Why</b> The first fix closed the reported path, but another path to a similar problem remained in some setups.</p><p class="fact lesson"><b>Lesson</b> After a fix, test variants and unusual settings, not only the exact steps in the original report.</p><p class="fact source"><b>Source</b> <a href="https://logging.apache.org/security.html" target="_blank" rel="noopener">Apache Logging Services security page (CVE-2021-45046)</a></p></div></section>
+
+<section class="incident good" aria-labelledby="a-good-example-nist-secure-development-guidance-2022"><div class="when"><b>2022</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-nist-secure-development-guidance-2022">NIST secure development guidance</h3><p class="fact "><b>What happened</b> The US National Institute of Standards and Technology (NIST) published a set of secure development practices.</p><p class="fact "><b>Why</b> Teams need ways to reduce security weaknesses and stop them from coming back, not just repair each symptom.</p><p class="fact lesson"><b>Lesson</b> Pair each fix with a lasting check and look for the same root cause elsewhere in your own code.</p><p class="fact source"><b>Source</b> <a href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener">NIST Secure Software Development Framework</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>If everyone is now refused access, did the fix work?</summary>
+No. The allowed case must still work.
+</details><details>
+<summary>What does a regression test tell you?</summary>
+It helps detect the specific old problem if it returns. It does not test everything else.
+</details><details>
+<summary>What lesson does the Log4j 2.15.0 fix teach?</summary>
+A fix can close the reported path but miss a variant. Test nearby paths and different settings too.
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="07-logs-and-findings.html">Previous<b>Logs and findings</b></a><a class="nx" href="index.html">Finished<b>All topics</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

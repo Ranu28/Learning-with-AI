@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Workload modelling: acting like real users | Performance Testing Notes</title>
+<meta name="description" content="A test is only useful if its pretend users behave like your real users.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users" aria-current="page">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">4</span> Workload modelling: acting like real users</h1><p>A test is only useful if its pretend users behave like your real users.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop fill" style="--i:0" x="20" y="35" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:0" x="66" y="35" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:1" x="128" y="35" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:1" x="208" y="35" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:2" x="236" y="35" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:2" x="282" y="35" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:3" x="344" y="35" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:3" x="68" y="101" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:3" x="114" y="101" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:4" x="176" y="101" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:4" x="256" y="101" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:5" x="284" y="101" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:5" x="330" y="101" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:6" x="392" y="101" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:6" x="116" y="167" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:6" x="162" y="167" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:7" x="224" y="167" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:7" x="304" y="167" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:8" x="332" y="167" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:8" x="378" y="167" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:9" x="440" y="167" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:9" x="164" y="233" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:9" x="210" y="233" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:10" x="272" y="233" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:10" x="352" y="233" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:11" x="380" y="233" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:11" x="426" y="233" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:12" x="488" y="233" width="74" height="34" rx="7"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#example-an-online-shop">Example: an online shop</a></li><li><a href="#virtual-users-think-time-and-ramp-up">Virtual users, think time and ramp-up</a></li><li><a href="#how-many-users-do-i-need">How many users do I need?</a></li><li><a href="#open-and-closed-workloads">Open and closed workloads</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>If you want to know whether a bridge is safe for traffic, you do not test it with 1,000 bicycles when trucks will use it. In the same way, 1,000 pretend users who only open the home page tell you nothing about paying.</p>
+<p>A <strong>workload model</strong> answers four questions:</p>
+<ol>
+<li><strong>Who</strong> uses the system? (visitors, customers, staff, other systems)</li>
+<li><strong>What</strong> do they do? (browse, search, pay)</li>
+<li><strong>How often</strong> do they do it?</li>
+<li><strong>When</strong> is it busiest?</li>
+</ol>
+<p>Good places to find the answers are web analytics, server logs, last year's sales reports and the business team.</p>
+<h2 id="example-an-online-shop">Example: an online shop</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Action</th>
+<th scope="col">Share of requests</th>
+<th scope="col">Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse products</td>
+<td>60%</td>
+<td>Most common</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>30%</td>
+<td>Heavy work for the database</td>
+</tr>
+<tr>
+<td>Add to cart</td>
+<td>8%</td>
+<td>Saves data</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>2%</td>
+<td>Rare, but the most important</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not leave out the 2%. It is small in traffic but it is where the money comes in.</p>
+<h2 id="virtual-users-think-time-and-ramp-up">Virtual users, think time and ramp-up</h2>
+<figure class="figure"><a href="assets/images/virtual-user-timeline.png" title="Open the full-size picture"><img src="assets/images/virtual-user-timeline.png" alt="Timeline of three virtual users with waiting time, think time and ramp-up" width="1300" height="507" loading="lazy"></a></figure>
+<ul>
+<li><strong>Virtual user:</strong> a pretend user created by the testing tool.</li>
+<li><strong>Think time:</strong> the pause while a person reads or types. Without it, one virtual user sends requests non-stop and creates far more load than one real person.</li>
+<li><strong>Ramp-up:</strong> letting users join gradually, so you can see <em>at which point</em> the system becomes slow.</li>
+</ul>
+<h2 id="how-many-users-do-i-need">How many users do I need?</h2>
+<p>There is a simple rule called <strong>Little's Law</strong>. In shop language:</p>
+<p class="formula">People inside = people arriving per minute × minutes each person stays</p>
+<p>If 10 people enter per minute and each stays 6 minutes, about 60 people are inside.</p>
+<p><strong>Worked example, from business numbers to a test:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Calculation</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visits per day</td>
+<td>given by the business</td>
+<td>36,000</td>
+</tr>
+<tr>
+<td>Visits in the busiest hour (20% of the day)</td>
+<td>36,000 × 0.20</td>
+<td>7,200</td>
+</tr>
+<tr>
+<td>New visits per second</td>
+<td>7,200 ÷ 3,600</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Each visit lasts 5 minutes (300 seconds)</td>
+<td>2 × 300</td>
+<td><strong>600 users at the same time</strong></td>
+</tr>
+<tr>
+<td>Each visit opens 10 pages</td>
+<td>2 × 10</td>
+<td><strong>20 pages per second</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>So "36,000 visits per day" does <em>not</em> mean 36,000 users at the same time. It means a test with about 600.</p>
+<p>You can use the same rule to check your test:</p>
+<p class="formula">Requests per second = virtual users ÷ (response time + think time)</p>
+<p>500 users ÷ (0.5 s + 9.5 s) = 50 requests per second. If your tool reports something very different, look at the script first.</p>
+<h2 id="open-and-closed-workloads">Open and closed workloads</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Closed</th>
+<th scope="col">Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How it works</td>
+<td>A fixed number of users. Each one waits for a reply before sending the next request.</td>
+<td>New users keep arriving, no matter how slow the system is.</td>
+</tr>
+<tr>
+<td>Everyday example</td>
+<td>50 employees using an office system</td>
+<td>Visitors to a public website</td>
+</tr>
+<tr>
+<td>When the system slows down</td>
+<td>Fewer requests are sent, so the pressure <strong>drops</strong></td>
+<td>Requests keep coming, so the pressure <strong>stays</strong></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure"><a href="assets/images/open-vs-closed.png" title="Open the full-size picture"><img src="assets/images/open-vs-closed.png" alt="Chart: when the system slows, closed load drops while open load stays the same" width="1300" height="559" loading="lazy"></a></figure>
+<p><strong>Why this matters:</strong> many tools use the closed style by default. If you use it to test a public website, the test becomes gentler exactly when the system is struggling, so the result looks better than real life. Read more in the <a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/" target="_blank" rel="noopener">k6 documentation</a>.</p>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="ticketmaster-and-taylor-swift-tickets-2022"><div class="when"><b>2022</b><span>Went wrong</span></div><div class="what"><h3 id="ticketmaster-and-taylor-swift-tickets-2022">Ticketmaster and Taylor Swift tickets</h3><p class="fact "><b>What happened</b> Ticketmaster used a registration system to control who could buy early tickets for the Eras Tour. More than 3.5 million people registered. The site still struggled, many fans had a bad experience, and the public sale was cancelled.</p><p class="fact "><b>Why</b> Ticketmaster said a "staggering number of bot attacks", plus fans <em>without</em> invitation codes, produced <strong>3.5 billion requests</strong>, which was 4 times its previous peak.</p><p class="fact lesson"><b>Lesson</b> The visitors you invite are not the only visitors you get. Include uninvited users, bots and people who keep pressing refresh in your model.</p><p class="fact source"><b>Source</b> <a href="https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/" target="_blank" rel="noopener">Ticketmaster</a>, <a href="https://www.nbcnews.com/pop-culture/pop-culture-news/ticketmaster-cancels-public-sale-taylor-swift-tour-citing-high-demand-rcna57758" target="_blank" rel="noopener">NBC News</a></p></div></section>
+
+<section class="incident " aria-labelledby="slack-on-the-first-working-day-of-the-year-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="slack-on-the-first-working-day-of-the-year-2021">Slack on the first working day of the year</h3><p class="fact "><b>What happened</b> Slack went down on 4 January 2021, just as people in the Americas returned to work after the holidays.</p><p class="fact "><b>Why</b> Slack went from its quietest time of the year to one of its biggest days almost overnight. Users who had been away also needed to download <strong>more data than usual</strong> on their first connection. Part of the cloud network could not grow fast enough and began losing data.</p><p class="fact lesson"><b>Lesson</b> "The same number of users" does not always mean "the same load". What people do after a holiday, a restart or an outage can be much heavier than on a normal day.</p><p class="fact source"><b>Source</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=mvd5lC4yOg8" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/mvd5lC4yOg8/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Little's Law: The Simple Rule Behind Every Queue</b><span class="m">Flowline, 5 minutes. Little's Law explained with a café.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A site gets 5 new visitors per second, and each stays for 2 minutes. How many are there at the same time?</li>
+<li>Your test has 200 users and no think time. What is wrong with that?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>5 × 120 seconds = 600 users.</li>
+<li>Each virtual user sends requests without any pause, so 200 of them create much more load than 200 real people. The result does not tell you how many real users you can support.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="03-types-of-performance-tests.html">Previous<b>Types of performance tests</b></a><a class="nx" href="05-goals-sli-slo-sla.html">Next<b>Goals: SLI, SLO and SLA</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

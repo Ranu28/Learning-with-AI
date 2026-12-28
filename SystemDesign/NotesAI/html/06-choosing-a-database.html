@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Choosing and growing a database | System Design Notes</title>
+<meta name="description" content="Choose a database by the questions you will ask it, help it with indexes, and split the data only when one computer is no longer enough.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database" aria-current="page">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">6</span> Choosing and growing a database</h1><p>Choose a database by the questions you will ask it, help it with indexes, and split the data only when one computer is no longer enough.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="25" y="45" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:1" x="25" y="101" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:2" x="25" y="157" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:3" x="25" y="213" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:1" x="170" y="45" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:2" x="170" y="101" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:3" x="170" y="157" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:4" x="170" y="213" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:2" x="315" y="45" width="115" height="42" rx="8"/><rect class="pop fill" style="--i:3" x="315" y="101" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:4" x="315" y="157" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:5" x="315" y="213" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:3" x="460" y="45" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:4" x="460" y="101" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:5" x="460" y="157" width="115" height="42" rx="8"/><rect class="pop soft" style="--i:6" x="460" y="213" width="115" height="42" rx="8"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#sql-and-nosql">SQL and NoSQL</a></li><li><a href="#transactions-all-or-nothing">Transactions: all or nothing</a></li><li><a href="#an-index-the-fastest-improvement">An index: the fastest improvement</a></li><li><a href="#when-one-database-is-not-enough">When one database is not enough</a></li><li><a href="#sharding-splitting-the-data">Sharding: splitting the data</a></li><li><a href="#real-world-example">Real-world example</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You can keep papers in two ways:</p>
+<ul>
+<li>In a <strong>filing cabinet</strong> with fixed forms. Every form has the same fields, and it is easy to find "all customers in Pune who bought shoes".</li>
+<li>In <strong>labelled boxes</strong>. You can put anything in a box, and you find it very quickly <em>if you know the label</em>.</li>
+</ul>
+<p>Databases have the same two styles.</p>
+<h2 id="sql-and-nosql">SQL and NoSQL</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">SQL (relational)</th>
+<th scope="col">NoSQL (many kinds)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Looks like</td>
+<td>Tables with rows and columns</td>
+<td>Often a key with a value, or a document</td>
+</tr>
+<tr>
+<td>Strong at</td>
+<td>Questions that combine data, and strict rules</td>
+<td>Huge amounts of simple reads and writes</td>
+</tr>
+<tr>
+<td>Example use</td>
+<td>Orders, payments, bookings</td>
+<td>Chat messages, sessions, sensor data</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>PostgreSQL, MySQL, SQLite</td>
+<td>Redis, MongoDB, Cassandra</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout"><p><strong>Tip:</strong> If you are not sure, start with a SQL database. It answers questions that you have not thought of yet, and it can handle more than most new apps need.</p></aside>
+<p>Large files, such as photos and videos, usually go into <strong>object storage</strong>, a service made for files. The database keeps only the address of the file.</p>
+<h2 id="transactions-all-or-nothing">Transactions: all or nothing</h2>
+<p>You send 100 to a friend. The bank must do two things: take 100 from you, and give 100 to your friend. If the power fails in between, the money must not disappear.</p>
+<p>A <strong>transaction</strong> groups steps, so that either all of them happen or none of them does. SQL databases are very good at this. That is why they are the usual choice for money and bookings.</p>
+<h2 id="an-index-the-fastest-improvement">An index: the fastest improvement</h2>
+<p>Finding a word in a book without an index means reading every page. An index at the back tells you the page at once. A database <strong>index</strong> does the same.</p>
+<figure class="figure"><a href="assets/images/index-lookup.png" title="Open the full-size picture"><img src="assets/images/index-lookup.png" alt="Without an index the database reads every row. With an index it needs about 20 steps for a million rows" width="1430" height="585" loading="lazy"></a></figure>
+<h3 id="try-it-yourself">Try it yourself</h3>
+<p>This program makes a million users in memory and looks for one of them. Save it as <code>index.cjs</code>.</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> { <span class="hljs-title class_">DatabaseSync</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">"node:sqlite"</span>);
+<span class="hljs-keyword">const</span> db = <span class="hljs-keyword">new</span> <span class="hljs-title class_">DatabaseSync</span>(<span class="hljs-string">":memory:"</span>);
+
+db.<span class="hljs-title function_">exec</span>(<span class="hljs-string">"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, city TEXT)"</span>);
+<span class="hljs-keyword">const</span> add = db.<span class="hljs-title function_">prepare</span>(<span class="hljs-string">"INSERT INTO users (email, city) VALUES (?, ?)"</span>);
+db.<span class="hljs-title function_">exec</span>(<span class="hljs-string">"BEGIN"</span>);
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">1</span>; i &lt;= <span class="hljs-number">1_000_000</span>; i++) add.<span class="hljs-title function_">run</span>(<span class="hljs-string">`user<span class="hljs-subst">${i}</span>@example.com`</span>, <span class="hljs-string">"Pune"</span>);
+db.<span class="hljs-title function_">exec</span>(<span class="hljs-string">"COMMIT"</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">find</span>(<span class="hljs-params">label</span>) {
+  <span class="hljs-keyword">const</span> query = <span class="hljs-string">"SELECT id FROM users WHERE email = 'user900000@example.com'"</span>;
+  <span class="hljs-keyword">const</span> start = performance.<span class="hljs-title function_">now</span>();
+  <span class="hljs-keyword">const</span> row = db.<span class="hljs-title function_">prepare</span>(query).<span class="hljs-title function_">get</span>();
+  <span class="hljs-keyword">const</span> time = (performance.<span class="hljs-title function_">now</span>() - start).<span class="hljs-title function_">toFixed</span>(<span class="hljs-number">2</span>);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`<span class="hljs-subst">${label}</span>: found user <span class="hljs-subst">${row.id}</span> in <span class="hljs-subst">${time}</span> ms`</span>);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">"  Plan:"</span>, db.<span class="hljs-title function_">prepare</span>(<span class="hljs-string">"EXPLAIN QUERY PLAN "</span> + query).<span class="hljs-title function_">get</span>().<span class="hljs-property">detail</span>);
+}
+
+<span class="hljs-title function_">find</span>(<span class="hljs-string">"Without an index"</span>);
+db.<span class="hljs-title function_">exec</span>(<span class="hljs-string">"CREATE INDEX users_email ON users (email)"</span>);
+<span class="hljs-title function_">find</span>(<span class="hljs-string">"With an index"</span>);
+</code></pre></div>
+<p>This is what it printed when we ran it with <code>node index.cjs</code>:</p>
+<div class="code"><pre><code class="language-console">Without an index: found user 900000 in 55.22 ms
+  Plan: SCAN users
+With an index: found user 900000 in 0.06 ms
+  Plan: SEARCH users USING COVERING INDEX users_email (email=?)
+</code></pre></div>
+<p><code>SCAN</code> means that it read the table row by row. <code>SEARCH</code> means that it used the index. On this computer the index was about 900 times faster. Your numbers will differ.</p>
+<p>An index is not free. It uses space, and every new row must also be added to each index. So add an index for the questions that you ask often, not for every column.</p>
+<h2 id="when-one-database-is-not-enough">When one database is not enough</h2>
+<p>Try the steps in this order. Each one is more work than the one before.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">What you do</th>
+<th scope="col">It helps with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Add missing indexes and fix slow queries</td>
+<td>Almost everything</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add a cache (<a href="05-caching-and-cdns.html">topic 5</a>)</td>
+<td>Too many reads</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Use a bigger server</td>
+<td>Everything, up to a limit</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Add copies that answer reads (<a href="07-copies-and-consistency.html">topic 7</a>)</td>
+<td>Too many reads</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Split the data: sharding</td>
+<td>Too many writes, or too much data</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sharding-splitting-the-data">Sharding: splitting the data</h2>
+<p>One phone book is too thick, so you make four: A to F, G to L, and so on. Each part is a <strong>shard</strong>, and each shard is on its own server.</p>
+<figure class="figure"><a href="assets/images/sharding.png" title="Open the full-size picture"><img src="assets/images/sharding.png" alt="Users are divided over four database shards by a rule" width="1430" height="598" loading="lazy"></a></figure>
+<p>The most important decision is the <strong>shard key</strong>: the value that decides where a row goes.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Shard key for a chat app</th>
+<th scope="col">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Country</td>
+<td>Bad. One big country fills one shard, and the others stay empty</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>Bad. Everybody writes to today's shard</td>
+</tr>
+<tr>
+<td>User id</td>
+<td>Usually better. The users are spread evenly</td>
+</tr>
+</tbody>
+</table></div>
+<p>A shard that gets far too much work is called a <strong>hot spot</strong>.</p>
+<p>Sharding has a high price. A question such as "Who are our ten best customers?" must now ask every shard. Do it only when you need it.</p>
+<h3 id="adding-a-fifth-shard">Adding a fifth shard</h3>
+<p>The simple rule is "divide the user's number by 4 and use the remainder". When you add a fifth server, the rule changes to 5, and most users belong to a different shard.</p>
+<p>We tested this with 100,000 made-up users:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Rule</th>
+<th scope="col">Users who must move from 4 to 5 shards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple remainder</td>
+<td>80%</td>
+</tr>
+<tr>
+<td><strong>Consistent hashing</strong></td>
+<td>19%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Consistent hashing places the servers and the users on an imaginary circle. Each user belongs to the next server on the circle, so a new server takes over only its own piece.</p>
+<h2 id="real-world-example">Real-world example</h2>
+<section class="incident good" aria-labelledby="a-good-example-discord-moves-trillions-of-messages-2023"><div class="when"><b>2023</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-discord-moves-trillions-of-messages-2023">Discord moves trillions of messages</h3><p class="fact "><b>What happened</b> Discord, a chat app, kept its messages in a NoSQL database called Cassandra. At the beginning of 2022 it had 177 servers and trillions of messages, but it was often slow and needed a lot of care.</p><p class="fact "><b>Why</b> Messages were divided by channel and time. A channel with hundreds of thousands of people got far more traffic than a small group of friends. That made a hot spot, and other requests to the same servers became slow too.</p><p class="fact "><b>What they did</b> First they put a service in front of the database. When many people ask for the same message at the same moment, it asks the database only once. Then they moved everything to another database, ScyllaDB, with 72 servers. They expected the move to take three months, but a better tool did it in days.</p><p class="fact lesson"><b>Lesson</b> Popular data creates hot spots in every database. Discord protected the database first and changed it second.</p><p class="fact source"><b>Source</b> <a href="https://discord.com/blog/how-discord-stores-trillions-of-messages" target="_blank" rel="noopener">Discord</a> (the post is from 2023, the move happened in May 2022)</p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=_1IKwnbscQU" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/_1IKwnbscQU/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>7 Must-know Strategies to Scale Your Database</b><span class="m">ByteByteGo, 9 minutes. Indexes, copies, sharding and more.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A shop needs to store orders and payments. Which style would you choose, and why?</li>
+<li>Searching users by phone number is slow. What do you try first?</li>
+<li>Why is "date" a bad shard key for a busy chat app?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>SQL. Orders and payments need transactions and strict rules, and people will ask questions that combine customers, orders and products.</li>
+<li>An index on the phone number. It takes minutes to add. Sharding takes months.</li>
+<li>All new messages have today's date, so they all go to the same shard. The other shards have nothing to do.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="05-caching-and-cdns.html">Previous<b>Caching and CDNs</b></a><a class="nx" href="07-copies-and-consistency.html">Next<b>Copies of data and consistency</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

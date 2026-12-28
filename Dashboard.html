@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Library Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.55 system-ui, sans-serif;
+      background: #f8f5ed;
+      color: #1e2924;
+    }
+
+    body { margin: 0; }
+
+    main {
+      max-width: 68rem;
+      margin-inline: auto;
+      padding: clamp(1rem, 5vw, 4rem);
+    }
+
+    header {
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      border-radius: 1.25rem;
+      background: #17352b;
+      color: #fffdf6;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: .3em 0;
+      font: 400 clamp(2rem, 6vw, 4rem)/1.05 Georgia, serif;
+    }
+
+    header > :last-child { margin-bottom: 0; }
+
+    section { margin-top: 2.5rem; }
+
+    .paths {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .paths > li { display: grid; }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: 1.35rem;
+      border: 1px solid #bfc6bc;
+      border-top: .3rem solid #52735f;
+      border-radius: .85rem;
+      background: #fffdf8;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card:hover { background: #eaf2e8; }
+    .card:focus-visible { outline: .2rem solid #245d42; outline-offset: .2rem; }
+    .card h3 { margin: 0; font-size: 1.25rem; }
+    .card p { margin: 0; color: #415149; }
+
+    .open {
+      margin-top: auto;
+      padding-top: .5rem;
+      color: #235940;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Dashboard</p>
+      <h1>Learning Library</h1>
+      <p>Choose a learning path to open its lesson website.</p>
+    </header>
+
+    <section aria-labelledby="paths-title">
+      <h2 id="paths-title">Learning paths</h2>
+      <ul class="paths" role="list">
+        <li>
+          <a class="card" href="PerformanceTesting/NotesAI/html/index.html" aria-labelledby="performance-title">
+            <h3 id="performance-title">Performance Testing</h3>
+            <p>Measure how fast and reliably a system responds under load.</p>
+            <span class="open">Open website</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="SecurityTesting/NotesAI/html/index.html" aria-labelledby="security-title">
+            <h3 id="security-title">Security Testing</h3>
+            <p>Learn how to check whether a web app protects its users and data.</p>
+            <span class="open">Open website</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="SystemDesign/NotesAI/html/index.html" aria-labelledby="design-title">
+            <h3 id="design-title">System Design</h3>
+            <p>Learn how the pieces of an application fit together and handle growth.</p>
+            <span class="open">Open website</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

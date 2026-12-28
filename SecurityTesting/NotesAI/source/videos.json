@@ -1,0 +1,44 @@
+[
+  {
+    "id": "what-to-protect",
+    "title": "What are we protecting?",
+    "beats": [
+      { "c": "Imagine you borrow a book from a library. You expect to get the book you asked for." },
+      { "c": "In an app, that is a functional check. It tells you that a feature works." },
+      { "c": "Now think about your borrowing history. You expect it to stay private." },
+      { "c": "Security testing checks that protection. Another reader should not get to see your history." },
+      { "c": "Other rules matter too. Only staff with permission should be able to correct a due date." },
+      { "c": "And if the library loses its records, it needs a way to restore them." },
+      { "c": "Start with one piece of data. Say who may see it, who may change it, and why." },
+      { "c": "You now have a protection rule that you can check." }
+    ]
+  },
+  {
+    "id": "identity-or-permission",
+    "title": "Identity and permission",
+    "beats": [
+      { "c": "A library card shows that you are a reader, but it does not open the staff office." },
+      { "c": "An app makes two decisions too. First it checks who you are. That is authentication." },
+      { "c": "Once you sign in, a session helps the app remember you when you ask for another page." },
+      { "c": "For private data, the app still needs to ask what you may see. That is authorization." },
+      { "c": "The library rule says you can see your own history. Your own record should be allowed." },
+      { "c": "A different reader is also signed in, but should not get your record." },
+      { "c": "Check both cases. If both get through, sign-in alone did not protect the record." },
+      { "c": "Remember the two questions: who are you, and what may you do?" }
+    ]
+  },
+  {
+    "id": "retest-both-sides",
+    "title": "Retest both sides of a fix",
+    "beats": [
+      { "c": "The library fixed a door that should only open for staff. Now it needs to check the repair." },
+      { "c": "A reader's card should still be refused. That checks the rule we set out to protect." },
+      { "c": "But a locked door does not prove the repair is right. Maybe it is stuck shut." },
+      { "c": "A staff card should still open it. That checks that normal work can continue." },
+      { "c": "In an app, write down both outcomes using made-up records and test accounts." },
+      { "c": "If the expected results do not match, keep the finding open and explain what you saw." },
+      { "c": "Keep a repeatable check so the same problem is easier to catch next time." },
+      { "c": "A good fix blocks what it should and still allows what it should." }
+    ]
+  }
+]

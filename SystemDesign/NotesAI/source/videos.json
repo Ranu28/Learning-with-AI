@@ -1,0 +1,39 @@
+[
+ {"id":"journey-of-a-request","title":"The journey of a request","beats":[
+  {"c":"You tap a photo in an app. What happens before you see it?"},
+  {"c":"First, your phone asks DNS for the address of the app. DNS is the phone book of the internet.","s":"First, your phone asks D N S for the address of the app. D N S is the phone book of the internet."},
+  {"c":"Then the request goes to the load balancer, which works like a receptionist."},
+  {"c":"It picks a free app server. The server runs the code and checks what you may see."},
+  {"c":"The server looks in the cache first. That is a small, fast store of popular answers."},
+  {"c":"This time the answer is not there, so the server asks the database, where everything is kept safely."},
+  {"c":"The server also puts a copy in the cache, for the next person."},
+  {"c":"Then the answer travels all the way back to your phone."},
+  {"c":"Each part has one job. System design means choosing these parts and connecting them well."}]},
+ {"id":"how-a-cache-helps","title":"How a cache protects the database","beats":[
+  {"c":"One hundred people open pages in the same shop."},
+  {"c":"Without a cache, the database has to answer all one hundred questions."},
+  {"c":"Now we put a cache in front. The first person still has to wait for the database."},
+  {"c":"But the cache keeps a copy of the answer."},
+  {"c":"Most people want the same popular products, so ninety of them get their answer from the cache."},
+  {"c":"Only ten of the hundred questions reach the database."},
+  {"c":"There is one danger. The price changes, but the cache still has the old one."},
+  {"c":"So each copy gets an end time. After that, the cache asks the database for a fresh answer."}]},
+ {"id":"when-copies-disagree","title":"When copies of data disagree","beats":[
+  {"c":"Your data is kept on three computers. One is the primary, and two are replicas."},
+  {"c":"You change your name from Sam to Alex. The primary saves it first."},
+  {"c":"Then the change travels to the replicas. That takes a moment."},
+  {"c":"If you reload the page now, you may ask a replica that still says Sam."},
+  {"c":"A moment later, every copy says Alex. This is called eventual consistency."},
+  {"c":"For a profile name, that is fine. For the last concert ticket, it is not."},
+  {"c":"There, the system should ask the primary, so that nobody buys a ticket that is already gone."},
+  {"c":"So ask for each piece of data: what goes wrong if somebody sees an old value?"}]},
+ {"id":"why-a-queue-helps","title":"How a queue survives a rush","beats":[
+  {"c":"This shop can process 200 orders per second. Normally, only 100 arrive.","s":"This shop can process two hundred orders per second. Normally, only one hundred arrive."},
+  {"c":"Then a sale starts, and 600 orders arrive every second.","s":"Then a sale starts, and six hundred orders arrive every second."},
+  {"c":"Without a queue, 400 orders are refused every second.","s":"Without a queue, four hundred orders are refused every second."},
+  {"c":"With a queue, every order is written down and waits for its turn."},
+  {"c":"The workers keep their steady speed. They are never overloaded."},
+  {"c":"After one minute the rush is over, and 24,000 orders are waiting.","s":"After one minute the rush is over, and twenty four thousand orders are waiting."},
+  {"c":"Now the queue shrinks. Four minutes later it is empty, and no order was lost."},
+  {"c":"But a queue only helps with a short rush. If the rush never ends, you need more workers."}]}
+]

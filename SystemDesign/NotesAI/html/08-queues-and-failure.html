@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Queues and planning for failure | System Design Notes</title>
+<meta name="description" content="Let slow work wait in a line, and design every part as if it will break one day, because it will.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure" aria-current="page">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">8</span> Queues and planning for failure</h1><p>Let slow work wait in a line, and design every part as if it will break one day, because it will.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><circle class="pop fill" style="--i:0" cx="45" cy="150" r="17"/><circle class="pop fill" style="--i:1" cx="92" cy="150" r="17"/><circle class="pop fill" style="--i:2" cx="139" cy="150" r="17"/><circle class="pop fill" style="--i:3" cx="186" cy="150" r="17"/><circle class="pop fill" style="--i:4" cx="233" cy="150" r="17"/><circle class="pop fill" style="--i:5" cx="280" cy="150" r="17"/><circle class="pop fill" style="--i:6" cx="327" cy="150" r="17"/><circle class="pop fill" style="--i:7" cx="374" cy="150" r="17"/><rect class="pop soft" style="--i:9" x="430" y="90" width="140" height="120" rx="16"/><path class="ln " pathLength="1" style="--i:11" d="M465 152l25 26 48-58"/><path class="ln dim" pathLength="1" style="--i:0" d="M20 105H400 M20 195H400"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#a-message-queue">A message queue</a></li><li><a href="#a-queue-absorbs-a-rush">A queue absorbs a rush</a></li><li><a href="#doing-the-same-thing-twice">Doing the same thing twice</a></li><li><a href="#everything-fails-sometimes">Everything fails sometimes</a></li><li><a href="#five-ways-to-survive-a-failure">Five ways to survive a failure</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>In a busy café, you order, pay and get a number. You do not stand at the till while the coffee is made, so the next person can order at once. The papers with the orders wait in a row for the kitchen.</p>
+<p>That row is a <strong>queue</strong>. It gives two advantages:</p>
+<ul>
+<li>Taking orders stays fast, even when the kitchen is slow.</li>
+<li>If the coffee machine stops for five minutes, the orders are not lost. They wait.</li>
+</ul>
+<h2 id="a-message-queue">A message queue</h2>
+<p>A <strong>message queue</strong> is that row of orders for software. One part puts messages in. Other parts, called <strong>workers</strong>, take them out and do the work.</p>
+<p>When you upload a video, the app does this:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">At once, while you wait</th>
+<th scope="col">Later, through the queue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save the file</td>
+<td>Make smaller versions</td>
+</tr>
+<tr>
+<td>Say "Upload finished"</td>
+<td>Send messages to your followers</td>
+</tr>
+<tr>
+<td></td>
+<td>Check for forbidden content</td>
+</tr>
+</tbody>
+</table></div>
+<p>Doing work later is called <strong>asynchronous</strong> work.</p>
+<p class="formula">Ask for every step: "Must the user wait for this?" If not, it can go into a queue.</p>
+<h2 id="a-queue-absorbs-a-rush">A queue absorbs a rush</h2>
+<figure class="figure"><img src="assets/images/queue-buffer.gif" alt="Animation: 600 orders per second arrive for one minute, the workers finish 200 per second, and the queue grows and then empties" width="792" height="475" loading="lazy" data-still="assets/images/queue-buffer-still.png"></figure>
+<p>In this example, the workers finish 200 orders per second. Normally 100 arrive. Then there is a rush of 600 per second for one minute.</p>
+<ul>
+<li><strong>During the rush:</strong> the queue grows by 600 − 200 = 400 per second. After 60 seconds, 24,000 orders are waiting.</li>
+<li><strong>After the rush:</strong> it shrinks by 200 − 100 = 100 per second. After 240 seconds, or four minutes, it is empty.</li>
+</ul>
+<p>No order was lost, and no worker was overloaded. Some people waited longer for their email.</p>
+<p>A queue helps with a <strong>short</strong> rush. If more work arrives than you can finish <em>all day</em>, the queue grows for ever. Then you need more workers.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/why-a-queue-helps.jpg" width="1280" height="720" aria-label="How a queue survives a rush"><source src="assets/videos/why-a-queue-helps.mp4" type="video/mp4"><a href="assets/videos/why-a-queue-helps.mp4">Open the video</a></video><figcaption><strong>Watch: How a queue survives a rush (49 seconds)</strong><details><summary>Read the words instead</summary><p>This shop can process 200 orders per second. Normally, only 100 arrive. Then a sale starts, and 600 orders arrive every second. Without a queue, 400 orders are refused every second. With a queue, every order is written down and waits for its turn. The workers keep their steady speed. They are never overloaded. After one minute the rush is over, and 24,000 orders are waiting. Now the queue shrinks. Four minutes later it is empty, and no order was lost. But a queue only helps with a short rush. If the rush never ends, you need more workers.</p></details></figcaption></figure>
+<h2 id="doing-the-same-thing-twice">Doing the same thing twice</h2>
+<p>A worker finishes a job but crashes before it can say "done". The queue gives the job to another worker, and it is done again. For a small picture, that is harmless. For a payment, the customer pays twice.</p>
+<p>So make the job <strong>idempotent</strong>: doing it twice gives the same result as doing it once. For example, give each payment a number, and check whether that number was already paid.</p>
+<p>If a message fails again and again, move it to a <strong>dead letter queue</strong>, a separate place where a person can look at it. Otherwise it blocks the others.</p>
+<h2 id="everything-fails-sometimes">Everything fails sometimes</h2>
+<p>If five parts in a row must <em>all</em> work, and each works 99.9% of the time, the whole chain works 99.5% of the time. In a 30-day month, that is 3 hours and 36 minutes of trouble instead of 43 minutes.</p>
+<p>Two copies side by side have the opposite effect:</p>
+<figure class="figure"><a href="assets/images/availability-chain.png" title="Open the full-size picture"><img src="assets/images/availability-chain.png" alt="Five parts in a row are less available than one part. Two parts side by side are more available" width="1430" height="559" loading="lazy"></a></figure>
+<p>These sums assume that the parts fail independently. In real life they often share something, such as power, a network or the same bug, so the real number is lower.</p>
+<p>A part whose failure stops everything is a <strong>single point of failure</strong>. To find them, look at your drawing, cover one box with your hand and ask: "Does it still work?"</p>
+<h2 id="five-ways-to-survive-a-failure">Five ways to survive a failure</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">What it does</th>
+<th scope="col">Everyday version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spare parts</strong> (redundancy)</td>
+<td>Have at least two of everything important</td>
+<td>A spare tyre</td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>Stop waiting after a set time</td>
+<td>"If nobody answers in ten rings, hang up"</td>
+</tr>
+<tr>
+<td><strong>Retry with a growing pause</strong></td>
+<td>Try again after 1, 2, 4, 8 seconds, plus a small random time</td>
+<td>Call again later, not every second</td>
+</tr>
+<tr>
+<td><strong>Circuit breaker</strong></td>
+<td>After many errors, stop asking for a while</td>
+<td>A fuse that switches off the power</td>
+</tr>
+<tr>
+<td><strong>Graceful degradation</strong></td>
+<td>Leave out one feature and keep the rest</td>
+<td>"No dessert today", but the restaurant is open</td>
+</tr>
+</tbody>
+</table></div>
+<p>Be careful with retries. When a service is struggling and everyone tries again at once, it gets even more work and cannot recover. The growing pause and the random time prevent this.</p>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="slack-and-the-queue-that-was-too-full-2016"><div class="when"><b>2016</b><span>Went wrong</span></div><div class="what"><h3 id="slack-and-the-queue-that-was-too-full-2016">Slack and the queue that was too full</h3><p class="fact "><b>What happened</b> Slack had a serious outage. New messages and notifications depend on its job queue, and the queue was stuck.</p><p class="fact "><b>Why</b> The database became slow, so jobs took longer. Jobs arrived faster than they were finished, until the queue had filled all its memory. <em>Taking a job out</em> also needed a little free memory, so the queue stayed stuck even after the database was well again. People had to repair it by hand.</p><p class="fact "><b>What they did</b> They put another system, Kafka, in front. It keeps waiting jobs on disk, where there is much more space than in memory.</p><p class="fact lesson"><b>Lesson</b> Every queue has a limit. Decide what happens when it is full, and set a warning for its length.</p><p class="fact source"><b>Source</b> <a href="https://slack.engineering/scaling-slacks-job-queue/" target="_blank" rel="noopener">Slack Engineering</a> (written in December 2017 about an outage "about a year ago")</p></div></section>
+
+<section class="incident " aria-labelledby="amazon-s3-and-one-wrong-input-2017"><div class="when"><b>2017</b><span>Went wrong</span></div><div class="what"><h3 id="amazon-s3-and-one-wrong-input-2017">Amazon S3 and one wrong input</h3><p class="fact "><b>What happened</b> Amazon S3 stores files for a large number of websites. On 28 February 2017, it stopped working for about four hours in one important region. Other Amazon services that use it had problems too.</p><p class="fact "><b>Why</b> An engineer wanted to switch off a few servers, but one part of the command was wrong, and far more servers were switched off. The systems had to be restarted completely. That had not been done in the large regions for many years, and it took longer than expected.</p><p class="fact "><b>Also</b> For the first two hours, Amazon could not update its own status page, because the page needed S3.</p><p class="fact "><b>What they changed</b> The tool now removes servers slowly, and refuses to go below a safe number.</p><p class="fact lesson"><b>Lesson</b> People make typing mistakes, so tools must have limits. Practise the full restart before you need it.</p><p class="fact source"><b>Source</b> <a href="https://aws.amazon.com/message/41926/" target="_blank" rel="noopener">Amazon Web Services</a></p></div></section>
+
+<section class="incident good" aria-labelledby="a-good-example-netflix-breaks-its-own-servers-2016"><div class="when"><b>2016</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-netflix-breaks-its-own-servers-2016">Netflix breaks its own servers</h3><p class="fact "><b>What happened</b> Netflix has a program called Chaos Monkey. It chooses servers at random and switches them off, in the real system that customers use. It works only in office hours, when engineers can react quickly.</p><p class="fact "><b>Why</b> Engineers know that any server can disappear, so they design for it from the start. In larger exercises, Netflix pretends that a whole region has failed.</p><p class="fact "><b>What users see</b> If a less important service fails, there is a simple replacement. For example, if personal ratings are not available, Netflix can show a sensible standard value.</p><p class="fact lesson"><b>Lesson</b> You only know that your plan for failure works after you have tried it.</p><p class="fact source"><b>Source</b> <a href="https://arxiv.org/abs/1702.05843" target="_blank" rel="noopener">Netflix engineers in IEEE Software</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=oUJbuFMyBDk" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/oUJbuFMyBDk/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>What is a MESSAGE QUEUE and Where is it used?</b><span class="m">Gaurav Sen, 10 minutes. An introduction to message queues.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A user creates an account. Which can wait in a queue: saving the account or sending the welcome email?</li>
+<li>500 jobs arrive per second, and the workers finish 300 per second. How long is the queue after 10 seconds? Will a queue solve the problem if this goes on all day?</li>
+<li>Why should an app not try again immediately, a hundred times?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>The email. The account must be saved before you say "Welcome".</li>
+<li>It grows by 200 per second, so 2,000 jobs are waiting. No. The queue would grow all day. You need more workers or faster jobs.</li>
+<li>The other service probably has a problem already. Thousands of extra requests stop it from recovering. Wait a little longer each time, with a small random difference.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="07-copies-and-consistency.html">Previous<b>Copies of data and consistency</b></a><a class="nx" href="09-example-link-shortener.html">Next<b>Example: design a link shortener</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

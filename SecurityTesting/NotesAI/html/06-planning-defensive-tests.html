@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Planning defensive tests | Security Testing Notes</title>
+<meta name="description" content="Turn each protection rule into a small check with an expected result.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests" aria-current="page">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">6</span> Planning defensive tests</h1><p>Turn each protection rule into a small check with an expected result.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="170" y="45" width="260" height="210" rx="8"/><path class="ln " pathLength="1" style="--i:1" d="M207 102l14 13 25-30m-39 65 14 13 25-30m-39 65 14 13 25-30"/><path class="ln dim" pathLength="1" style="--i:2" d="M271 105H385M271 153H385M271 201H385"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#from-rule-to-evidence">From rule to evidence</a></li><li><a href="#try-it-offline">Try it offline</a></li><li><a href="#real-example">Real example</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>To check a library door, write down who should get in and who should not. Testing only the people who should get in leaves half the rule unchecked.</p>
+<h2 id="from-rule-to-evidence">From rule to evidence</h2>
+<ol>
+<li><strong>Name the rule:</strong> Only the reader named on a private record may read it.</li>
+<li><strong>Pick made-up cases:</strong> The owner is allowed. A different reader and someone who is not signed in are denied.</li>
+<li><strong>Write the expected result first:</strong> A denial must not include the private record.</li>
+<li><strong>Record what you observed:</strong> A failing check is worth investigating. If you did not run a check, mark it as untested.</li>
+</ol>
+<h2 id="try-it-offline">Try it offline</h2>
+<p>Use Node.js to run these checks on an in-memory permission rule. They do not start a web server or connect to one. From the learning library's root folder, run:</p>
+<div class="code"><pre><code class="language-powershell">node <span class="hljs-literal">--test</span> <span class="hljs-string">'SecurityTesting\NotesAI\source\library-rules.test.mjs'</span>
+</code></pre></div>
+<p>Expect three passing checks. This tests a small function, not a real app. On a real project you would also verify that all the places that return private records use the same rule.</p>
+<h2 id="real-example">Real example</h2>
+<section class="incident good" aria-labelledby="a-good-example-owasp-verification-standard-2025"><div class="when"><b>2025</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-owasp-verification-standard-2025">OWASP verification standard</h3><p class="fact "><b>What happened</b> The Open Worldwide Application Security Project (OWASP) published version 5.0.0 of its Application Security Verification Standard.</p><p class="fact "><b>Why</b> Developers and testers benefit from written requirements they can refer to and check.</p><p class="fact lesson"><b>Lesson</b> Use a written requirement for each check. A result such as “looks secure” is not specific enough.</p><p class="fact source"><b>Source</b> <a href="https://asvs.owasp.org/" target="_blank" rel="noopener">OWASP verification standard</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>Why should you write the expected result before you run a test?</summary>
+It gives you a clear rule for deciding whether the result is right.
+</details><details>
+<summary>Does the offline check prove an entire web app is safe?</summary>
+No. It checks one rule in isolation.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="05-data-and-input.html">Previous<b>Data and input</b></a><a class="nx" href="07-logs-and-findings.html">Next<b>Logs and findings</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

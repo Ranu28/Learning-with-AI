@@ -1,0 +1,29 @@
+
+
+
+
+What is smoke testing : 
+- it is the minimum load test performed to verify that our system Can handle minimum load without an issue.
+- It is like a  Sanity test before running more intensive tasks
+
+Purpose
+- Verify that the test Scripts works without errors
+-Ensure system functions correctly under minimum load
+- Establish a baseline for Performance metrics
+-Catch obvious bugs before running expensive load tests
+
+note : Before run any testing try to test with one user aroiund 5 minute to verify th system basic functionality is working
+
+Charactoristics : 1-2 users
+Duration - Short (1-5 minutes)
+Load pattern : Constant minimal loadWhen to run : Before Every Major test after deployements
+
+Load testing:
+
+- Evaluate system performance under *Expected Normal and Peak load* conditions
+- Helps you to understand how the system behaves when multiple users access it simultaneously
+
+- Starts with minimum and increasing it to the peak level step by step.
+
+Purpose 
+- 

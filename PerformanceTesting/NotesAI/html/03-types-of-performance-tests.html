@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Types of performance tests | Performance Testing Notes</title>
+<meta name="description" content="Each test type is a different question. You choose the type by asking, &quot;What am I worried about?&quot;">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests" aria-current="page">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">3</span> Types of performance tests</h1><p>Each test type is a different question. You choose the type by asking, "What am I worried about?"</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 140H590"/><path class="ln dim" pathLength="1" style="--i:0" d="M10 270 L90 140 H420 L500 270"/><path class="ln " pathLength="1" style="--i:2" d="M10 235 H230 L265 35 H345 L380 235 H590"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#quick-comparison">Quick comparison</a></li><li><a href="#smoke-testing">Smoke testing</a></li><li><a href="#load-testing">Load testing</a></li><li><a href="#stress-testing">Stress testing</a></li><li><a href="#spike-testing">Spike testing</a></li><li><a href="#soak-testing-endurance-testing">Soak testing (endurance testing)</a></li><li><a href="#volume-testing">Volume testing</a></li><li><a href="#scalability-testing">Scalability testing</a></li><li><a href="#breakpoint-testing">Breakpoint testing</a></li><li><a href="#in-which-order-should-i-run-them">In which order should I run them?</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<figure class="figure"><a href="assets/images/test-types.png" title="Open the full-size picture"><img src="assets/images/test-types.png" alt="Eight small charts showing the load shape of each test type" width="1690" height="780" loading="lazy"></a></figure>
+<h2 id="quick-comparison">Quick comparison</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Type</th>
+<th scope="col">Question</th>
+<th scope="col">Users</th>
+<th scope="col">Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2C7556" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0" fill="none" stroke="#2C7556" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#smoke-testing">Smoke</a></span></td>
+<td>Does it work at all?</td>
+<td>1 to 2</td>
+<td>1 to 5 minutes</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#load-testing">Load</a></span></td>
+<td>Can it handle a normal busy day?</td>
+<td>Expected normal and peak</td>
+<td>5 to 60 minutes</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0 124.0,66.0 4.0,66.0" fill="#B96F0C" opacity=".16"></polygon><polyline points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0" fill="none" stroke="#B96F0C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#stress-testing">Stress</a></span></td>
+<td>What happens above the peak?</td>
+<td>More than expected</td>
+<td>5 to 60 minutes</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1 124.0,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#spike-testing">Spike</a></span></td>
+<td>Can it survive a sudden rush?</td>
+<td>Very high, very suddenly</td>
+<td>A few minutes</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#soak-testing-endurance-testing">Soak</a></span></td>
+<td>Is it still healthy hours later?</td>
+<td>Normal</td>
+<td>Hours or days</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="9" y="60.68571428571428" width="13" height="5.314285714285714" fill="#2C7556" opacity=".5"></rect><rect x="28" y="54.92857142857143" width="13" height="11.071428571428571" fill="#2C7556" opacity=".5"></rect><rect x="47" y="47.400000000000006" width="13" height="18.599999999999998" fill="#2C7556" opacity=".5"></rect><rect x="66" y="38.542857142857144" width="13" height="27.45714285714286" fill="#2C7556" opacity=".5"></rect><rect x="85" y="27.028571428571425" width="13" height="38.971428571428575" fill="#2C7556" opacity=".5"></rect><rect x="104" y="12.857142857142854" width="13" height="53.142857142857146" fill="#2C7556" opacity=".5"></rect><path d="M4 50H124" stroke="#2F6FA3" stroke-width="3.5"></path></svg><a href="#volume-testing">Volume</a></span></td>
+<td>Can it cope with much more data?</td>
+<td>Normal</td>
+<td>Depends on the data</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="10" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="38" width="18" height="5" fill="#7F938A"></rect><path d="M4 50H34V37H64V24H94V11H124" fill="none" stroke="#2F6FA3" stroke-width="3.5"></path></svg><a href="#scalability-testing">Scalability</a></span></td>
+<td>Do more servers serve more users?</td>
+<td>Increasing in steps</td>
+<td>Depends on the steps</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 115.6,8.4 115.6,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,66.0 115.6,8.4" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline><path d="M108 1l15 15m0-15l-15 15" stroke="#BF3822" stroke-width="3.5"></path></svg><a href="#breakpoint-testing">Breakpoint</a></span></td>
+<td>Where exactly does it break?</td>
+<td>Increasing until it fails</td>
+<td>Until it breaks</td>
+</tr>
+</tbody>
+</table></div>
+<p>These durations are common starting points, not strict rules. Names also differ between teams, so ask what people mean when they say "stress test". Based partly on the <a href="https://grafana.com/docs/k6/latest/testing-guides/test-types/" target="_blank" rel="noopener">Grafana k6 test type guide</a>.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/eight-test-types.jpg" width="1280" height="720" aria-label="The shape of each performance test"><source src="assets/videos/eight-test-types.mp4" type="video/mp4"><a href="assets/videos/eight-test-types.mp4">Open the video</a></video><figcaption><strong>Watch: The shape of each performance test (1 min 8 s)</strong><details><summary>Read the words instead</summary><p>Every test type has its own shape. The height shows the number of users, and the dashed line is your expected peak. A smoke test uses one or two users, to check that everything basically works. A load test rises to the expected peak and stays there. Can it handle a normal busy day? A stress test goes above the peak, to see how the system behaves and how it recovers. A spike test jumps suddenly, like the moment when concert tickets go on sale. A soak test holds normal load for many hours, to find slow problems such as memory leaks. A volume test keeps the users the same, but adds much more data. A scalability test adds users and servers together. Do more servers really help? A breakpoint test keeps climbing until the system fails, so you know the exact limit. Always start with the smoke test. Then choose the shape that matches your worry.</p></details></figcaption></figure>
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2C7556" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0" fill="none" stroke="#2C7556" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="smoke-testing">Smoke testing</h2></div>
+<p><strong>Everyday example:</strong> Starting the car and checking the dashboard before a long trip.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Check that the test scripts run without errors.</li>
+<li>Check that the system works under very small load.</li>
+<li>Collect first numbers to compare with later (a baseline).</li>
+<li>Catch obvious problems before spending time and money on bigger tests.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> 1 to 2</li>
+<li><strong>Duration:</strong> 1 to 5 minutes</li>
+<li><strong>Load pattern:</strong> small and constant</li>
+<li><strong>When to run:</strong> after each deployment and before every bigger test</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="cloudflare-outage-2019"><div class="when"><b>2019</b><span>Went wrong</span></div><div class="what"><h3 id="cloudflare-outage-2019">Cloudflare outage</h3><p class="fact "><b>What happened</b> Websites that use Cloudflare showed errors all over the world for 27 minutes.</p><p class="fact "><b>Why</b> A new security rule contained a badly written text-matching pattern. It used so much CPU that the servers had nothing left for real traffic. The rule had passed its tests, but Cloudflare explained that the tests "didn't have a way of identifying excessive CPU consumption". The rule was also released everywhere at once.</p><p class="fact lesson"><b>Lesson</b> Even a small, quick test should look at CPU and response time, not only at "correct or not correct". Cloudflare added performance checks to its tests afterwards.</p><p class="fact source"><b>Source</b> <a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/" target="_blank" rel="noopener">Cloudflare blog</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="load-testing">Load testing</h2></div>
+<p><strong>Everyday example:</strong> Checking that a restaurant can handle a normal Friday night with every table full.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Confirm the system meets its speed goals at <strong>expected normal and peak</strong> load.</li>
+<li>See how it behaves when many people use it at the same time.</li>
+<li>Find slow parts before users do.</li>
+<li>Check that a new release is not slower than the previous one.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> the number you expect on normal and busy days</li>
+<li><strong>Duration:</strong> 5 to 60 minutes</li>
+<li><strong>Load pattern:</strong> increase step by step, hold steady, then decrease</li>
+<li><strong>When to run:</strong> before releases and regularly after that</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="healthcaregov-launch-2013"><div class="when"><b>2013</b><span>Went wrong</span></div><div class="what"><h3 id="healthcaregov-launch-2013">HealthCare.gov launch</h3><p class="fact "><b>What happened</b> The United States opened a national website for buying health insurance. It had serious problems from the first day. Only <strong>six people</strong> managed to enrol on day one, and 248 by the end of day two.</p><p class="fact "><b>Why</b> Officials expected about 60,000 people at the same time, and about 250,000 came. But the day <em>before</em> launch, a test of a key part of the site could only reach <strong>1,100 users</strong> before it became too slow. A later government review also found weak leadership and data records that were far larger than they needed to be.</p><p class="fact lesson"><b>Lesson</b> The visitor numbers were not the only problem. The test result was far below even the <em>expected</em> load, and it arrived too late to act on. Load test early enough to fix what you find.</p><p class="fact source"><b>Source</b> <a href="https://oversight.house.gov/release/aca-testing-bulletin-healthcare-gov-handle-1100-users-day-launch/" target="_blank" rel="noopener">House Oversight Committee</a>, <a href="https://abcnews.go.com/blogs/politics/2013/10/memo-reveals-only-6-people-signed-up-for-obamacare-on-first-day" target="_blank" rel="noopener">ABC News</a>, <a href="https://oig.hhs.gov/documents/evaluation/2981/OEI-06-14-00350-Complete%20Report.pdf" target="_blank" rel="noopener">Inspector General review</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0 124.0,66.0 4.0,66.0" fill="#B96F0C" opacity=".16"></polygon><polyline points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0" fill="none" stroke="#B96F0C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="stress-testing">Stress testing</h2></div>
+<p><strong>Everyday example:</strong> Loading a shelf with more than its rated weight to see whether it bends slowly or collapses at once.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>See what happens <strong>above</strong> the expected peak.</li>
+<li>Check whether it fails gently (slower, clear messages) or badly (crashes, lost data).</li>
+<li>Check whether it recovers by itself when the load drops.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> above the expected peak</li>
+<li><strong>Duration:</strong> 5 to 60 minutes</li>
+<li><strong>Load pattern:</strong> increase in steps past the peak, then decrease and watch the recovery</li>
+<li><strong>When to run:</strong> before big events, or when growth is hard to predict</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="pokémon-go-launch-2016"><div class="when"><b>2016</b><span>Went wrong</span></div><div class="what"><h3 id="pokémon-go-launch-2016">Pokémon GO launch</h3><p class="fact "><b>What happened</b> The team planned for a certain amount of traffic and prepared a worst case of about 5 times that amount. Real traffic reached <strong>50 times</strong> the original target. Within 15 minutes of the first launch, it was already far above expectations.</p><p class="fact "><b>Why</b> The game became popular much faster than anyone predicted. Google engineers worked with the game's team to add a lot of extra capacity.</p><p class="fact lesson"><b>Lesson</b> Your "worst case" is only a guess. A stress test tells you what will happen if the guess is wrong.</p><p class="fact source"><b>Source</b> <a href="https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud" target="_blank" rel="noopener">Google Cloud blog</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1 124.0,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="spike-testing">Spike testing</h2></div>
+<p><strong>Everyday example:</strong> A quiet café when three tour buses stop outside at the same moment.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Check whether the system survives a sudden, very large rush.</li>
+<li>Check whether automatic scaling reacts quickly enough.</li>
+<li>Check that everything returns to normal afterwards.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> a jump from low to very high within seconds or minutes</li>
+<li><strong>Duration:</strong> a few minutes</li>
+<li><strong>Load pattern:</strong> quiet, sudden jump, quiet again</li>
+<li><strong>When to run:</strong> before ticket sales, TV adverts, exam results, flash sales or live sport</li>
+</ul></div></div>
+
+
+
+<p><strong>Why spikes are special:</strong> new servers need time to start. If the rush arrives faster than servers can start, users see errors (the red area).</p>
+<figure class="figure"><img src="assets/images/spike-vs-autoscaling.gif" alt="Two charts: scaling after the rush starts causes failures, adding servers before the rush does not" width="880" height="378" loading="lazy" data-still="assets/images/spike-vs-autoscaling-still.png"></figure>
+<section class="incident " aria-labelledby="coinbase-super-bowl-advert-2022"><div class="when"><b>2022</b><span>Went wrong</span></div><div class="what"><h3 id="coinbase-super-bowl-advert-2022">Coinbase Super Bowl advert</h3><p class="fact "><b>What happened</b> Coinbase showed a TV advert with only a moving QR code. The site reportedly received about <strong>20 million hits in one minute</strong> and went down. Reports put the disruption at up to an hour.</p><p class="fact "><b>Why</b> Millions of viewers scanned the same code at the same moment. The rush did not build up slowly.</p><p class="fact lesson"><b>Lesson</b> When marketing plans a big moment, the performance team needs to know about it and run a spike test first.</p><p class="fact source"><b>Source</b> <a href="https://www.nasdaq.com/articles/coinbases-super-bowl-ad-was-so-successful-that-it-crashed-the-platform" target="_blank" rel="noopener">Nasdaq</a></p></div></section>
+
+<section class="incident good" aria-labelledby="a-good-example-hotstar-live-cricket-2019"><div class="when"><b>2019</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-hotstar-live-cricket-2019">Hotstar live cricket</h3><p class="fact "><b>What happened</b> Hotstar streamed the India and New Zealand World Cup match to <strong>25.3 million people at the same time</strong>.</p><p class="fact "><b>How they did it</b> They added servers <em>before</em> the match instead of relying on automatic scaling. New servers could not start fast enough, and sometimes the cloud provider did not have enough of the needed servers available. They practised with "game days", which are full rehearsals with simulated traffic. They also had a "panic mode" that turns off less important features so the video keeps playing.</p><p class="fact lesson"><b>Lesson</b> If you know when the rush is coming, prepare before it and rehearse.</p><p class="fact source"><b>Source</b> <a href="https://d1.awsstatic.com/events/reinvent/2019/Scaling_Hotstar.com_for_25_million_concurrent_viewers_CMY302.pdf" target="_blank" rel="noopener">Hotstar slides, AWS re:Invent 2019</a>, <a href="https://anuragwagh.com/blog/hotstar-ipl-25-million-concurrent-viewers-engineering" target="_blank" rel="noopener">summary by Anurag Wagh</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="soak-testing-endurance-testing">Soak testing (endurance testing)</h2></div>
+<p><strong>Everyday example:</strong> A tap that drips slowly. After one minute the sink looks fine. After two days the floor is wet.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Find problems that only appear after a long time.</li>
+<li>Find memory leaks, full disks, growing log files and connections that are never closed.</li>
+<li>Check that speed stays the same after many hours.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> normal load</li>
+<li><strong>Duration:</strong> hours or days</li>
+<li><strong>Load pattern:</strong> constant</li>
+<li><strong>When to run:</strong> before major releases, and for systems that rarely restart</li>
+</ul></div></div>
+
+
+
+<p>In this example, the program loses 50 MB of memory every hour. A one-hour test looks fine, but the program crashes after 40 hours.</p>
+<figure class="figure"><a href="assets/images/soak-memory-leak.png" title="Open the full-size picture"><img src="assets/images/soak-memory-leak.png" alt="Chart of memory slowly rising until a crash after 40 hours" width="1300" height="546" loading="lazy"></a></figure>
+<section class="incident " aria-labelledby="boeing-787-and-the-248-day-limit-2015"><div class="when"><b>2015</b><span>Went wrong</span></div><div class="what"><h3 id="boeing-787-and-the-248-day-limit-2015">Boeing 787 and the 248-day limit</h3><p class="fact "><b>What happened</b> The US aviation authority ordered airlines to regularly switch off the electrical power on Boeing 787 aircraft.</p><p class="fact "><b>Why</b> A counter inside the software that controls the generators would run out of space after <strong>248 days</strong> of continuous power. All the main generator controllers could then shut down together, and the aircraft could lose its AC electrical power, even during a flight.</p><p class="fact lesson"><b>Lesson</b> Some problems depend on <em>time</em>, not on the number of users. Ask, "What happens if nobody ever restarts this?"</p><p class="fact source"><b>Source</b> <a href="https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes" target="_blank" rel="noopener">US Federal Register</a></p></div></section>
+
+<section class="incident " aria-labelledby="patriot-missile-system-1991"><div class="when"><b>1991</b><span>Went wrong</span></div><div class="what"><h3 id="patriot-missile-system-1991">Patriot missile system</h3><p class="fact "><b>What happened</b> A Patriot air defence system in Dhahran, Saudi Arabia, failed to track an incoming missile. 28 American soldiers were killed.</p><p class="fact "><b>Why</b> A tiny error in how the software calculated time grew larger the longer the system ran. It had been running for more than <strong>100 hours</strong>, so the system was looking in the wrong part of the sky. Problems had already been noticed after 8 hours of running. The corrected software arrived one day after the attack.</p><p class="fact lesson"><b>Lesson</b> Small errors add up. Test for at least as long as the system will really run.</p><p class="fact source"><b>Source</b> <a href="https://www.gao.gov/pdf/product/215614" target="_blank" rel="noopener">US Government Accountability Office report</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="9" y="60.68571428571428" width="13" height="5.314285714285714" fill="#2C7556" opacity=".5"></rect><rect x="28" y="54.92857142857143" width="13" height="11.071428571428571" fill="#2C7556" opacity=".5"></rect><rect x="47" y="47.400000000000006" width="13" height="18.599999999999998" fill="#2C7556" opacity=".5"></rect><rect x="66" y="38.542857142857144" width="13" height="27.45714285714286" fill="#2C7556" opacity=".5"></rect><rect x="85" y="27.028571428571425" width="13" height="38.971428571428575" fill="#2C7556" opacity=".5"></rect><rect x="104" y="12.857142857142854" width="13" height="53.142857142857146" fill="#2C7556" opacity=".5"></rect><path d="M4 50H124" stroke="#2F6FA3" stroke-width="3.5"></path></svg><h2 id="volume-testing">Volume testing</h2></div>
+<p><strong>Everyday example:</strong> Finding one paper in a folder of 20 is easy. Finding it in a room of 2 million is not.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Check behaviour with a very large amount of <strong>data</strong>, not users.</li>
+<li>Find slow searches, size limits and storage problems.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> normal load</li>
+<li><strong>Data:</strong> the amount you expect to have in one, two or more years</li>
+<li><strong>When to run:</strong> before importing large data sets, and when data grows quickly</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="missing-covid-19-results-in-england-2020"><div class="when"><b>2020</b><span>Went wrong</span></div><div class="what"><h3 id="missing-covid-19-results-in-england-2020">Missing COVID-19 results in England</h3><p class="fact "><b>What happened</b> <strong>15,841</strong> positive test results were left out of the daily figures, and passing them on for contact tracing was delayed.</p><p class="fact "><b>Why</b> The official statement said some files were larger than the maximum size the loading process could handle. The BBC reported that an old Excel file format was used, which holds only about 65,000 rows.</p><p class="fact lesson"><b>Lesson</b> Find the size limits of every step, and make sure the system reports an error loudly when a limit is reached.</p><p class="fact source"><b>Source</b> <a href="https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases" target="_blank" rel="noopener">UK Government statement</a>, <a href="https://www.digitalhealth.net/2020/10/how-using-excel-may-have-caused-thousands-of-unreported-covid-cases/" target="_blank" rel="noopener">Digital Health, including the BBC's findings</a></p></div></section>
+
+<section class="incident " aria-labelledby="basecamp-runs-out-of-numbers-2018"><div class="when"><b>2018</b><span>Went wrong</span></div><div class="what"><h3 id="basecamp-runs-out-of-numbers-2018">Basecamp runs out of numbers</h3><p class="fact "><b>What happened</b> For almost five hours, Basecamp users could read their projects but could not add or change anything.</p><p class="fact "><b>Why</b> Every activity gets a number in the database. The column could only count up to <strong>2,147,483,647</strong>, and Basecamp reached that number.</p><p class="fact lesson"><b>Lesson</b> Nothing was wrong with the number of users. The <em>data</em> had grown past a hidden limit. Test with future data sizes, and set alerts before limits are reached.</p><p class="fact source"><b>Source</b> <a href="https://signalvnoise.com/svn3/postmortem-on-the-read-only-outage-of-basecamp-on-november-9th-2018/" target="_blank" rel="noopener">Basecamp's own explanation</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="10" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="38" width="18" height="5" fill="#7F938A"></rect><path d="M4 50H34V37H64V24H94V11H124" fill="none" stroke="#2F6FA3" stroke-width="3.5"></path></svg><h2 id="scalability-testing">Scalability testing</h2></div>
+<p><strong>Everyday example:</strong> Opening a second checkout should serve about twice as many customers. If both cashiers share one card machine, it will not.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Check whether adding servers really adds capacity.</li>
+<li>Find the point where adding more no longer helps.</li>
+<li>Plan costs for future growth.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users and servers:</strong> both increase in steps</li>
+<li><strong>Load pattern:</strong> add load, measure, add servers, measure again</li>
+<li><strong>When to run:</strong> before growth, or when planning a budget</li>
+</ul></div></div>
+
+
+
+<p>Two ways to scale:</p>
+<ul>
+<li><strong>Vertical scaling (scale up):</strong> use a bigger machine.</li>
+<li><strong>Horizontal scaling (scale out):</strong> use more machines.</li>
+</ul>
+<section class="incident " aria-labelledby="aws-kinesis-outage-2020"><div class="when"><b>2020</b><span>Went wrong</span></div><div class="what"><h3 id="aws-kinesis-outage-2020">AWS Kinesis outage</h3><p class="fact "><b>What happened</b> Kinesis, an Amazon cloud service that other services depend on, failed in one large region. It was fully back to normal only at 10:23 PM Pacific time that night.</p><p class="fact "><b>Why</b> Engineers <strong>added</strong> servers. Each server had to keep a connection thread open to <em>every other</em> server, so adding servers gave all of them more work. All the servers went over a limit in the operating system.</p><p class="fact lesson"><b>Lesson</b> More servers can make things worse. Test the <em>act of scaling</em>, not only the final size. As a first fix, Amazon moved to <strong>fewer, larger</strong> servers.</p><p class="fact source"><b>Source</b> <a href="https://aws.amazon.com/message/11201/" target="_blank" rel="noopener">AWS summary</a></p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 115.6,8.4 115.6,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,66.0 115.6,8.4" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline><path d="M108 1l15 15m0-15l-15 15" stroke="#BF3822" stroke-width="3.5"></path></svg><h2 id="breakpoint-testing">Breakpoint testing</h2></div>
+<p><strong>Everyday example:</strong> Adding one book at a time to a bag until the handle breaks, so you know the real limit.</p>
+<div class="pair"><div><p><strong>Purpose</strong></p><ul>
+<li>Find the exact maximum capacity.</li>
+<li>Find out <em>which part</em> fails first.</li>
+<li>Decide when to send warnings or add servers.</li>
+</ul></div><div><p><strong>Characteristics</strong></p><ul>
+<li><strong>Users:</strong> increase slowly until the system fails or misses its goals</li>
+<li><strong>Duration:</strong> as long as needed</li>
+<li><strong>When to run:</strong> occasionally, and only where failure is safe</li>
+</ul></div></div>
+
+
+
+<p><strong>Stress or breakpoint?</strong> A stress test asks, "How does it behave above the peak?" A breakpoint test asks, "What is the exact number where it stops working?"</p>
+<section class="incident good" aria-labelledby="a-good-example-shopify-and-black-friday-2025"><div class="when"><b>2025</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-shopify-and-black-friday-2025">Shopify and Black Friday</h3><p class="fact "><b>What happened</b> Shopify ran five very large tests between April and October to prepare for the Black Friday weekend. It slowly increased traffic to find its breaking points. The last test reached <strong>200 million requests per minute</strong>.</p><p class="fact "><b>What they found</b> In the first two tests, important operations returned errors and checkout queues built up. The fourth test hit limits that triggered an unplanned switch to backup systems.</p><p class="fact lesson"><b>Lesson</b> Those failures were a success, because they happened months early, during a test, and not on Black Friday.</p><p class="fact source"><b>Source</b> <a href="https://shopify.engineering/bfcm-readiness-2025" target="_blank" rel="noopener">Shopify Engineering</a></p></div></section>
+
+
+<h2 id="in-which-order-should-i-run-them">In which order should I run them?</h2>
+<ol>
+<li><strong>Smoke</strong>: always first.</li>
+<li><strong>Load</strong>: does it meet the goals on a normal busy day?</li>
+<li><strong>Stress</strong> and <strong>spike</strong>: what if it is busier than expected?</li>
+<li><strong>Soak</strong>: does it last?</li>
+<li><strong>Volume, scalability and breakpoint</strong>: when you plan for growth.</li>
+</ol>
+<p>If the load test fails, fix that first. A stress test on a system that cannot handle a normal day tells you very little.</p>
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=mFpqrVxxwKc" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/mFpqrVxxwKc/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Scaling Hotstar.com for 25 million concurrent viewers</b><span class="m">AWS Events, 39 minutes. The full talk behind the Hotstar example above.</span></span></a><a class="more" href="https://www.youtube.com/watch?v=JkMXLJrTNrQ" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/JkMXLJrTNrQ/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Testing Types (k6 Office Hours #88)</b><span class="m">k6, 62 minutes. A discussion of smoke, load, stress, soak, spike and breakpoint tests.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><p>Which test type fits best?</p><ol>
+<li>A university publishes exam results at exactly 10:00.</li>
+<li>An app gets slower each day until someone restarts it.</li>
+<li>A company will import 10 years of old customer records.</li>
+<li>You have just changed one line in your test script.</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>Spike test. Everyone arrives at the same moment.</li>
+<li>Soak test. It could be a memory leak.</li>
+<li>Volume test. The amount of data changes, not the number of users.</li>
+<li>Smoke test. Check that the script still works before a bigger test.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="02-key-metrics.html">Previous<b>Key metrics: the numbers you will read</b></a><a class="nx" href="04-workload-modelling.html">Next<b>Workload modelling: acting like real users</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

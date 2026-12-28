@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. What is security testing? | Security Testing Notes</title>
+<meta name="description" content="Check that the app protects data and actions, not just that its features work.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SecurityTesting-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Security Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-security-testing.html" title="What is security testing?" aria-label="Topic 1: What is security testing?" aria-current="page">1</a></li><li><a href="02-permission-and-scope.html" title="Permission and scope" aria-label="Topic 2: Permission and scope">2</a></li><li><a href="03-web-requests-and-https.html" title="Web requests and HTTPS" aria-label="Topic 3: Web requests and HTTPS">3</a></li><li><a href="04-identity-and-permissions.html" title="Identity and permissions" aria-label="Topic 4: Identity and permissions">4</a></li><li><a href="05-data-and-input.html" title="Data and input" aria-label="Topic 5: Data and input">5</a></li><li><a href="06-planning-defensive-tests.html" title="Planning defensive tests" aria-label="Topic 6: Planning defensive tests">6</a></li><li><a href="07-logs-and-findings.html" title="Logs and findings" aria-label="Topic 7: Logs and findings">7</a></li><li><a href="08-checking-a-fix.html" title="Checking a fix" aria-label="Topic 8: Checking a fix">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">1</span> What is security testing?</h1><p>Check that the app protects data and actions, not just that its features work.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M300 42L450 95V150Q450 230 300 265Q150 230 150 150V95Z"/><path class="ln " pathLength="1" style="--i:2" d="M235 154L283 199L371 110"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#what-you-check">What you check</a></li><li><a href="#real-incident">Real incident</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A library lends you a book. That is the service working. The librarian also keeps other readers' borrowing histories private. That is a protection working. Web apps need both.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/what-to-protect.jpg" width="1280" height="720" aria-label="What are we protecting?"><source src="assets/videos/what-to-protect.mp4" type="video/mp4"><a href="assets/videos/what-to-protect.mp4">Open the video</a></video><figcaption><strong>Watch: What are we protecting? (50 seconds)</strong><details><summary>Read the words instead</summary><p>Imagine you borrow a book from a library. You expect to get the book you asked for. In an app, that is a functional check. It tells you that a feature works. Now think about your borrowing history. You expect it to stay private. Security testing checks that protection. Another reader should not get to see your history. Other rules matter too. Only staff with permission should be able to correct a due date. And if the library loses its records, it needs a way to restore them. Start with one piece of data. Say who may see it, who may change it, and why. You now have a protection rule that you can check.</p></details></figcaption></figure>
+<h2 id="what-you-check">What you check</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Goal</th>
+<th scope="col">In the example library app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confidentiality: keep private data private</td>
+<td>Only readers with permission can see a borrowing history.</td>
+</tr>
+<tr>
+<td>Integrity: keep data correct</td>
+<td>Only staff with permission can correct a return date.</td>
+</tr>
+<tr>
+<td>Availability: keep the service usable</td>
+<td>The library can restore records after a failure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>control</strong> is a protection, such as the staff permission rule. A <strong>vulnerability</strong> is a weakness that could cause harm. <strong>Risk</strong> combines the likelihood of harm and how bad it would be. Start by naming what needs protection, then write one testable rule for it.</p>
+<h2 id="real-incident">Real incident</h2>
+<section class="incident " aria-labelledby="twilio-2022"><div class="when"><b>2022</b><span>Went wrong</span></div><div class="what"><h3 id="twilio-2022">Twilio</h3><p class="fact "><b>What happened</b> Twilio reported unauthorized access to some customer data.</p><p class="fact "><b>Why</b> A deceptive message campaign, called phishing, tricked some employees into sharing sign-in details.</p><p class="fact lesson"><b>Lesson</b> Check how a sign-in system protects customers even when one part of the sign-in process fails.</p><p class="fact source"><b>Source</b> <a href="https://www.twilio.com/en-us/blog/archive/2022/august-2022-social-engineering-attack" target="_blank" rel="noopener">Twilio incident report</a></p></div></section>
+
+<section class="quiz"><h2 id="check-yourself">Check yourself</h2><details>
+<summary>Which goal protects a borrowing history from being read by the wrong person?</summary>
+Confidentiality.
+</details><details>
+<summary>Does checking that a reader can sign in prove their records are private?</summary>
+No. Signing in and keeping private records from other people are different rules.
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="index.html">Back to<b>All topics</b></a><a class="nx" href="02-permission-and-scope.html">Next<b>Permission and scope</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

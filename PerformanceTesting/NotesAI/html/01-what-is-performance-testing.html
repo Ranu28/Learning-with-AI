@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. What is performance testing? | Performance Testing Notes</title>
+<meta name="description" content="Performance testing checks whether a system stays fast and stable while people are using it, especially when many people use it at the same time.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="What is performance testing?" aria-label="Topic 1: What is performance testing?" aria-current="page">1</a></li><li><a href="02-key-metrics.html" title="Key metrics: the numbers you will read" aria-label="Topic 2: Key metrics: the numbers you will read">2</a></li><li><a href="03-types-of-performance-tests.html" title="Types of performance tests" aria-label="Topic 3: Types of performance tests">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: acting like real users" aria-label="Topic 4: Workload modelling: acting like real users">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="Goals: SLI, SLO and SLA" aria-label="Topic 5: Goals: SLI, SLO and SLA">5</a></li><li><a href="06-testing-process.html" title="The performance testing process" aria-label="Topic 6: The performance testing process">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks and reading results" aria-label="Topic 7: Bottlenecks and reading results">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="Common mistakes and checklist" aria-label="Topic 8: Common mistakes and checklist">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">1</span> What is performance testing?</h1><p>Performance testing checks whether a system stays fast and stable while people are using it, especially when many people use it at the same time.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="10" y="45" width="80" height="70" rx="12"/><circle class="pop fill" style="--i:1" cx="130" cy="80" r="18"/><circle class="pop fill" style="--i:2" cx="180" cy="80" r="18"/><circle class="pop fill" style="--i:3" cx="230" cy="80" r="18"/><rect class="pop soft" style="--i:2" x="10" y="185" width="80" height="70" rx="12"/><circle class="pop fill" style="--i:3" cx="130" cy="220" r="18"/><circle class="pop fill" style="--i:4" cx="180" cy="220" r="18"/><circle class="pop fill" style="--i:5" cx="230" cy="220" r="18"/><circle class="pop fill" style="--i:6" cx="280" cy="220" r="18"/><circle class="pop fill" style="--i:7" cx="330" cy="220" r="18"/><circle class="pop fill" style="--i:8" cx="380" cy="220" r="18"/><circle class="pop fill" style="--i:9" cx="430" cy="220" r="18"/><circle class="pop fill" style="--i:10" cx="480" cy="220" r="18"/><circle class="pop fill" style="--i:11" cx="530" cy="220" r="18"/><circle class="pop fill" style="--i:12" cx="580" cy="220" r="18"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#how-is-it-different-from-functional-testing">How is it different from functional testing?</a></li><li><a href="#what-are-we-trying-to-find-out">What are we trying to find out?</a></li><li><a href="#why-does-speed-matter-so-much">Why does speed matter so much?</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#common-beliefs-that-are-wrong">Common beliefs that are wrong</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>Think of a small shop with one cashier who can serve 5 people per minute.</p>
+<ul>
+<li>If about 3 or 4 people arrive each minute, the queue stays short.</li>
+<li>If 7 people arrive each minute, the queue grows, and it <strong>keeps growing</strong> for as long as the rush lasts.</li>
+</ul>
+<figure class="figure"><img src="assets/images/queue-overload.gif" alt="Two shop queues: one stays short, the other keeps growing" width="810" height="468" loading="lazy" data-still="assets/images/queue-overload-still.png"></figure>
+<p>The cashier in the red queue did not become slower or make a mistake. There was simply more work than one cashier could do. Computer systems behave the same way: the cashier is the server, and the customers are requests.</p>
+<p>Performance testing means creating that rush <strong>on purpose, in a safe place</strong>, so you see the queue before your real users do.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/why-queues-grow.jpg" width="1280" height="720" aria-label="Why a busy system slows down"><source src="assets/videos/why-queues-grow.mp4" type="video/mp4"><a href="assets/videos/why-queues-grow.mp4">Open the video</a></video><figcaption><strong>Watch: Why a busy system slows down (52 seconds)</strong><details><summary>Read the words instead</summary><p>This shop has one cashier, who can serve five people per minute. On a quiet day, about three people arrive each minute. Nobody waits long. Now it gets busy. Seven people arrive each minute. The cashier is not slower than before. There is simply more work than one cashier can do. So the queue keeps growing, for as long as the rush lasts. When a second cashier opens, ten people can be served each minute, and the queue starts to shrink. Computer systems work the same way. The cashier is a server, and the people are requests. Performance testing creates this rush on purpose, in a safe place, before real users do.</p></details></figcaption></figure>
+<h2 id="how-is-it-different-from-functional-testing">How is it different from functional testing?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Functional testing</th>
+<th scope="col">Performance testing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main question</td>
+<td>Does it work?</td>
+<td>Does it still work well when it is busy?</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>"When I press Pay, is the order created?"</td>
+<td>"When 5,000 people press Pay together, does each order finish within 2 seconds?"</td>
+</tr>
+<tr>
+<td>Number of users</td>
+<td>Usually one</td>
+<td>One to many thousands</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Pass or fail</td>
+<td>Numbers: speed, errors, capacity</td>
+</tr>
+</tbody>
+</table></div>
+<p>A feature can pass every functional test and still fail on its first busy day.</p>
+<h2 id="what-are-we-trying-to-find-out">What are we trying to find out?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Goal</th>
+<th scope="col">Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Speed</strong></td>
+<td>How long does a user wait?</td>
+</tr>
+<tr>
+<td><strong>Stability</strong></td>
+<td>Does it keep working for hours or days without crashing?</td>
+</tr>
+<tr>
+<td><strong>Capacity</strong></td>
+<td>How many users can it handle before it becomes too slow?</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>If we add more servers, can it handle more users?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-does-speed-matter-so-much">Why does speed matter so much?</h2>
+<p>People notice small delays. Usability research gives three useful limits:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Wait</th>
+<th scope="col">How it feels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1 second</td>
+<td>Instant</td>
+</tr>
+<tr>
+<td>1 second</td>
+<td>Noticeable, but you stay focused</td>
+</tr>
+<tr>
+<td>10 seconds</td>
+<td>You lose attention and want to do something else</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: <a href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noopener">Nielsen Norman Group</a></p>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident case" aria-labelledby="google-and-the-half-second-delay-2006"><div class="when"><b>2006</b><span>Case study</span></div><div class="what"><h3 id="google-and-the-half-second-delay-2006">Google and the half-second delay</h3><p class="fact "><b>What happened</b> Users told Google they wanted more results per page. Google tried showing 30 results instead of 10. Traffic and revenue in the test group dropped by 20%.</p><p class="fact "><b>Why</b> The page with 10 results took 0.4 seconds. The page with 30 results took 0.9 seconds. That extra half second was enough. Amazon saw a similar pattern: adding delays in steps of only 100 milliseconds caused "substantial and costly drops in revenue".</p><p class="fact lesson"><b>Lesson</b> A page can be correct, contain what users asked for, and still lose customers because it is slow.</p><p class="fact source"><b>Source</b> <a href="https://glinden.blogspot.com/2006/11/marissa-mayer-at-web-20.html" target="_blank" rel="noopener">Greg Linden, a former Amazon engineer, reporting on a talk by Google's Marissa Mayer</a></p></div></section>
+
+<section class="incident " aria-labelledby="amazon-prime-day-crash-2018"><div class="when"><b>2018</b><span>Went wrong</span></div><div class="what"><h3 id="amazon-prime-day-crash-2018">Amazon Prime Day crash</h3><p class="fact "><b>What happened</b> On one of its biggest sales days of the year, Amazon's site started showing errors almost as soon as the sale opened. Amazon switched to a simpler front page and temporarily blocked international traffic to reduce the load.</p><p class="fact "><b>Why</b> According to internal documents seen by CNBC, there were not enough servers for the rush, and staff had to add more by hand. An important internal system that many other services relied on also came under heavy pressure.</p><p class="fact lesson"><b>Lesson</b> Even very experienced companies can be caught out by a rush they knew was coming. Test at the size of the event you expect, and then go higher.</p><p class="fact source"><b>Source</b> <a href="https://www.cnbc.com/2018/07/19/amazon-internal-documents-what-caused-prime-day-crash-company-scramble.html" target="_blank" rel="noopener">CNBC</a></p></div></section>
+
+<h2 id="common-beliefs-that-are-wrong">Common beliefs that are wrong</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Belief</th>
+<th scope="col">Reality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"It is fast on my laptop, so it is fine."</td>
+<td>You are one user with a small amount of data.</td>
+</tr>
+<tr>
+<td>"We will test performance at the end."</td>
+<td>Big performance problems often need design changes, which are expensive to make late.</td>
+</tr>
+<tr>
+<td>"Performance testing means trying to crash the system."</td>
+<td>That is only one type. Most tests check normal busy days.</td>
+</tr>
+<tr>
+<td>"We can just add more servers."</td>
+<td>This only helps if servers are the problem. See <a href="03-types-of-performance-tests.html#aws-kinesis-outage-2020">the AWS Kinesis incident</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=x2pfcoCVchk" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/x2pfcoCVchk/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Performance Testing Tutorial For Beginners (2025)</b><span class="m">Populosoft Europe, 63 minutes. A full beginner series if you prefer listening to reading.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A login page works perfectly for one tester. What do we still not know?</li>
+<li>In the shop example, why does the red queue never get shorter?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>Whether it stays fast and error-free when many people log in together, and for how long it can keep that up.</li>
+<li>People arrive faster (7 per minute) than they are served (5 per minute). About 2 more people join the queue every minute until the rush ends or another cashier opens.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="index.html">Back to<b>All topics</b></a><a class="nx" href="02-key-metrics.html">Next<b>Key metrics: the numbers you will read</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

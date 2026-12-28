@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Estimating size | System Design Notes</title>
+<meta name="description" content="A few simple sums tell you whether you need one computer or a hundred, before you build anything.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size" aria-current="page">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">3</span> Estimating size</h1><p>A few simple sums tell you whether you need one computer or a hundred, before you build anything.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 270H580"/><rect class="pop soft" style="--i:1" x="45" y="245" width="60" height="25" rx="8"/><rect class="pop soft" style="--i:2" x="135" y="225" width="60" height="45" rx="8"/><rect class="pop soft" style="--i:3" x="225" y="195" width="60" height="75" rx="8"/><rect class="pop soft" style="--i:4" x="315" y="155" width="60" height="115" rx="8"/><rect class="pop soft" style="--i:5" x="405" y="100" width="60" height="170" rx="8"/><rect class="pop fill" style="--i:6" x="495" y="35" width="60" height="235" rx="8"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#three-numbers-to-find">Three numbers to find</a></li><li><a href="#handy-numbers">Handy numbers</a></li><li><a href="#example-a-photo-app">Example: a photo app</a></li><li><a href="#what-do-the-numbers-tell-us">What do the numbers tell us?</a></li><li><a href="#look-at-growth-not-only-at-today">Look at growth, not only at today</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#real-world-example">Real-world example</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You are cooking for a party. You do not need to know that exactly 47 people will eat 312 grams each. You need to know whether to buy food for 5, 50 or 500.</p>
+<p>It is the same for systems. The answer only has to be <strong>roughly right</strong>. People call this a "back-of-the-envelope" estimate, because it fits on the back of an envelope.</p>
+<h2 id="three-numbers-to-find">Three numbers to find</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Number</th>
+<th scope="col">Question</th>
+<th scope="col">It helps you decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Requests per second</strong></td>
+<td>How busy is it?</td>
+<td>How many servers</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>How much data do we keep?</td>
+<td>Which database, how many disks</td>
+</tr>
+<tr>
+<td><strong>Bandwidth</strong></td>
+<td>How much data travels per second?</td>
+<td>Network, and whether to use a CDN</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="handy-numbers">Handy numbers</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Fact</th>
+<th scope="col">Round number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seconds in a day</td>
+<td>86,400, so use <strong>100,000</strong></td>
+</tr>
+<tr>
+<td>1 million requests per day</td>
+<td>About <strong>10 per second</strong></td>
+</tr>
+<tr>
+<td>1,000 KB</td>
+<td>1 MB</td>
+</tr>
+<tr>
+<td>1,000 MB</td>
+<td>1 GB</td>
+</tr>
+<tr>
+<td>1,000 GB</td>
+<td>1 TB (about one laptop disk)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rounding 86,400 up to 100,000 is not lazy. It lets you do the sum in your head, and the mistake is small compared with your guess about the users.</p>
+<h2 id="example-a-photo-app">Example: a photo app</h2>
+<p>We expect:</p>
+<ul>
+<li>1 million people use it every day.</li>
+<li>Each person looks at 20 photos a day.</li>
+<li>One person in ten uploads one photo a day. A photo is 2 MB.</li>
+</ul>
+<figure class="figure"><a href="assets/images/photo-app-estimate.png" title="Open the full-size picture"><img src="assets/images/photo-app-estimate.png" alt="From 1 million daily users to 200 views per second, 1 upload per second and 200 GB per day" width="1560" height="559" loading="lazy"></a></figure>
+<p><strong>1. Requests per second</strong></p>
+<ul>
+<li>Views: 1 million × 20 = 20 million per day. Divide by 100,000 = <strong>200 per second</strong>.</li>
+<li>Uploads: 1 million ÷ 10 = 100,000 per day. Divide by 100,000 = <strong>1 per second</strong>.</li>
+</ul>
+<p><strong>2. The busy hour</strong></p>
+<p>People do not spread out evenly. They sleep at night and open the app in the evening. A common guess is that the peak is 3 times the average: 200 × 3 = <strong>600 views per second</strong>. When you have real data, use that instead of the guess.</p>
+<p><strong>3. Storage</strong></p>
+<ul>
+<li>100,000 photos × 2 MB = 200 GB per day.</li>
+<li>In one year: 200 GB × 365 = <strong>73 TB</strong>.</li>
+<li>With three copies, for safety: <strong>219 TB</strong>.</li>
+</ul>
+<p><strong>4. Bandwidth</strong></p>
+<ul>
+<li>200 views per second × 2 MB = <strong>400 MB per second</strong>.</li>
+<li>If we make a small 200 KB version for phones: <strong>40 MB per second</strong>.</li>
+</ul>
+<h2 id="what-do-the-numbers-tell-us">What do the numbers tell us?</h2>
+<p>The sums are only useful if they lead to a decision:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">We found</th>
+<th scope="col">So we decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 views for each upload</td>
+<td>Make reading fast first. Use a cache (<a href="05-caching-and-cdns.html">topic 5</a>)</td>
+</tr>
+<tr>
+<td>Only 1 upload per second</td>
+<td>One database can handle the uploads</td>
+</tr>
+<tr>
+<td>73 TB of photos each year</td>
+<td>Keep photos in file storage, not in the database</td>
+</tr>
+<tr>
+<td>Small versions need 10 times less bandwidth</td>
+<td>Make small versions when a photo is uploaded</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="look-at-growth-not-only-at-today">Look at growth, not only at today</h2>
+<figure class="figure"><a href="assets/images/storage-growth.png" title="Open the full-size picture"><img src="assets/images/storage-growth.png" alt="Storage over five years, for one copy and for three copies" width="1300" height="546" loading="lazy"></a></figure>
+<p>On the first day, everything fits on one disk. After five years, three copies need more than 1,000 TB, and that is without a single new user. Data usually grows even when the number of users does not.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Mistake</th>
+<th scope="col">Better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counting everyone who has an account</td>
+<td>Count the people who use it each day</td>
+</tr>
+<tr>
+<td>Using only the average</td>
+<td>Also calculate the busy time</td>
+</tr>
+<tr>
+<td>Mixing up bits and bytes</td>
+<td>1 byte = 8 bits. Networks are often sold in bits</td>
+</tr>
+<tr>
+<td>Writing "231.48 per second"</td>
+<td>Write "about 200". Too many digits hide that it is a guess</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="real-world-example">Real-world example</h2>
+<section class="incident good" aria-labelledby="a-good-example-youtube-and-gangnam-style-2014"><div class="when"><b>2014</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-youtube-and-gangnam-style-2014">YouTube and Gangnam Style</h3><p class="fact "><b>What happened</b> The music video "Gangnam Style" was watched more than 2,147,483,647 times. That was the largest number YouTube's view counter could hold.</p><p class="fact "><b>Why</b> The counter used a <strong>32-bit integer</strong>, a whole number stored in 32 zeros and ones. "We never thought a video would be watched in numbers greater than a 32-bit integer", YouTube wrote.</p><p class="fact "><b>What went well</b> Google said that its engineers had seen this coming a couple of months earlier and had prepared the system. The new counter can hold more than 9 quintillion views. That is a 9 followed by 18 zeros.</p><p class="fact lesson"><b>Lesson</b> Ask two questions about every number that you store: how large can it get, and when will it get there? Then set a warning long before that day.</p><p class="fact source"><b>Source</b> <a href="https://www.bbc.com/news/world-asia-30288542" target="_blank" rel="noopener">BBC News</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=UC5xf8FbdJc" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/UC5xf8FbdJc/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Back-Of-The-Envelope Estimation / Capacity Planning</b><span class="m">ByteByteGo, 9 minutes. More examples of quick sums.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>An app gets 50 million requests per day. About how many is that per second?</li>
+<li>A chat app has 2 million daily users. Each person sends 50 messages of 100 bytes. How much new data is that per day?</li>
+<li>Your estimate says 180 requests per second and a colleague's says 230. Who is wrong?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>50 million ÷ 100,000 = about 500 per second on average. The busy hour could be about 1,500.</li>
+<li>2 million × 50 = 100 million messages. 100 million × 100 bytes = 10,000 million bytes = 10 GB per day.</li>
+<li>Probably nobody. Both numbers lead to the same design. It would matter if one said 200 and the other said 20,000.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="02-journey-of-a-request.html">Previous<b>The journey of a request</b></a><a class="nx" href="04-scaling-and-load-balancing.html">Next<b>Scaling and load balancing</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

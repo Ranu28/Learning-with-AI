@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Copies of data and consistency | System Design Notes</title>
+<meta name="description" content="Copies keep your data safe and fast to read, but for a short time the copies can disagree, and you must decide where that is acceptable.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="SystemDesign-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">System Design Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="01-what-is-system-design.html" title="What is system design?" aria-label="Topic 1: What is system design?">1</a></li><li><a href="02-journey-of-a-request.html" title="The journey of a request" aria-label="Topic 2: The journey of a request">2</a></li><li><a href="03-estimating-size.html" title="Estimating size" aria-label="Topic 3: Estimating size">3</a></li><li><a href="04-scaling-and-load-balancing.html" title="Scaling and load balancing" aria-label="Topic 4: Scaling and load balancing">4</a></li><li><a href="05-caching-and-cdns.html" title="Caching and CDNs" aria-label="Topic 5: Caching and CDNs">5</a></li><li><a href="06-choosing-a-database.html" title="Choosing and growing a database" aria-label="Topic 6: Choosing and growing a database">6</a></li><li><a href="07-copies-and-consistency.html" title="Copies of data and consistency" aria-label="Topic 7: Copies of data and consistency" aria-current="page">7</a></li><li><a href="08-queues-and-failure.html" title="Queues and planning for failure" aria-label="Topic 8: Queues and planning for failure">8</a></li><li><a href="09-example-link-shortener.html" title="Example: design a link shortener" aria-label="Topic 9: Example: design a link shortener">9</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 22H1000V34H0Z"/><path class="run" d="M0 22H1000V34H0Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">7</span> Copies of data and consistency</h1><p>Copies keep your data safe and fast to read, but for a short time the copies can disagree, and you must decide where that is acceptable.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M185 150 L420 65 M185 150 L420 235"/><rect class="pop fill" style="--i:1" x="40" y="95" width="145" height="110" rx="16"/><rect class="pop fill" style="--i:3" x="420" y="15" width="145" height="100" rx="16"/><rect class="pop soft" style="--i:6" x="420" y="185" width="145" height="100" rx="16"/><circle class="pop fill" style="--i:7" cx="300" cy="193" r="13"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#why-make-copies">Why make copies?</a></li><li><a href="#the-delay-between-copies">The delay between copies</a></li><li><a href="#wait-for-the-copies-or-not">Wait for the copies, or not?</a></li><li><a href="#two-kinds-of-consistency">Two kinds of consistency</a></li><li><a href="#when-the-connection-breaks-the-cap-choice">When the connection breaks: the CAP choice</a></li><li><a href="#asking-more-than-one-copy">Asking more than one copy</a></li><li><a href="#a-copy-is-not-a-backup">A copy is not a backup</a></li><li><a href="#real-world-incidents">Real-world incidents</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A teacher writes the homework on the board. Three pupils copy it. Then the teacher changes "page 10" to "page 12".</p>
+<p>For a moment, somebody's notebook still says page 10. If you ask that pupil, you get an old answer. The pupil is not lying. The change has not arrived yet.</p>
+<p>Databases with copies have exactly this problem.</p>
+<h2 id="why-make-copies">Why make copies?</h2>
+<p>Keeping copies on several servers is called <strong>replication</strong>. Each copy is a <strong>replica</strong>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Reason</th>
+<th scope="col">What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Safety</td>
+<td>If one server breaks, another has the data</td>
+</tr>
+<tr>
+<td>More reads</td>
+<td>Three servers can answer three times as many questions</td>
+</tr>
+<tr>
+<td>Less distance</td>
+<td>A copy in Asia is close to users in Asia</td>
+</tr>
+</tbody>
+</table></div>
+<p>The most common plan has one <strong>primary</strong> that accepts all changes. It sends them to the <strong>replicas</strong>, which only answer reads.</p>
+<h2 id="the-delay-between-copies">The delay between copies</h2>
+<figure class="figure"><img src="assets/images/replication-lag.gif" alt="Animation: a new profile name is saved in the primary at once, but reaches the two replicas later. A read in between shows the old name" width="792" height="404" loading="lazy" data-still="assets/images/replication-lag-still.png"></figure>
+<p>The delay is called <strong>replication lag</strong>. It is often a fraction of a second, but it can be much longer when the system is busy.</p>
+<p>This is how users notice it: you change your name, the page reloads, and the old name is back. A moment later it is right.</p>
+<p>A common solution is <strong>read your own writes</strong>: for a short time after you change something, <em>your</em> reads go to the primary. Other people can wait a second.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/when-copies-disagree.jpg" width="1280" height="720" aria-label="When copies of data disagree"><source src="assets/videos/when-copies-disagree.mp4" type="video/mp4"><a href="assets/videos/when-copies-disagree.mp4">Open the video</a></video><figcaption><strong>Watch: When copies of data disagree (53 seconds)</strong><details><summary>Read the words instead</summary><p>Your data is kept on three computers. One is the primary, and two are replicas. You change your name from Sam to Alex. The primary saves it first. Then the change travels to the replicas. That takes a moment. If you reload the page now, you may ask a replica that still says Sam. A moment later, every copy says Alex. This is called eventual consistency. For a profile name, that is fine. For the last concert ticket, it is not. There, the system should ask the primary, so that nobody buys a ticket that is already gone. So ask for each piece of data: what goes wrong if somebody sees an old value?</p></details></figcaption></figure>
+<h2 id="wait-for-the-copies-or-not">Wait for the copies, or not?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Do not wait (asynchronous)</th>
+<th scope="col">Wait (synchronous)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Saved!" appears</td>
+<td>When the primary has it</td>
+<td>When a replica has it too</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Fast</td>
+<td>Slower</td>
+</tr>
+<tr>
+<td>If the primary breaks right now</td>
+<td>The last changes can be lost</td>
+<td>They are safe on the replica</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="two-kinds-of-consistency">Two kinds of consistency</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Kind</th>
+<th scope="col">Promise</th>
+<th scope="col">Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strong consistency</strong></td>
+<td>After a change, everyone sees the new value</td>
+<td>Money, tickets, stock</td>
+</tr>
+<tr>
+<td><strong>Eventual consistency</strong></td>
+<td>The copies will agree soon, but not at once</td>
+<td>Likes, views, profile pictures</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can use both in one app. Ask for each piece of data: "What goes wrong if somebody sees an old value for five seconds?"</p>
+<h2 id="when-the-connection-breaks-the-cap-choice">When the connection breaks: the CAP choice</h2>
+<p>You have copies in two cities, and the cable between them breaks. Both are working, but they cannot talk to each other. Now a customer wants to buy the last ticket.</p>
+<figure class="figure"><a href="assets/images/cap-choice.png" title="Open the full-size picture"><img src="assets/images/cap-choice.png" alt="When two data centres cannot talk, you either refuse the order and stay consistent, or accept it and risk selling the ticket twice" width="1430" height="611" loading="lazy"></a></figure>
+<p>You have two options, and no third one:</p>
+<ul>
+<li><strong>Refuse</strong> until the connection is back. The data stays correct, but the customer cannot buy. You chose <strong>consistency</strong>.</li>
+<li><strong>Accept</strong> the order. The customer is happy, but the other city may sell the same ticket. You chose <strong>availability</strong>.</li>
+</ul>
+<p>This is the idea of the <strong>CAP theorem</strong>. The letters mean consistency, availability and partition tolerance. A <strong>partition</strong> is the broken connection. The choice only appears <em>while</em> the connection is broken. On normal days you can have both.</p>
+<h2 id="asking-more-than-one-copy">Asking more than one copy</h2>
+<p>There is also a middle way. Suppose that there are 3 copies. A change must reach 2 of them, and each read asks 2 of them. Then at least one of the two you ask must have the newest value, because 2 + 2 is more than 3.</p>
+<p>This is called a <strong>quorum</strong>. If one copy is down, the other two can still do the work.</p>
+<h2 id="a-copy-is-not-a-backup">A copy is not a backup</h2>
+<p>If you delete everything by mistake, the replicas copy your mistake at once.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Replica</th>
+<th scope="col">Backup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>A live copy</td>
+<td>A saved copy from an earlier time</td>
+</tr>
+<tr>
+<td>Protects against</td>
+<td>A broken server</td>
+<td>Mistakes, bugs and attacks</td>
+</tr>
+</tbody>
+</table></div>
+<p>You need both. And a backup only counts after you have <strong>tested that you can restore it</strong>.</p>
+<h2 id="real-world-incidents">Real-world incidents</h2>
+<section class="incident " aria-labelledby="github-and-the-43-seconds-2018"><div class="when"><b>2018</b><span>Went wrong</span></div><div class="what"><h3 id="github-and-the-43-seconds-2018">GitHub and the 43 seconds</h3><p class="fact "><b>What happened</b> The connection to GitHub's main data centre on the US East Coast was lost for 43 seconds. After that, GitHub had problems for 24 hours and 11 minutes. People saw old information.</p><p class="fact "><b>Why</b> During those seconds, an automatic system made databases on the West Coast the new primaries. But the East Coast had saved a few seconds of changes that had not been copied yet. Now each side had changes that the other did not have, so GitHub could not simply switch back.</p><p class="fact "><b>What they chose</b> GitHub put correct data before a fast repair. It restored from backups and compared the data. No user data was lost.</p><p class="fact lesson"><b>Lesson</b> Switching to a copy automatically is useful, but it needs a rule for changes that have not been copied yet. Also decide <em>before</em> the bad day which is more important: correct data or being available.</p><p class="fact source"><b>Source</b> <a href="https://github.blog/2018-10-30-oct21-post-incident-analysis/" target="_blank" rel="noopener">GitHub</a></p></div></section>
+
+<section class="incident " aria-labelledby="gitlab-deletes-the-wrong-database-2017"><div class="when"><b>2017</b><span>Went wrong</span></div><div class="what"><h3 id="gitlab-deletes-the-wrong-database-2017">GitLab deletes the wrong database</h3><p class="fact "><b>What happened</b> An engineer at GitLab was repairing a database copy late in the evening. The deletion that was meant for the copy ran on the <strong>primary</strong>. It was stopped after a second or two, but about 300 GB was already gone. GitLab.com was down for many hours. About six hours of changes were lost, including roughly 5,000 comments and 700 new accounts.</p><p class="fact "><b>Why</b> The replica could not help, because it had just been emptied for the repair. Then the team found that the daily backups did not exist. The backup job had been failing, and the warning emails had never arrived. A snapshot from about six hours before, made by chance for a test, saved the rest.</p><p class="fact lesson"><b>Lesson</b> Test your backups by restoring one. "No error message" does not mean that it works.</p><p class="fact source"><b>Source</b> <a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">GitLab</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=BHqjEjzAicA" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/BHqjEjzAicA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>CAP Theorem Simplified</b><span class="m">ByteByteGo, 6 minutes. The choice between consistency and availability.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>You change your profile picture, reload, and see the old one. A few seconds later it is right. What is this called?</li>
+<li>Which consistency would you choose for the number of likes, and which for the last seat on a plane?</li>
+<li>"We have three replicas, so we do not need backups." What do you answer?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>Replication lag. Your read went to a replica that did not have the change yet.</li>
+<li>Eventual consistency for likes. Strong consistency for the seat, because two people cannot sit in it.</li>
+<li>Replicas copy mistakes too. If somebody deletes a table, it disappears from all of them. A backup lets you go back in time.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="06-choosing-a-database.html">Previous<b>Choosing and growing a database</b></a><a class="nx" href="08-queues-and-failure.html">Next<b>Queues and planning for failure</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
