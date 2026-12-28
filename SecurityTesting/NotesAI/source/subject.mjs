@@ -1,5 +1,7 @@
 export default ({ line, dot, block }) => ({
   name: "Security Testing",
+  area: "Testing",
+  summary: "Learn how to check whether a web app protects its users and data.",
   description: "Learn the basics of defensive web application security testing.",
   intro: "Check whether a web app protects people and their data. Start with a fictional library, then try a small offline test.",
   about: ["Eight beginner lessons with real examples, short videos, and questions to check your understanding."],

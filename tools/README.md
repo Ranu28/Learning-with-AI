@@ -11,9 +11,11 @@ Run them from the repo root, in this order. `<SubjectFolder>` is the folder name
 | `node tools\diagrams.mjs <SubjectFolder>` | Draws the diagrams and GIFs from `source\diagrams.py` |
 | `node tools\videos.mjs <SubjectFolder> [video-id]` | Makes the narrated videos from `source\videos.json` and `source\scenes.js` |
 | `node tools\site.mjs <SubjectFolder>` | Builds the `html` folder from the Markdown notes |
-| `node tools\check.mjs <SubjectFolder> [--web]` | Tests links, videos, screen sizes and missing words, then saves screenshots for desktop and phone. A `Note:` is advice, a `FAIL` must be fixed. For a translation, it also lists what the English version has and this one does not. `Check by hand` means that a website blocks programs: open it in a browser, or search for its title. `--web` also tests links to other websites and YouTube |
+| `node tools\check.mjs <SubjectFolder> [--web]` | Tests links, videos, screen sizes and missing words, then saves screenshots for desktop and phone. A `Note:` is advice, a `FAIL` must be fixed. For a translation, it also lists what the English version has and this one does not. `Check by hand` means that a website blocks programs: open it in a browser, or search for its title. `--web` also tests links to other websites and YouTube. It also fails when the dashboard has no button for this website |
+| `node tools\library.mjs` | Makes the dashboard `index.html` and `README.md` in the repo root from every subject that has a website: one card per subject, a button for each language, and the cards grouped by `area`. Run it after every website build, move or rename |
 
 - Add `--language si` for the Sinhala version of a subject, which is in `NotesAI-Sinhala`. Without it, the tools use the English version in `NotesAI`.
+- `site.mjs` adds a language switch to the top bar when the subject has another language. It links to the same topic, or to the home page when that topic is not translated yet. So after building a new language, build the other languages of that subject again.
 - They need Windows, Node, Python, ffmpeg and Microsoft Edge. All of these are on the learner's computer.
 - Packages install themselves into `%TEMP%\learning-notes-tools` on first use, so nothing is installed in this repo. The Sinhala voice (about 20 MB) is saved there too. Leave that folder in place: other chats use it too. If a tool says that a package or module is missing, Windows has cleared a part of it; delete the folder and run the command again.
 - Screenshots and video scenes are saved in `%TEMP%\learning-notes-tools\screenshots\<SubjectFolder>`, or in `<SubjectFolder>-si` for Sinhala.
@@ -66,6 +68,8 @@ These are the English labels. The skill `sinhala-tutorials` has the Sinhala ones
 ```js
 export default ({ line, dashes, dot, block }) => ({
   name: "Security Testing",
+  area: "Testing",
+  summary: "One short sentence for the subject's card on the dashboard.",
   description: "One sentence for the browser and search engines.",
   intro: "One or two sentences under the title on the home page.",
   about: ["Extra lines for the About section on the home page."],
@@ -80,6 +84,8 @@ export default ({ line, dashes, dot, block }) => ({
 });
 ```
 
+- `area` is the group on the dashboard, such as Testing or Design. Write it in English and use the same word in every language of the subject. Reuse an area that exists when it fits.
+- `summary` is shown on the dashboard card, in the language of the first edition (English if there is one). Without it, the card uses `description`.
 - `short` is the label on the home page map. Keep it to one to three words.
 - A line in `about` can have links, written as `[text](https://...)`.
 - `art` is a small drawing that shows the idea of the topic, 600 wide and 300 high. The helpers are explained in `lib\art.mjs`.

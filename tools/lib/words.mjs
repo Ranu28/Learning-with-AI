@@ -5,6 +5,11 @@ const few = n => NUMBER[n] ?? n;
 export const LANGUAGES = {
   en: {
     folder: "NotesAI",
+    name: "English",
+    short: "EN",
+    english: "English",
+    readIn: language => `Read this page in ${language}`,
+    count: (topics, videos) => [topics === 1 ? "1 topic" : `${topics} topics`, ...(videos ? [videos === 1 ? "1 video" : `${videos} videos`] : [])].join(", "),
     labels: {
       oneLine: "In one line",
       terminology: "Terminology",
@@ -63,6 +68,11 @@ export const LANGUAGES = {
 
   si: {
     folder: "NotesAI-Sinhala",
+    name: "සිංහල",
+    short: "සිං",
+    english: "Sinhala",
+    readIn: language => `මේ පිටුව ${language} වලින් කියවන්න`,
+    count: (topics, videos) => [`පාඩම් ${topics}`, ...(videos ? [`වීඩියෝ ${videos}`] : [])].join(", "),
     labels: {
       oneLine: "එක පේළියකින්",
       terminology: "වචන මාලාව",

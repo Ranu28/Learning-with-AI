@@ -1,5 +1,6 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const W = { pause: "Pause animation", play: "Play animation", copy: "Copy", copied: "Copied", copyByHand: "Select the text and press Ctrl+C", lookUp: "Look up a word", typeWord: "Type a word", close: "Close", noMatch: "No match", tryShorter: "Try a shorter word, or check the spelling.", ...window.WORDS };
   const run = $(".curve .run");
   if (run) {
     const paint = () => { const h = document.documentElement, m = h.scrollHeight - h.clientHeight; run.style.setProperty("--p", (m > 0 ? Math.min(100, h.scrollTop / m * 100) : 0) + "%"); };
@@ -21,7 +22,7 @@
   $$("img[data-still]").forEach(img => {
     const gif = img.getAttribute("src"), b = document.createElement("button");
     let on = !calm;
-    const set = () => { img.src = on ? gif : img.dataset.still; b.textContent = on ? "Pause animation" : "Play animation"; };
+    const set = () => { img.src = on ? gif : img.dataset.still; b.textContent = on ? W.pause : W.play; };
     b.className = "gifbtn"; b.type = "button"; b.onclick = () => { on = !on; set(); }; set();
     img.closest(".figure").append(b);
   });
@@ -33,11 +34,11 @@
   if (clear) { clear.hidden = false; clear.onclick = () => boxes.forEach(b => { b.checked = false; b.onchange(); }); }
 
   $$(".code").forEach(box => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy"; box.append(b);
-    b.onclick = async () => { try { await navigator.clipboard.writeText($("code", box).textContent); b.textContent = "Copied"; } catch { b.textContent = "Select the text and press Ctrl+C"; } setTimeout(() => { b.textContent = "Copy"; }, 2000); };
+    const b = document.createElement("button"); b.type = "button"; b.textContent = W.copy; box.append(b);
+    b.onclick = async () => { try { await navigator.clipboard.writeText($("code", box).textContent); b.textContent = W.copied; } catch { b.textContent = W.copyByHand; } setTimeout(() => { b.textContent = W.copy; }, 2000); };
   });
 
-  const match = (t, q) => { t = t.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w)); };
+  const plain = t => t.toLowerCase().replace(/\u200d/g, ""), match = (t, q) => { t = plain(t); return plain(q).split(/\s+/).filter(Boolean).every(w => t.includes(w)); };
   const page = $("#filter");
   if (page) {
     const filter = () => {
@@ -51,14 +52,14 @@
 
   const G = window.GLOSSARY || [], open = $$("[data-lookup]");
   if (G.length && open.length && window.HTMLDialogElement) {
-    const d = document.createElement("dialog"); d.setAttribute("aria-label", "Look up a word");
-    d.innerHTML = '<div class="dtop"><input class="find" type="search" placeholder="Type a word" aria-label="Type a word"><button type="button">Close</button></div><dl class="dlist"></dl>';
+    const d = document.createElement("dialog"); d.setAttribute("aria-label", W.lookUp);
+    d.innerHTML = `<div class="dtop"><input class="find" type="search" placeholder="${W.typeWord}" aria-label="${W.typeWord}"><button type="button">${W.close}</button></div><dl class="dlist"></dl>`;
     document.body.append(d);
     const inp = $("input", d), list = $("dl", d);
     const show = () => {
-      const q = inp.value.trim(), low = q.toLowerCase();
-      const hit = G.filter(g => match(g.t + " " + g.m, q)).sort((a, b) => b.t.toLowerCase().includes(low) - a.t.toLowerCase().includes(low));
-      list.replaceChildren(...(hit.length ? hit : [{ t: "No match", m: "Try a shorter word, or check the spelling." }]).map(g => {
+      const q = inp.value.trim(), low = plain(q);
+      const hit = G.filter(g => match(g.t + " " + g.m, q)).sort((a, b) => plain(b.t).includes(low) - plain(a.t).includes(low));
+      list.replaceChildren(...(hit.length ? hit : [{ t: W.noMatch, m: W.tryShorter }]).map(g => {
         const w = document.createElement("div"), t = document.createElement("dt"), m = document.createElement("dd"); t.textContent = g.t; m.textContent = g.m + " "; 
         if (g.h) { const a = document.createElement("a"); a.href = g.h; a.textContent = g.l; a.onclick = () => d.close(); m.append(a); }
         w.append(t, m); return w;

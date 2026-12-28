@@ -31,6 +31,9 @@ button,input{font:inherit;color:inherit}
 .steps a[aria-current]{background:var(--sun);color:var(--deep)}
 .lookup{border:2px solid var(--sun);background:none;color:var(--sun);border-radius:9px;padding:.35rem .95rem;font-weight:650;cursor:pointer;text-decoration:none;white-space:nowrap}
 .lookup:hover{background:var(--sun);color:var(--deep)}
+.lang{color:#D7E3DD;font-weight:650;white-space:nowrap;text-underline-offset:.2em}
+.lang:hover{color:var(--sun)}
+.lang .short{display:none}
 .curve{display:block;width:100%;height:20px}
 .curve .trk{fill:#1B473D}.curve .run{fill:var(--sun);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
 
@@ -187,7 +190,7 @@ code,kbd{background:#E4EAE2;border-radius:5px;padding:.08em .35em;font-size:.94e
 .terms{max-width:1000px;margin:0 auto;padding-block:2.5rem 5rem;scroll-margin-top:200px}
 .letter{display:grid;grid-template-columns:110px minmax(0,1fr);padding-top:2.2rem;scroll-margin-top:calc(var(--bar) + 70px)}
 .letter>h2{font-size:4rem;line-height:.9;color:var(--leaf);font-weight:850}
-dl.g{margin:0}.g div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr) 5.2rem;gap:.2rem 1.5rem;padding:.72rem 0;border-bottom:1px solid var(--line)}
+dl.g{margin:0}.g div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr) minmax(5.2rem,max-content);gap:.2rem 1.5rem;padding:.72rem 0;border-bottom:1px solid var(--line)}
 .g dt{font-weight:760}.g dd{margin:0}.g .go{text-align:right;white-space:nowrap}
 .first{background:var(--deep);color:#fff;border-radius:16px;padding:1.8rem 2rem 1.2rem}.first h2{color:var(--sun)}
 .first dl.g{columns:2;column-gap:3rem;margin-top:1rem}.first .g div{display:block;break-inside:avoid;border-color:#2F6154}.first dt{color:var(--sun)}
@@ -206,8 +209,10 @@ dialog::backdrop{background:rgb(10 32 27/.72)}
 @media(max-width:1020px){.page{grid-template-columns:minmax(0,820px);gap:1.8rem}.toc{position:static;max-height:none;background:var(--card);border-radius:12px;padding:.9rem 1.2rem}.toc summary{cursor:pointer;margin:0;display:flex;justify-content:space-between}.toc summary::after{content:"Show";color:#1C5C86;text-decoration:underline;font-weight:500}.toc[open] summary::after{content:"Hide"}.toc[open] summary{margin-bottom:.7rem}
  .topics a{grid-template-columns:3.4rem minmax(0,1fr) 120px}.topics .q{grid-column:2;margin-top:-1.1rem}.topics .pic{grid-column:3;grid-row:1/3}}
 @media(max-width:860px){.map{height:120px}.map a{display:none}.hero .wrap{grid-template-columns:1fr;gap:1.6rem}.hero .art{max-width:340px}.years,.first dl.g{columns:1}}
-@media(max-width:640px){:root{--bar:118px}body{font-size:1.06rem}.wrap{width:calc(100% - 2.2rem)}.bar .row{flex-wrap:wrap;padding-top:.6rem;gap:.35rem .6rem}.brand{max-width:9.2em;line-height:1.1;font-size:.98rem}.lookup{padding:.3rem .8rem}.bar nav{order:3;width:100%}.steps{justify-content:space-between}.steps:has(li:nth-child(9)){gap:.15rem}.steps:has(li:nth-child(9)) a{width:29px}.curve{height:14px}
+@media(max-width:960px){:root:has(.bar .lang){--bar:118px}.bar .row:has(.lang){flex-wrap:wrap;padding-top:.6rem;gap:.35rem 1rem}.bar .row:has(.lang) nav{order:3;width:100%}}
+@media(max-width:640px){:root{--bar:118px}body{font-size:1.06rem}.wrap{width:calc(100% - 2.2rem)}.bar .row{flex-wrap:wrap;padding-top:.6rem;gap:.35rem .6rem}.brand{max-width:9.2em;line-height:1.1;font-size:.98rem}.lookup{padding:.3rem .8rem}.lang .long{display:none}.lang .short{display:inline}.bar nav{order:3;width:100%}.steps{justify-content:space-between}.steps:has(li:nth-child(9)){gap:.15rem}.steps:has(li:nth-child(9)) a{width:29px}.curve{height:14px}
  .incident{grid-template-columns:1fr}.incident .when{padding:.8rem 1.2rem;display:flex;align-items:baseline;gap:.8rem}.when b{font-size:1.7rem}.what{padding:1.1rem 1.2rem 1.3rem}
+ .code pre{padding-top:3.1rem}
  table{font-size:1rem}th,td{padding-right:.65rem}td{min-width:0;hyphens:auto}.typecell{flex-direction:column;align-items:flex-start;gap:.3rem}
  .pair,.reel,.more{grid-template-columns:1fr}.report div{grid-template-columns:1fr;gap:.1rem}.quiz{padding:1.2rem 1.2rem}.typehead .mini{width:92px;height:52px}
  .topics a{grid-template-columns:2.4rem minmax(0,1fr);gap:.5rem .8rem;padding-inline:0}.topics .n{font-size:1.9rem}.topics .pic{display:none}.topics .q{margin:0}

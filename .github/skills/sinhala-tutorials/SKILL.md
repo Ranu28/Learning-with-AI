@@ -20,7 +20,7 @@ The Sinhala version has the same content as the English version.
 
 1. Keep the same file names, topic numbers, order, facts, numbers, sources and YouTube links. Do not research the subject again. You may add one good Sinhala YouTube video. If you find a mistake in the English notes, tell the learner.
 2. Explain each idea again in Sinhala. Do not translate sentence by sentence.
-3. Copy the files of `NotesAI\source` to `NotesAI-Sinhala\source` and change only the words in them: the labels in `diagrams.py` and `scenes.js`, and the texts in `subject.mjs` and `videos.json`. In `subject.mjs`, also change everything that looks for a heading (`after`, `doneWell`, `caseStudy` and `customise`), and choose each `poster` again, because the voice needs more or less time.
+3. Copy the files of `NotesAI\source` to `NotesAI-Sinhala\source` and change only the words in them: the labels in `diagrams.py` and `scenes.js`, and the texts in `subject.mjs` and `videos.json`. In `subject.mjs`, also change everything that looks for a heading (`after`, `doneWell`, `caseStudy` and `customise`), and choose each `poster` again, because the voice needs more or less time. Keep `area` in English, the same as in `NotesAI`, and write `summary` in Sinhala.
 4. Make all diagrams, GIFs and videos again, because they have words in them. Do not copy the English pictures.
 5. Run `check.mjs`. It lists what the English version has and the Sinhala version does not.
 6. Leave everything in `NotesAI` as it is.
@@ -91,6 +91,8 @@ node tools\videos.mjs SecurityTesting --language si
 node tools\site.mjs SecurityTesting --language si
 node tools\check.mjs SecurityTesting --language si --web
 ```
+
+If the subject also has English lessons, build the English website again with `node tools\site.mjs SecurityTesting`, so that its language switch links to the Sinhala pages. Then run `node tools\library.mjs`, which adds the සිංහල button to the subject's card on the dashboard.
 
 Then read every page once more, only for the language. Rewrite each sentence that sounds translated from English. In the reply, say that you cannot hear the voice, and ask the learner to tell you which words sound wrong or unnatural.
 

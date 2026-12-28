@@ -24,6 +24,8 @@ function miniChart(id, width, height) {
 
 export default ({ line, dashes, dot, block }) => ({
   name: "Performance Testing",
+  area: "Testing",
+  summary: "Measure how fast and reliably a system responds under load.",
   description: "Beginner notes on performance testing in simple language, with real incidents, diagrams, animations and short videos.",
   intro: "Beginner notes in simple language, with real incidents, diagrams, animations and short videos. Read the eight topics in order, because each one builds on the last.",
   about: [

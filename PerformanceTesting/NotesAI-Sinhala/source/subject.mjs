@@ -24,6 +24,8 @@ function miniChart(id, width, height) {
 
 export default ({ line, dashes, dot, block }) => ({
   name: "Performance Testing",
+  area: "Testing",
+  summary: "සෙනඟ වැඩි වෙලාවටත් system එකක් වේගෙන්, හොඳට වැඩ කරනවද කියලා බලන හැටි ඉගෙන ගන්න.",
   description: "Performance testing ගැන සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධි, පින්තූර, animations සහ කෙටි වීඩියෝ එක්ක.",
   intro: "අලුතින්ම පටන් ගන්න අයට, සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධිත්, පින්තූරත්, කෙටි වීඩියෝත් තියෙනවා. පාඩම් අට පිළිවෙළට කියවන්න, මොකද හැම පාඩමකටම ඊට කලින් පාඩම ඕනේ වෙනවා.",
   about: [

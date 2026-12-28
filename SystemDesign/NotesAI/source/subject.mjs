@@ -3,6 +3,8 @@ const times = n => [...Array(n).keys()];
 
 export default ({ line, dashes, dot, block }) => ({
   name: "System Design",
+  area: "Design",
+  summary: "Learn how the pieces of an application fit together and handle growth.",
   description: "Beginner notes on system design in simple language, with real incidents, diagrams, animations, short videos and small programs to run.",
   intro: "Learn how large apps are put together, one part at a time. The nine topics build on each other, and in the last one you design and run a small service yourself.",
   about: [

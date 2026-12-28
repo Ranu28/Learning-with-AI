@@ -5,9 +5,12 @@ import path from "path";
 import { execFileSync } from "child_process";
 import { LIB, given, loadSubject, mustExist, option, packages, read, stop } from "./lib/setup.mjs";
 import { drawing } from "./lib/art.mjs";
-import { withoutJoiner } from "./lib/words.mjs";
+import { LANGUAGES, withoutJoiner } from "./lib/words.mjs";
 
 const s = await loadSubject(given[0]), { topics, parts, words: w } = s, { labels } = w, sinhala = s.language === "si";
+// The same subject in other languages, for the language switch in the top bar.
+const others = [];
+for (const code of Object.keys(LANGUAGES)) if (code !== s.language && fs.existsSync(path.join(path.dirname(s.notes), LANGUAGES[code].folder, "source", "subject.mjs"))) others.push(await loadSubject(given[0], code));
 const { dir: PACKAGES, load } = packages();
 const MarkdownIt = await load("markdown-it"), cheerio = await load("cheerio"), Slugger = await load("github-slugger"), hljs = await load("highlight.js");
 const md = new MarkdownIt({ html: true, highlight: (code, lang) => hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : "" });
@@ -81,6 +84,11 @@ fs.writeFileSync(path.join(ASSETS, "glossary.js"), (w.script ? `window.WORDS = $
 
 /* page frame */
 const curve = s.progress ?? "M0 22H1000V34H0Z";
+const switches = current => others.map(o => {
+  const target = current === "terminology" ? "terminology.html" : o.topics.find(t => t.number === current?.number)?.page ?? "index.html";
+  const href = path.relative(OUT, path.join(o.html, target)).split(path.sep).map(encodeURIComponent).join("/");
+  return `<a class="lang" href="${href}" hreflang="${o.language}" title="${esc(w.readIn(o.words.english))}" aria-label="${esc(w.readIn(o.words.english))}"><span lang="${o.language}"><span class="long">${o.words.name}</span><span class="short">${o.words.short}</span></span></a>`;
+}).join("");
 const page = (title, description, current, body, cls = "") => {
   const steps = topics.filter(t => single || t.part === current?.part);
   return `<!doctype html>
@@ -99,7 +107,7 @@ const page = (title, description, current, body, cls = "") => {
 <header class="bar"><div class="wrap row">
 <a class="brand" href="index.html">${esc(brand)}</a>
 ${steps.length ? `<nav aria-label="${w.topics}"><ol class="steps">${steps.map(t => `<li><a href="${t.page}" title="${esc(t.title)}" aria-label="${esc(w.topicNumber(t.number, t.title))}"${current === t ? ' aria-current="page"' : ""}>${t.number}</a></li>`).join("")}</ol></nav>` : ""}
-<a class="lookup" href="terminology.html"${current === "terminology" ? ' aria-current="page"' : " data-lookup"}>${current === "terminology" ? w.terminology : w.lookUp}</a>
+${switches(current)}<a class="lookup" href="terminology.html"${current === "terminology" ? ' aria-current="page"' : " data-lookup"}>${current === "terminology" ? w.terminology : w.lookUp}</a>
 </div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="${curve}"/><path class="run" d="${curve}"/></svg></header>
 ${body}
 <script src="assets/glossary.js"></script>

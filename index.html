@@ -1,87 +1,33 @@
 <!doctype html>
+<!-- Made by tools/library.mjs. Do not edit by hand: run node tools/library.mjs -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learning Library Dashboard</title>
+  <title>Learning Library</title>
+  <meta name="description" content="Beginner lessons in simple language, with diagrams, short videos and real examples.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
-    :root {
-      color-scheme: light;
-      font: 100%/1.55 system-ui, sans-serif;
-      background: #f8f5ed;
-      color: #1e2924;
-    }
-
+    :root { color-scheme: light; font: 100%/1.55 system-ui, "Nirmala UI", sans-serif; background: #f8f5ed; color: #1e2924; }
     body { margin: 0; }
-
-    main {
-      max-width: 68rem;
-      margin-inline: auto;
-      padding: clamp(1rem, 5vw, 4rem);
-    }
-
-    header {
-      padding: clamp(1.5rem, 5vw, 3.5rem);
-      border-radius: 1.25rem;
-      background: #17352b;
-      color: #fffdf6;
-    }
-
-    .eyebrow {
-      margin: 0;
-      font-size: .8rem;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: .3em 0;
-      font: 400 clamp(2rem, 6vw, 4rem)/1.05 Georgia, serif;
-    }
-
+    main { max-width: 68rem; margin-inline: auto; padding: clamp(1rem, 5vw, 4rem); }
+    header { padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: 1.25rem; background: #17352b; color: #fffdf6; }
+    .eyebrow { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: .3em 0; font: 400 clamp(2rem, 6vw, 4rem)/1.05 Georgia, serif; }
     header > :last-child { margin-bottom: 0; }
-
     section { margin-top: 2.5rem; }
-
-    .paths {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-      gap: 1rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .paths > li { display: grid; }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: .65rem;
-      padding: 1.35rem;
-      border: 1px solid #bfc6bc;
-      border-top: .3rem solid #52735f;
-      border-radius: .85rem;
-      background: #fffdf8;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .card:hover { background: #eaf2e8; }
-    .card:focus-visible { outline: .2rem solid #245d42; outline-offset: .2rem; }
+    h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    .cards > li { display: grid; }
+    .card { display: flex; flex-direction: column; gap: .65rem; padding: 1.35rem; border: 1px solid #bfc6bc; border-top: .3rem solid #52735f; border-radius: .85rem; background: #fffdf8; }
     .card h3 { margin: 0; font-size: 1.25rem; }
     .card p { margin: 0; color: #415149; }
-
-    .open {
-      margin-top: auto;
-      padding-top: .5rem;
-      color: #235940;
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: .2em;
-    }
+    .editions { display: flex; flex-wrap: wrap; gap: .5rem; margin: auto 0 0; padding: .5rem 0 0; list-style: none; }
+    .editions a { display: flex; flex-direction: column; min-width: 7.5rem; padding: .5rem .85rem; border: 2px solid #235940; border-radius: .6rem; color: #17352b; text-decoration: none; }
+    .editions a:hover { background: #235940; color: #fffdf6; }
+    .editions a:focus-visible { outline: .2rem solid #b96f0c; outline-offset: .15rem; }
+    .editions b { font-size: 1.05rem; }
+    .editions span { font-size: .85rem; }
   </style>
 </head>
 <body>
@@ -89,40 +35,40 @@
     <header>
       <p class="eyebrow">Dashboard</p>
       <h1>Learning Library</h1>
-      <p>Choose a learning path to open its lesson website.</p>
+      <p>3 subjects in 4 websites. Choose a subject, then the language you want to read it in.</p>
     </header>
 
-    <section aria-labelledby="paths-title">
-      <h2 id="paths-title">Learning paths</h2>
-      <ul class="paths" role="list">
-        <li>
-          <a class="card" href="PerformanceTesting/NotesAI/html/index.html" aria-labelledby="performance-title">
-            <h3 id="performance-title">Performance Testing</h3>
-            <p>Measure how fast and reliably a system responds under load.</p>
-            <span class="open">Open website</span>
-          </a>
-        </li>
-        <li>
-          <a class="card" lang="si" href="PerformanceTesting/NotesAI-Sinhala/html/index.html" aria-labelledby="performance-si-title">
-            <h3 id="performance-si-title">Performance Testing (සිංහල)</h3>
-            <p>සෙනඟ වැඩි වෙලාවටත් system එකක් වේගෙන්, හොඳට වැඩ කරනවද කියලා බලන හැටි ඉගෙන ගන්න.</p>
-            <span class="open">වෙබ් අඩවිය අරින්න</span>
-          </a>
-        </li>
-        <li>
-          <a class="card" href="SecurityTesting/NotesAI/html/index.html" aria-labelledby="security-title">
-            <h3 id="security-title">Security Testing</h3>
-            <p>Learn how to check whether a web app protects its users and data.</p>
-            <span class="open">Open website</span>
-          </a>
-        </li>
-        <li>
-          <a class="card" href="SystemDesign/NotesAI/html/index.html" aria-labelledby="design-title">
-            <h3 id="design-title">System Design</h3>
+    <section aria-labelledby="area-design">
+      <h2 id="area-design">Design</h2>
+      <ul class="cards" role="list">
+        <li><article class="card" aria-labelledby="SystemDesign">
+            <h3 id="SystemDesign">System Design</h3>
             <p>Learn how the pieces of an application fit together and handle growth.</p>
-            <span class="open">Open website</span>
-          </a>
-        </li>
+            <ul class="editions" aria-label="Languages of System Design">
+              <li><a href="SystemDesign/NotesAI/html/index.html" hreflang="en"><b>English</b><span>9 topics, 4 videos</span></a></li>
+            </ul>
+          </article></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="area-testing">
+      <h2 id="area-testing">Testing</h2>
+      <ul class="cards" role="list">
+        <li><article class="card" aria-labelledby="PerformanceTesting">
+            <h3 id="PerformanceTesting">Performance Testing</h3>
+            <p>Measure how fast and reliably a system responds under load.</p>
+            <ul class="editions" aria-label="Languages of Performance Testing">
+              <li><a href="PerformanceTesting/NotesAI/html/index.html" hreflang="en"><b>English</b><span>8 topics, 4 videos</span></a></li>
+              <li><a href="PerformanceTesting/NotesAI-Sinhala/html/index.html" hreflang="si" lang="si"><b>සිංහල</b><span>පාඩම් 8, වීඩියෝ 4</span></a></li>
+            </ul>
+          </article></li>
+        <li><article class="card" aria-labelledby="SecurityTesting">
+            <h3 id="SecurityTesting">Security Testing</h3>
+            <p>Learn how to check whether a web app protects its users and data.</p>
+            <ul class="editions" aria-label="Languages of Security Testing">
+              <li><a href="SecurityTesting/NotesAI/html/index.html" hreflang="en"><b>English</b><span>8 topics, 3 videos</span></a></li>
+            </ul>
+          </article></li>
       </ul>
     </section>
   </main>

@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
-import { CACHE, given, loadSubject, mustExist, option, packages, read } from "./lib/setup.mjs";
+import { CACHE, REPO, given, loadSubject, mustExist, option, packages, read } from "./lib/setup.mjs";
 import { LANGUAGES, withoutJoiner } from "./lib/words.mjs";
 
 const s = await loadSubject(given[0]), SITE = option("--out") ?? s.html, SHOTS = path.join(CACHE, "screenshots", s.id);
@@ -41,6 +41,12 @@ for (const f of pages) {
       else if (anchor && !ids[target].includes(anchor)) fail(f, "links to a missing heading:", value);
     }
   });
+}
+
+/* the library dashboard in the repo root must have a button for this website */
+if (!option("--out")) {
+  const home = path.join(REPO, "index.html"), want = path.relative(REPO, path.join(s.html, "index.html")).split(path.sep).map(encodeURIComponent).join("/");
+  if (!fs.existsSync(home) || !read(home).includes(`href="${want}"`)) fail("the library dashboard (index.html in the repo root) has no button for this website. Run: node tools/library.mjs");
 }
 
 /* every word in the notes must also be on the website */
