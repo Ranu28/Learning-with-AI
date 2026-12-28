@@ -1,6 +1,6 @@
 # Learning Library
 
-Open [Dashboard.html](Dashboard.html) in your browser to launch any learning path. The dashboard works without a server.
+Open [index.html](index.html) in your browser to launch any learning path. The dashboard works without a server and is also the GitHub Pages home page.
 
 | Subject | Start learning |
 |---|---|
