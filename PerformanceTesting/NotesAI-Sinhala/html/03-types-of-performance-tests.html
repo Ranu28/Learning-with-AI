@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Performance test වර්ග | Performance Testing පාඩම්</title>
+<meta name="description" content="හැම test වර්ගයකින්ම අහන්නේ වෙනස් ප්‍රශ්නයක්. &quot;මට බය හිතෙන්නේ මොකක් ගැනද?&quot; කියලා අහලා ඔබට ඕනේ වර්ගය තෝරන්න.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග" aria-current="page">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">3</span> Performance test වර්ග</h1><p>හැම test වර්ගයකින්ම අහන්නේ වෙනස් ප්‍රශ්නයක්. "මට බය හිතෙන්නේ මොකක් ගැනද?" කියලා අහලා ඔබට ඕනේ වර්ගය තෝරන්න.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 140H590"/><path class="ln dim" pathLength="1" style="--i:0" d="M10 270 L90 140 H420 L500 270"/><path class="ln " pathLength="1" style="--i:2" d="M10 235 H230 L265 35 H345 L380 235 H590"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#කෙටියෙන්-සසඳලා-බලමු">කෙටියෙන් සසඳලා බලමු</a></li><li><a href="#smoke-testing">Smoke testing</a></li><li><a href="#load-testing">Load testing</a></li><li><a href="#stress-testing">Stress testing</a></li><li><a href="#spike-testing">Spike testing</a></li><li><a href="#soak-testing-endurance-testing">Soak testing (endurance testing)</a></li><li><a href="#volume-testing">Volume testing</a></li><li><a href="#scalability-testing">Scalability testing</a></li><li><a href="#breakpoint-testing">Breakpoint testing</a></li><li><a href="#මේවා-කරන්න-ඕනේ-මොන-පිළිවෙළටද">මේවා කරන්න ඕනේ මොන පිළිවෙළටද?</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<figure class="figure"><a href="assets/images/test-types.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/test-types.png" alt="පොඩි charts අටක්, හැම test වර්ගයකම load එකේ හැඩය පෙන්වනවා" width="1690" height="780" loading="lazy"></a></figure>
+<h2 id="කෙටියෙන්-සසඳලා-බලමු">කෙටියෙන් සසඳලා බලමු</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">වර්ගය</th>
+<th scope="col">ප්‍රශ්නය</th>
+<th scope="col">Users</th>
+<th scope="col">කාලය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2C7556" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0" fill="none" stroke="#2C7556" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#smoke-testing">Smoke</a></span></td>
+<td>මේක වැඩ කරනවද?</td>
+<td>1 ඉඳන් 2</td>
+<td>විනාඩි 1 ඉඳන් 5</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#load-testing">Load</a></span></td>
+<td>සාමාන්‍ය කාර්යබහුල දවසකට ඔරොත්තු දෙනවද?</td>
+<td>බලාපොරොත්තු වෙන සාමාන්‍ය ගාණ සහ peak එක</td>
+<td>විනාඩි 5 ඉඳන් 60</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0 124.0,66.0 4.0,66.0" fill="#B96F0C" opacity=".16"></polygon><polyline points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0" fill="none" stroke="#B96F0C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#stress-testing">Stress</a></span></td>
+<td>Peak එකට උඩින් ගියොත් මොකද වෙන්නේ?</td>
+<td>බලාපොරොත්තු වෙන ගාණට වඩා වැඩියි</td>
+<td>විනාඩි 5 ඉඳන් 60</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1 124.0,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#spike-testing">Spike</a></span></td>
+<td>එකපාරටම එන සෙනඟකට ඔරොත්තු දෙනවද?</td>
+<td>හරිම වැඩියි, හරිම ඉක්මනට</td>
+<td>විනාඩි කිහිපයක්</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><a href="#soak-testing-endurance-testing">Soak</a></span></td>
+<td>පැය ගාණකට පස්සෙත් හොඳට වැඩ කරනවද?</td>
+<td>සාමාන්‍ය ගාණ</td>
+<td>පැය ගාණක් නැත්නම් දවස් ගාණක්</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="9" y="60.68571428571428" width="13" height="5.314285714285714" fill="#2C7556" opacity=".5"></rect><rect x="28" y="54.92857142857143" width="13" height="11.071428571428571" fill="#2C7556" opacity=".5"></rect><rect x="47" y="47.400000000000006" width="13" height="18.599999999999998" fill="#2C7556" opacity=".5"></rect><rect x="66" y="38.542857142857144" width="13" height="27.45714285714286" fill="#2C7556" opacity=".5"></rect><rect x="85" y="27.028571428571425" width="13" height="38.971428571428575" fill="#2C7556" opacity=".5"></rect><rect x="104" y="12.857142857142854" width="13" height="53.142857142857146" fill="#2C7556" opacity=".5"></rect><path d="M4 50H124" stroke="#2F6FA3" stroke-width="3.5"></path></svg><a href="#volume-testing">Volume</a></span></td>
+<td>Data ගොඩක් වැඩි වුණාට ඔරොත්තු දෙනවද?</td>
+<td>සාමාන්‍ය ගාණ</td>
+<td>Data ප්‍රමාණය අනුව</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="10" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="38" width="18" height="5" fill="#7F938A"></rect><path d="M4 50H34V37H64V24H94V11H124" fill="none" stroke="#2F6FA3" stroke-width="3.5"></path></svg><a href="#scalability-testing">Scalability</a></span></td>
+<td>Servers වැඩි කළාම, වැඩි users ගාණකට සේවය දෙන්න පුළුවන්ද?</td>
+<td>පියවරෙන් පියවර වැඩි වෙනවා</td>
+<td>පියවර ගාණ අනුව</td>
+</tr>
+<tr>
+<td><span class="typecell"><svg class="mini" viewBox="0 0 128 72" width="64" height="36" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 115.6,8.4 115.6,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,66.0 115.6,8.4" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline><path d="M108 1l15 15m0-15l-15 15" stroke="#BF3822" stroke-width="3.5"></path></svg><a href="#breakpoint-testing">Breakpoint</a></span></td>
+<td>හරියටම කැඩෙන්නේ කොතනදිද?</td>
+<td>Fail වෙනකම් වැඩි වෙනවා</td>
+<td>කැඩෙනකම්</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Peak</strong> එක කියන්නේ ඔබ බලාපොරොත්තු වෙන කාර්යබහුලම වෙලාව. මේ කාලයන් ගොඩක් අය පටන් ගන්න ගණන් විතරයි, තද නීති නෙවෙයි. Team එකෙන් team එකට නම් වෙනස් වෙනවා. ඒ නිසා කවුරුහරි "stress test" කිව්වොත්, එයා අදහස් කරන්නේ මොකක්ද කියලා අහන්න. මේ විස්තරවලින් කොටසක් ගත්තේ <a href="https://grafana.com/docs/k6/latest/testing-guides/test-types/" target="_blank" rel="noopener">Grafana k6 එකේ test වර්ග ගැන පිටුවෙන්</a> (ඉංග්‍රීසි).</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/eight-test-types.jpg" width="1280" height="720" aria-label="Performance test වර්ග අටේ හැඩය"><source src="assets/videos/eight-test-types.mp4" type="video/mp4"><a href="assets/videos/eight-test-types.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: Performance test වර්ග අටේ හැඩය (විනාඩි 1 තත්පර 25)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>හැම test වර්ගයකටම වෙනම හැඩයක් තියෙනවා. උසින් පෙන්වන්නේ users ගාණ. කඩ ඉර තමයි ඔබ බලාපොරොත්තු වෙන peak එක. Smoke test එකකට users එක්කෙනෙක් දෙන්නෙක් ඇති. බලන්නේ මූලික දේවල් වැඩ කරනවද කියලයි. Load test එක peak එකට ගිහින් එතනම ඉන්නවා. කාර්යබහුල දවසකට ඔරොත්තු දෙනවද? Stress test එක peak එකටත් උඩින් යනවා. System එක හැසිරෙන හැටියි, ආයෙත් හරි යන හැටියි බලන්න. Spike test එක එකපාරටම උඩට පනිනවා. Tickets විකුණන්න පටන් ගන්න මොහොත වගේ. Soak test එකෙන් පැය ගාණක් සාමාන්‍ය load එක දෙනවා. Memory leaks වගේ හෙමින් එන ප්‍රශ්න හොයාගන්න. Volume test එකේදී users ගාණ එහෙමමයි, ඒත් data ගොඩක් වැඩියි. Scalability test එකේදී users සහ servers දෙකම වැඩි කරනවා. Servers වැඩි කළාම ඇත්තටම වැඩක් වෙනවද? Breakpoint test එක system එක කැඩෙනකම්ම උඩට යනවා. එතකොට හරියටම සීමාව දන්නවා. හැම වෙලේම smoke test එකෙන් පටන් ගන්න. ඊට පස්සේ ඔබට බය හිතෙන දේට ගැළපෙන හැඩය තෝරන්න.</p></details></figcaption></figure>
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2C7556" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,62.0 118.0,62.0 124.0,66.0" fill="none" stroke="#2C7556" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="smoke-testing">Smoke testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> දිග ගමනක් යන්න කලින් car එක start කරලා dashboard එක බලනවා වගේ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>Test scripts වැරදි නැතුව run වෙනවද බලන්න.</li>
+<li>හරිම පොඩි load එකකදී system එක වැඩ කරනවද බලන්න.</li>
+<li>පස්සේ සසඳන්න මුල්ම ඉලක්කම් ටික ගන්න (baseline එකක්).</li>
+<li>ලොකු tests වලට වෙලාවයි සල්ලියි වියදම් කරන්න කලින්, පැහැදිලිවම පේන ප්‍රශ්න අල්ලගන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> 1 ඉඳන් 2</li>
+<li><strong>කාලය:</strong> විනාඩි 1 ඉඳන් 5</li>
+<li><strong>Load එකේ හැඩය:</strong> පොඩියි, වෙනස් වෙන්නේ නෑ</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> හැම deployment එකකටම පස්සේ, හැම ලොකු test එකකටම කලින්</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="cloudflare-outage-එක-2019"><div class="when"><b>2019</b><span>වැරදුණා</span></div><div class="what"><h3 id="cloudflare-outage-එක-2019">Cloudflare outage එක</h3><p class="fact "><b>මොකද වුණේ</b> Cloudflare පාවිච්චි කරන වෙබ් අඩවි, ලෝකේ පුරාම විනාඩි 27ක් errors පෙන්නුවා. Service එකක් මේ විදිහට නවතින එකට කියන්නේ <strong>outage</strong> එකක් කියලා.</p><p class="fact "><b>හේතුව</b> අලුත් ආරක්ෂක නීතියක (security rule එකක) අකුරු රටා හොයන කොටසක් තිබුණා. ඒක හරියට ලියලා තිබුණේ නෑ. ඒක CPU එක කොච්චර පාවිච්චි කළාද කියනවා නම්, ඇත්තම users ලාට උත්තර දෙන්න servers වලට CPU ඉතුරු වුණේ නෑ. ඒ rule එක tests pass වුණා. ඒත් CPU වැඩිපුර පාවිච්චි වෙනවා නම් ඒක අල්ලගන්න ක්‍රමයක් ඒ tests වල තිබුණේ නෑ කියලා Cloudflare කිව්වා. අනික, ඒ rule එක හැම තැනටම දැම්මේ එකවරමයි.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> පොඩි, ඉක්මන් test එකකින් වුණත් "හරිද වැරදිද" කියලා විතරක් බලලා මදි. CPU එකයි response time එකයිත් බලන්න. මේකෙන් පස්සේ Cloudflare එයාලගේ tests වලට performance පරීක්ෂාත් එකතු කළා.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/" target="_blank" rel="noopener">Cloudflare blog</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 28.0,35.0 100.0,35.0 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="load-testing">Load testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> සිකුරාදා රෑක හැම මේසයක්ම පිරුණත්, restaurant එකට වැඩ කරගෙන යන්න පුළුවන්ද කියලා බලනවා වගේ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li><strong>බලාපොරොත්තු වෙන සාමාන්‍ය load එකේදීයි peak එකේදීයි</strong> වේගයේ ඉලක්ක සපුරනවද බලන්න.</li>
+<li>ගොඩක් අය එකවර පාවිච්චි කරද්දී system එක හැසිරෙන හැටි බලන්න.</li>
+<li>Users දකින්න කලින්, හෙමින් වැඩ කරන තැන් හොයාගන්න.</li>
+<li>අලුත් release එක කලින් එකට වඩා හෙමින්ද බලන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> සාමාන්‍ය දවසකයි කාර්යබහුල දවසකයි බලාපොරොත්තු වෙන ගාණ</li>
+<li><strong>කාලය:</strong> විනාඩි 5 ඉඳන් 60</li>
+<li><strong>Load එකේ හැඩය:</strong> පියවරෙන් පියවර වැඩි කරනවා, එක මට්ටමක තියාගන්නවා, ආයෙත් අඩු කරනවා</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> Release එකකට කලින්, ඊට පස්සෙත් නිතරම</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="healthcaregov-පටන්-ගත්ත-දවස-2013"><div class="when"><b>2013</b><span>වැරදුණා</span></div><div class="what"><h3 id="healthcaregov-පටන්-ගත්ත-දවස-2013">HealthCare.gov පටන් ගත්ත දවස</h3><p class="fact "><b>මොකද වුණේ</b> ඇමරිකාවේ රජය, health insurance ගන්න ජාතික වෙබ් අඩවියක් පටන් ගත්තා. පළවෙනි දවසේ ඉඳන්ම ඒකේ ලොකු ප්‍රශ්න තිබුණා. පළවෙනි දවසේ insurance එකකට ලියාපදිංචි වෙන්න පුළුවන් වුණේ <strong>හය දෙනෙකුට</strong> විතරයි. දෙවෙනි දවස ඉවර වෙද්දී ඒ ගාණ 248යි.</p><p class="fact "><b>හේතුව</b> නිලධාරීන් බලාපොරොත්තු වුණේ එකවර 60,000ක් විතර එයි කියලයි. ඒත් 250,000ක් විතර ආවා. හැබැයි ඒක පටන් ගන්න <em>කලින් දවසේ</em> වැදගත් කොටසක් test කරද්දී, users <strong>1,100ක්</strong> වෙද්දීම ඒක ඕනෑවට වඩා හෙමින් වුණා. පස්සේ කරපු රජයේ විමර්ශනයකින්, නායකත්වය දුර්වලයි කියලත්, data records ඕනෑවට වඩා ගොඩක් ලොකුයි කියලත් හොයාගත්තා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ප්‍රශ්නය ආපු සෙනඟ විතරක් නෙවෙයි. Test එකේ ප්‍රතිඵලය <em>බලාපොරොත්තු වුණු</em> load එකටවත් කිට්ටු වුණේ නෑ. ඒකත් ආවේ මුකුත් කරන්න බැරි තරම් පරක්කු වෙලා. හම්බ වෙන ප්‍රශ්න විසඳන්නත් වෙලාව තියාගෙන, කලින්ම load test කරන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://oversight.house.gov/release/aca-testing-bulletin-healthcare-gov-handle-1100-users-day-launch/" target="_blank" rel="noopener">House Oversight Committee</a>, <a href="https://abcnews.go.com/blogs/politics/2013/10/memo-reveals-only-6-people-signed-up-for-obamacare-on-first-day" target="_blank" rel="noopener">ABC News</a>, <a href="https://oig.hhs.gov/documents/evaluation/2981/OEI-06-14-00350-Complete%20Report.pdf" target="_blank" rel="noopener">Inspector General වාර්තාව</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0 124.0,66.0 4.0,66.0" fill="#B96F0C" opacity=".16"></polygon><polyline points="4.0,66.0 22.0,35.0 40.0,35.0 58.0,23.9 76.0,23.9 90.4,15.1 107.2,15.1 124.0,66.0" fill="none" stroke="#B96F0C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="stress-testing">Stress testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> රාක්කයකට දරන්න පුළුවන් කියලා තියෙන බරට වඩා බඩු දාලා, ඒක හෙමින් නැමෙනවද, එකපාරටම කඩාගෙන වැටෙනවද කියලා බලනවා වගේ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>බලාපොරොත්තු වෙන peak එකට <strong>උඩින්</strong> ගියාම මොකද වෙන්නේ කියලා බලන්න.</li>
+<li>Fail වෙන්නේ මෘදු විදිහටද (හෙමින් වෙනවා, පැහැදිලි පණිවිඩ දෙනවා), නරක විදිහටද (කඩා වැටෙනවා, data නැති වෙනවා) කියලා බලන්න.</li>
+<li>Load එක අඩු වුණාම ඒක ඉබේම හරි යනවද බලන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> බලාපොරොත්තු වෙන peak එකට වඩා වැඩියි</li>
+<li><strong>කාලය:</strong> විනාඩි 5 ඉඳන් 60</li>
+<li><strong>Load එකේ හැඩය:</strong> Peak එක පහු කරලත් පියවරෙන් පියවර වැඩි කරනවා, ඊට පස්සේ අඩු කරලා හරි යන හැටි බලනවා</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> ලොකු දවස්වලට කලින්, නැත්නම් සෙනඟ කොච්චර වැඩි වෙයිද කියලා හිතාගන්න අමාරු නම්</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="pokémon-go-පටන්-ගත්ත-දවස-2016"><div class="when"><b>2016</b><span>වැරදුණා</span></div><div class="what"><h3 id="pokémon-go-පටන්-ගත්ත-දවස-2016">Pokémon GO පටන් ගත්ත දවස</h3><p class="fact "><b>මොකද වුණේ</b> Team එක එක්තරා සෙනඟකට සූදානම් වුණා. "නරකම අවස්ථාව" විදිහට ඒ වගේ 5 ගුණයක් විතර හිතුවා. ඒත් ඇත්තටම ආවේ මුල් ඉලක්කය වගේ <strong>50 ගුණයක්</strong>. මුලින්ම පටන් අරන් විනාඩි 15ක් යද්දීම, හිතපු ගාණට වඩා ගොඩක් වැඩි වෙලා තිබුණා.</p><p class="fact "><b>හේතුව</b> Game එක කවුරුවත් හිතුවට වඩා ඉක්මනට ජනප්‍රිය වුණා. Google engineers ලා game එකේ team එකත් එක්ක එකතු වෙලා, අමතර capacity ගොඩක් එකතු කළා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඔබේ "නරකම අවස්ථාවත්" අනුමානයක් විතරයි. ඒක වැරදුණොත් මොකද වෙන්නේ කියලා stress test එකකින් දැනගන්න පුළුවන්.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud" target="_blank" rel="noopener">Google Cloud blog</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1 124.0,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,57.1 46.0,57.1 52.0,10.6 70.0,10.6 76.0,57.1 124.0,57.1" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="spike-testing">Spike testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> සෙනඟ නැති පොඩි café එකක් ඉස්සරහ, tour buses තුනක් එකම වෙලාවේ නවත්වනවා වගේ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>එකපාරටම එන ලොකු සෙනඟකට system එක ඔරොත්තු දෙනවද බලන්න.</li>
+<li>Auto-scaling (servers ඉබේම එකතු වෙන එක) ඇති තරම් ඉක්මනට වෙනවද බලන්න.</li>
+<li>පස්සේ ඔක්කොම ආයෙත් සාමාන්‍ය තත්ත්වයට එනවද බලන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> තත්පර ගාණකින් නැත්නම් විනාඩි ගාණකින්, පොඩි ගාණක ඉඳන් හරිම ලොකු ගාණකට යනවා</li>
+<li><strong>කාලය:</strong> විනාඩි කිහිපයක්</li>
+<li><strong>Load එකේ හැඩය:</strong> අඩුයි, එකපාරටම උඩට යනවා, ආයෙත් අඩුයි</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> Tickets විකුණන්න කලින්, TV දැන්වීම්, විභාග ප්‍රතිඵල, flash sales, live sport වලට කලින්</li>
+</ul></div></div>
+
+
+
+<p><strong>Spikes විශේෂ ඇයි?</strong> අලුත් servers පටන් ගන්න වෙලාවක් යනවා. Servers පටන් ගන්නවට වඩා ඉක්මනට සෙනඟ ආවොත්, users ලාට errors පේනවා (රතු පාට කොටස).</p>
+<figure class="figure"><img src="assets/images/spike-vs-autoscaling.gif" alt="Charts දෙකක්: සෙනඟ ආවට පස්සේ servers එකතු කළාම requests fail වෙනවා, කලින් එකතු කළාම fail වෙන්නේ නෑ" width="880" height="378" loading="lazy" data-still="assets/images/spike-vs-autoscaling-still.png"></figure>
+<section class="incident " aria-labelledby="coinbase-super-bowl-දැන්වීම-2022"><div class="when"><b>2022</b><span>වැරදුණා</span></div><div class="what"><h3 id="coinbase-super-bowl-දැන්වීම-2022">Coinbase Super Bowl දැන්වීම</h3><p class="fact "><b>මොකද වුණේ</b> Coinbase TV එකේ දැන්වීමක් පෙන්නුවා. ඒකේ තිබුණේ එහෙ මෙහෙ යන QR code එකක් විතරයි. වාර්තාවල හැටියට, <strong>එක විනාඩියක් ඇතුළත hits මිලියන 20ක්</strong> විතර ඇවිත් වෙබ් අඩවිය වැටුණා. ඒ අවුල පැයක් විතර වෙනකම් තිබුණා කියලත් වාර්තා වුණා.</p><p class="fact "><b>හේතුව</b> මිලියන ගාණක් එකම code එක එකම වෙලාවේ scan කළා. සෙනඟ ටිකෙන් ටික වැඩි වුණා නෙවෙයි.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Marketing team එක ලොකු දෙයක් සැලසුම් කරනවා නම්, performance team එකත් ඒ ගැන දැනගන්න ඕනේ. මුලින්ම spike test එකකුත් කරන්න ඕනේ.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.nasdaq.com/articles/coinbases-super-bowl-ad-was-so-successful-that-it-crashed-the-platform" target="_blank" rel="noopener">Nasdaq</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident good" aria-labelledby="හොඳ-උදාහරණයක්-hotstar-live-cricket-2019"><div class="when"><b>2019</b><span>සාර්ථකයි</span></div><div class="what"><h3 id="හොඳ-උදාහරණයක්-hotstar-live-cricket-2019">Hotstar live cricket</h3><p class="fact "><b>මොකද වුණේ</b> ලෝක කුසලානයේ ඉන්දියාව සහ නවසීලන්තය අතර cricket තරගය Hotstar එකෙන් පෙන්නුවා. <strong>මිලියන 25.3ක් එකවර</strong> ඒක බැලුවා.</p><p class="fact "><b>ඒක කළේ කොහොමද</b> එයාලා auto-scaling විශ්වාස කරගෙන හිටියේ නෑ. තරගයට <em>කලින්</em> servers එකතු කළා. මොකද අලුත් servers ඇති තරම් ඉක්මනට පටන් ගන්න බෑ. සමහර වෙලාවට ඕනේ කරන servers cloud සමාගම ළඟත් ඇති තරම් නෑ. එයාලා "game days" කරලා පුහුණු වුණා. ඒ කියන්නේ හදපු සෙනඟක් එක්ක කරන සම්පූර්ණ පෙරහුරුවක්. "Panic mode" එකකුත් තිබුණා. ඒකෙන් එච්චර වැදගත් නැති features off කරනවා, එතකොට වීඩියෝව දිගටම යනවා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> සෙනඟ එන වෙලාව දන්නවා නම්, කලින්ම සූදානම් වෙලා පෙරහුරු වෙන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://d1.awsstatic.com/events/reinvent/2019/Scaling_Hotstar.com_for_25_million_concurrent_viewers_CMY302.pdf" target="_blank" rel="noopener">Hotstar slides, AWS re:Invent 2019</a>, <a href="https://anuragwagh.com/blog/hotstar-ipl-25-million-concurrent-viewers-engineering" target="_blank" rel="noopener">Anurag Wagh ලියපු සාරාංශය</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0 124.0,66.0 4.0,66.0" fill="#2F6FA3" opacity=".16"></polygon><polyline points="4.0,66.0 10.0,41.6 119.2,41.6 124.0,66.0" fill="none" stroke="#2F6FA3" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg><h2 id="soak-testing-endurance-testing">Soak testing (endurance testing)</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> හෙමින් බිංදු වැටෙන වතුර ටැප් එකක්. විනාඩියකට පස්සේ බැලුවොත් අවුලක් පේන්නේ නෑ. දවස් දෙකකට පස්සේ බැලුවොත් බිම තෙමිලා.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>ගොඩක් වෙලා ගියාම විතරක් පේන ප්‍රශ්න හොයාගන්න.</li>
+<li>Memory leaks, පිරුණු disks, ලොකු වෙවී යන log files, වහන්නේ නැති connections හොයාගන්න.</li>
+<li>පැය ගාණකට පස්සෙත් වේගය එහෙමමද බලන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> සාමාන්‍ය load එක</li>
+<li><strong>කාලය:</strong> පැය ගාණක් නැත්නම් දවස් ගාණක්</li>
+<li><strong>Load එකේ හැඩය:</strong> වෙනස් වෙන්නේ නෑ</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> ලොකු releases වලට කලින්, කලාතුරකින් විතරක් restart කරන systems වලටත්</li>
+</ul></div></div>
+
+
+
+<p><strong>Memory leak</strong> එකක් කියන්නේ, program එකක් දිගටම memory අරගෙන, ඒවා ආපහු දෙන්නේ නැති එකයි. මේ උදාහරණයේදී හැම පැයකටම memory 50 MB ගාණේ නැති වෙනවා. පැයක test එකකින් අවුලක් පේන්නේ නෑ. ඒත් පැය 40කට පස්සේ program එක කඩා වැටෙනවා.</p>
+<figure class="figure"><a href="assets/images/soak-memory-leak.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/soak-memory-leak.png" alt="Memory හෙමින් වැඩි වෙලා, පැය 40කට පස්සේ කඩා වැටෙන chart එකක්" width="1300" height="546" loading="lazy"></a></figure>
+<section class="incident " aria-labelledby="boeing-787-සහ-දවස්-248ක-සීමාව-2015"><div class="when"><b>2015</b><span>වැරදුණා</span></div><div class="what"><h3 id="boeing-787-සහ-දවස්-248ක-සීමාව-2015">Boeing 787 සහ දවස් 248ක සීමාව</h3><p class="fact "><b>මොකද වුණේ</b> Boeing 787 ගුවන් යානාවල විදුලිය නිතිපතා off කරන්න කියලා, ඇමරිකාවේ ගුවන් සේවා අධිකාරිය ගුවන් සමාගම්වලට නියම කළා.</p><p class="fact "><b>හේතුව</b> Generators පාලනය කරන software එක ඇතුළේ, ගණන් කරන counter එකක් තිබුණා. විදුලිය off කරන්නේ නැතුව <strong>දවස් 248ක්</strong> තිබුණොත් ඒකේ ඉඩ ඉවර වෙනවා. එතකොට ප්‍රධාන generators පාලනය කරන කොටස් ඔක්කොම එකවර off වෙන්න පුළුවන්. ඒ නිසා ගුවනේ යද්දීත් AC විදුලිය නැති වෙන්න ඉඩ තිබුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> සමහර ප්‍රශ්න එන්නේ users ගාණ නිසා නෙවෙයි, <em>ගත වුණු කාලය</em> නිසයි. මේ ප්‍රශ්නය අහන්න: "කවදාවත් මේක restart කළේ නැත්නම් මොකද වෙන්නේ?"</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes" target="_blank" rel="noopener">US Federal Register</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="patriot-මිසයිල-පද්ධතිය-1991"><div class="when"><b>1991</b><span>වැරදුණා</span></div><div class="what"><h3 id="patriot-මිසයිල-පද්ධතිය-1991">Patriot මිසයිල පද්ධතිය</h3><p class="fact "><b>මොකද වුණේ</b> සෞදි අරාබියේ Dhahran වල තිබුණු Patriot ගුවන් ආරක්ෂක පද්ධතියකට, එමින් තිබුණු මිසයිලයක් හොයාගන්න බැරි වුණා. ඇමරිකන් සොල්දාදුවෝ 28 දෙනෙක් මිය ගියා.</p><p class="fact "><b>හේතුව</b> Software එක වෙලාව ගණනය කරපු විදිහේ පුංචි වැරැද්දක් තිබුණා. පද්ධතිය වැඩ කරන කාලය වැඩි වෙද්දී ඒ වැරැද්දත් ලොකු වුණා. ඒක <strong>පැය 100කට</strong> වඩා නවත්වන්නේ නැතුව වැඩ කරලා තිබුණා. ඒ නිසා පද්ධතිය බැලුවේ අහසේ වැරදි තැනක්. පැය 8ක් වැඩ කළාමත් ප්‍රශ්න එනවා කියලා කලින්ම දැනගෙන හිටියා. හදපු software එක ආවේ ප්‍රහාරයට දවසකට පස්සේ.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> පුංචි වැරදි එකතු වෙලා ලොකු වෙනවා. අඩුම තරමේ, system එක ඇත්තටම වැඩ කරන කාලය තරම්වත් test කරන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.gao.gov/pdf/product/215614" target="_blank" rel="noopener">US Government Accountability Office වාර්තාව</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="9" y="60.68571428571428" width="13" height="5.314285714285714" fill="#2C7556" opacity=".5"></rect><rect x="28" y="54.92857142857143" width="13" height="11.071428571428571" fill="#2C7556" opacity=".5"></rect><rect x="47" y="47.400000000000006" width="13" height="18.599999999999998" fill="#2C7556" opacity=".5"></rect><rect x="66" y="38.542857142857144" width="13" height="27.45714285714286" fill="#2C7556" opacity=".5"></rect><rect x="85" y="27.028571428571425" width="13" height="38.971428571428575" fill="#2C7556" opacity=".5"></rect><rect x="104" y="12.857142857142854" width="13" height="53.142857142857146" fill="#2C7556" opacity=".5"></rect><path d="M4 50H124" stroke="#2F6FA3" stroke-width="3.5"></path></svg><h2 id="volume-testing">Volume testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> කොළ 20ක් තියෙන file එකකින් එක කොළයක් හොයාගන්න ලේසියි. කොළ මිලියන 2ක් තියෙන කාමරයකින් හොයාගන්න ලේසි නෑ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>Users ගොඩක් එක්ක නෙවෙයි, <strong>data</strong> ගොඩක් එක්ක system එක හැසිරෙන හැටි බලන්න.</li>
+<li>හෙමින් වෙන සෙවීම්, size සීමා, data තියාගන්න ඉඩ ගැන ප්‍රශ්න හොයාගන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> සාමාන්‍ය load එක</li>
+<li><strong>Data:</strong> අවුරුද්දකින්, දෙකකින්, නැත්නම් ඊටත් පස්සේ තියෙයි කියලා හිතන ප්‍රමාණය</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> Data ගොඩක් import කරන්න කලින්, නැත්නම් data ඉක්මනට වැඩි වෙද්දී</li>
+</ul></div></div>
+
+
+
+<section class="incident " aria-labelledby="එංගලන්තයේ-නැති-වුණු-covid-19-ප්රතිඵල-2020"><div class="when"><b>2020</b><span>වැරදුණා</span></div><div class="what"><h3 id="එංගලන්තයේ-නැති-වුණු-covid-19-ප්රතිඵල-2020">එංගලන්තයේ නැති වුණු COVID-19 ප්‍රතිඵල</h3><p class="fact "><b>මොකද වුණේ</b> COVID-19 තියෙනවා කියලා ආපු ප්‍රතිඵල <strong>15,841ක්</strong> දවසේ ගණන්වලට එකතු වුණේ නෑ. ඒ අය හමු වුණු අයව හොයන කණ්ඩායම්වලට ඒවා යවන එකත් පරක්කු වුණා.</p><p class="fact "><b>හේතුව</b> නිල නිවේදනයේ තිබුණේ, සමහර files, ඒවා load කරන system එකට ගන්න පුළුවන් උපරිම size එකට වඩා ලොකුයි කියලයි. පරණ Excel file වර්ගයක් පාවිච්චි කරලා තියෙනවා කියලා BBC එක වාර්තා කළා. ඒකට දාන්න පුළුවන් පේළි 65,000ක් විතරයි.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> හැම පියවරකම size සීමා හොයාගන්න. සීමාවට ආවාම system එක හැමෝටම පේන විදිහට error එකක් දෙනවද කියලත් බලන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases" target="_blank" rel="noopener">UK රජයේ නිවේදනය</a>, <a href="https://www.digitalhealth.net/2020/10/how-using-excel-may-have-caused-thousands-of-unreported-covid-cases/" target="_blank" rel="noopener">Digital Health, BBC එක හොයාගත්ත දේවලුත් එක්ක</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="basecamp-එකේ-අංක-ඉවර-වුණු-හැටි-2018"><div class="when"><b>2018</b><span>වැරදුණා</span></div><div class="what"><h3 id="basecamp-එකේ-අංක-ඉවර-වුණු-හැටි-2018">Basecamp එකේ අංක ඉවර වුණු හැටි</h3><p class="fact "><b>මොකද වුණේ</b> පැය පහකට කිට්ටු වෙලාවක්, Basecamp පාවිච්චි කරන අයට එයාලගේ projects කියවන්න විතරයි පුළුවන් වුණේ. අලුතින් මුකුත් දාන්නවත්, වෙනස් කරන්නවත් බැරි වුණා.</p><p class="fact "><b>හේතුව</b> Users කරන හැම දේකටම database එකේ අංකයක් ලැබෙනවා. ඒ අංක තියන column එකට ගණන් කරන්න පුළුවන් වුණේ <strong>2,147,483,647</strong> වෙනකම් විතරයි. Basecamp ඒ අංකයට ආවා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Users ගාණේ අවුලක් තිබුණේ නෑ. <em>Data</em> තමයි හැංගිලා තිබුණු සීමාවක් පහු කළේ. ඉස්සරහට තියෙයි කියලා හිතන data ප්‍රමාණයෙන් test කරන්න. සීමාවට එන්න කලින් දැනුම් දෙන alerts දාගන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://signalvnoise.com/svn3/postmortem-on-the-read-only-outage-of-basecamp-on-november-9th-2018/" target="_blank" rel="noopener">Basecamp එකෙන්ම දීපු විස්තරය</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><rect x="10" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="40" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="70" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="59" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="52" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="45" width="18" height="5" fill="#7F938A"></rect><rect x="100" y="38" width="18" height="5" fill="#7F938A"></rect><path d="M4 50H34V37H64V24H94V11H124" fill="none" stroke="#2F6FA3" stroke-width="3.5"></path></svg><h2 id="scalability-testing">Scalability testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> කඩේ දෙවෙනි cashier කෙනෙක් ආවාම, දෙගුණයක් විතර පාරිභෝගිකයන්ට සේවය දෙන්න පුළුවන් වෙන්න ඕනේ. ඒත් දෙන්නටම තියෙන්නේ එක card machine එකයි නම්, එහෙම වෙන්නේ නෑ.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>Servers එකතු කළාම capacity එක ඇත්තටම වැඩි වෙනවද බලන්න.</li>
+<li>තව එකතු කළාට වැඩක් වෙන්නේ නැති තැන හොයාගන්න.</li>
+<li>ඉස්සරහට යන වියදම සැලසුම් කරන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users සහ servers:</strong> දෙකම පියවරෙන් පියවර වැඩි කරනවා</li>
+<li><strong>Load එකේ හැඩය:</strong> Load එක වැඩි කරනවා, මනිනවා, servers එකතු කරනවා, ආයෙත් මනිනවා</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> සෙනඟ වැඩි වෙන්න කලින්, නැත්නම් වියදම සැලසුම් කරද්දී</li>
+</ul></div></div>
+
+
+
+<p>Scale කරන්න ක්‍රම දෙකක් තියෙනවා:</p>
+<ul>
+<li><strong>Vertical scaling (scale up):</strong> තව ලොකු machine එකක් පාවිච්චි කරනවා.</li>
+<li><strong>Horizontal scaling (scale out):</strong> machines තව එකතු කරනවා.</li>
+</ul>
+<section class="incident " aria-labelledby="aws-kinesis-outage-එක-2020"><div class="when"><b>2020</b><span>වැරදුණා</span></div><div class="what"><h3 id="aws-kinesis-outage-එක-2020">AWS Kinesis outage එක</h3><p class="fact "><b>මොකද වුණේ</b> Kinesis කියන්නේ Amazon එකේ cloud service එකක්. වෙන services ගොඩක් වැඩ කරන්නේ ඒක පාවිච්චි කරලා. ලොකු region එකක ඒක fail වුණා. සම්පූර්ණයෙන්ම හරි ගියේ එදා රෑ 10:23ට (Pacific වෙලාවෙන්).</p><p class="fact "><b>හේතුව</b> Engineers ලා servers <strong>එකතු කළා</strong>. හැම server එකක්ම, <em>අනිත් හැම server එකක් එක්කම</em> connection thread එකක් තියාගන්න ඕනේ. ඒ නිසා අලුත් servers එකතු කරද්දී ඔක්කොටම වැඩ වැඩි වුණා. අන්තිමට servers ඔක්කොම operating system එකේ සීමාවක් පහු කළා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Servers වැඩි කරලා තත්ත්වය තව නරක් වෙන්නත් පුළුවන්. අන්තිම size එක විතරක් නෙවෙයි, <em>servers එකතු කරන එකත්</em> test කරන්න. මුල්ම විසඳුම විදිහට Amazon <strong>අඩු ගාණකට, හැබැයි ලොකු</strong> servers වලට මාරු වුණා.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://aws.amazon.com/message/11201/" target="_blank" rel="noopener">AWS සාරාංශය</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<div class="typehead"><svg class="mini" viewBox="0 0 128 72" width="128" height="72" aria-hidden="true"><path d="M4 4V66H124" fill="none" stroke="#B4C2B9" stroke-width="2"></path><path d="M4 35H124" stroke="#7F938A" stroke-width="1.5" stroke-dasharray="4 4"></path><polygon points="4.0,66.0 115.6,8.4 115.6,66.0 4.0,66.0" fill="#BF3822" opacity=".16"></polygon><polyline points="4.0,66.0 115.6,8.4" fill="none" stroke="#BF3822" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline><path d="M108 1l15 15m0-15l-15 15" stroke="#BF3822" stroke-width="3.5"></path></svg><h2 id="breakpoint-testing">Breakpoint testing</h2></div>
+<p><strong>එදිනෙදා උදාහරණය:</strong> අල්ලන පටිය කැඩෙනකම් බෑග් එකකට පොත් එකින් එක දානවා වගේ. එතකොට ඇත්තම සීමාව දන්නවා.</p>
+<div class="pair"><div><p><strong>අරමුණ</strong></p><ul>
+<li>උපරිම capacity එක හරියටම හොයාගන්න.</li>
+<li>මුලින්ම fail වෙන්නේ <em>මොන කොටසද</em> කියලා හොයාගන්න.</li>
+<li>අනතුරු අඟවන්න, නැත්නම් servers එකතු කරන්න ඕනේ කවදද කියලා තීරණය කරන්න.</li>
+</ul></div><div><p><strong>ලක්ෂණ</strong></p><ul>
+<li><strong>Users:</strong> System එක fail වෙනකම්, නැත්නම් ඉලක්ක සපුරන්න බැරි වෙනකම් හෙමින් වැඩි කරනවා</li>
+<li><strong>කාලය:</strong> ඕනේ කරන තරම්</li>
+<li><strong>කරන්න ඕනේ වෙලාව:</strong> ඉඳලා හිටලා, ඒකත් fail වුණාට කමක් නැති තැනක විතරයි</li>
+</ul></div></div>
+
+
+
+<p><strong>Stress ද, breakpoint ද?</strong> Stress test එකකින් අහන්නේ "peak එකට උඩින් ගියාම මේක හැසිරෙන්නේ කොහොමද?" කියලයි. Breakpoint test එකකින් අහන්නේ "මේක වැඩ කරන එක නතර වෙන්නේ හරියටම users කීයක් ආවාමද?" කියලයි.</p>
+<section class="incident good" aria-labelledby="හොඳ-උදාහරණයක්-shopify-සහ-black-friday-2025"><div class="when"><b>2025</b><span>සාර්ථකයි</span></div><div class="what"><h3 id="හොඳ-උදාහරණයක්-shopify-සහ-black-friday-2025">Shopify සහ Black Friday</h3><p class="fact "><b>මොකද වුණේ</b> Black Friday සති අන්තයට සූදානම් වෙන්න, Shopify අප්‍රේල් ඉඳන් ඔක්තෝබර් වෙනකම් හරිම ලොකු tests පහක් කළා. කැඩෙන තැන් හොයාගන්න traffic එක (එන requests ප්‍රමාණය) හෙමින් වැඩි කළා. අන්තිම test එක <strong>විනාඩියකට requests මිලියන 200ක්</strong> වෙනකම් ගියා.</p><p class="fact "><b>එයාලා හොයාගත්ත දේ</b> පළවෙනි tests දෙකේදී වැදගත් වැඩවලදී errors ආවා, checkout පෝලිම් හැදුණා. හතරවෙනි test එක සීමාවල වැදිලා, සැලසුම් කරලා නැති විදිහට backup systems වලට මාරු වුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඒ වැරදීම් ඇත්තටම සාර්ථකත්වයක්. මොකද ඒවා වුණේ මාස ගාණකට කලින්, test එකකදී. Black Friday දවසේ නෙවෙයි.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://shopify.engineering/bfcm-readiness-2025" target="_blank" rel="noopener">Shopify Engineering</a> (ඉංග්‍රීසි)</p></div></section>
+
+
+<h2 id="මේවා-කරන්න-ඕනේ-මොන-පිළිවෙළටද">මේවා කරන්න ඕනේ මොන පිළිවෙළටද?</h2>
+<ol>
+<li><strong>Smoke</strong>: හැම වෙලේම මුලින්ම.</li>
+<li><strong>Load</strong>: සාමාන්‍ය කාර්යබහුල දවසක ඉලක්ක සපුරනවද?</li>
+<li><strong>Stress</strong> සහ <strong>spike</strong>: හිතුවට වඩා සෙනඟ ආවොත්?</li>
+<li><strong>Soak</strong>: දිගටම දරාගන්න පුළුවන්ද?</li>
+<li><strong>Volume, scalability සහ breakpoint</strong>: ඉස්සරහට ලොකු වෙන්න සැලසුම් කරද්දී.</li>
+</ol>
+<p>Load test එක fail වුණොත්, මුලින්ම ඒක හදන්න. සාමාන්‍ය දවසකටවත් ඔරොත්තු දෙන්නේ නැති system එකකට stress test එකක් කරලා වැඩි දෙයක් දැනගන්න බෑ.</p>
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=mFpqrVxxwKc" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/mFpqrVxxwKc/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Scaling Hotstar.com for 25 million concurrent viewers</b><span class="m">AWS Events, විනාඩි 39. උඩ තියෙන Hotstar උදාහරණය ගැන සම්පූර්ණ කතාව (ඉංග්‍රීසි).</span></span></a><a class="more" href="https://www.youtube.com/watch?v=JkMXLJrTNrQ" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/JkMXLJrTNrQ/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Testing Types (k6 Office Hours #88)</b><span class="m">k6, විනාඩි 62. Smoke, load, stress, soak, spike සහ breakpoint tests ගැන සාකච්ඡාවක් (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><p>මේවාට හොඳටම ගැළපෙන test වර්ගය මොකක්ද?</p><ol>
+<li>විශ්වවිද්‍යාලයක් හරියටම 10:00ට විභාග ප්‍රතිඵල දානවා.</li>
+<li>App එකක් දවසින් දවස හෙමින් වෙනවා. කවුරුහරි ඒක restart කළාම හරි යනවා.</li>
+<li>සමාගමක් අවුරුදු 10ක පරණ පාරිභෝගික විස්තර import කරන්න යනවා.</li>
+<li>ඔබ දැන් test script එකේ එක පේළියක් වෙනස් කළා.</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>Spike test එකක්. හැමෝම එන්නේ එකම මොහොතේ.</li>
+<li>Soak test එකක්. Memory leak එකක් වෙන්න පුළුවන්.</li>
+<li>Volume test එකක්. වෙනස් වෙන්නේ data ප්‍රමාණයයි, users ගාණ නෙවෙයි.</li>
+<li>Smoke test එකක්. ලොකු test එකකට කලින් script එක තාම වැඩ කරනවද බලන්න.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="02-key-metrics.html">පෙර පාඩම<b>වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්</b></a><a class="nx" href="04-workload-modelling.html">ඊළඟ පාඩම<b>Workload modelling: ඇත්තම users වගේ හැසිරෙමු</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

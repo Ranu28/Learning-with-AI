@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>වචන මාලාව | Performance Testing පාඩම්</title>
+<meta name="description" content="Performance Testing පාඩම්වල තියෙන වචන සහ ඒවායේ සරල තේරුම්.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" aria-current="page">වචන මාලාව</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap" style="grid-template-columns:1fr"><div><h1>වචන මාලාව</h1><p>වචනවල කෙටි, සරල තේරුම් ඉංග්‍රීසි අකුරු පිළිවෙළට තියෙනවා. වචනයක් ටයිප් කරන්න, නැත්නම් අකුරක් තෝරන්න.</p></div></div></div>
+<div class="az"><div class="wrap"><input class="find" id="filter" type="search" placeholder="වචනයක් හොයන්න" aria-label="වචනයක් හොයන්න"><nav aria-label="අකුරු"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a><a href="#g">G</a><a href="#h">H</a><a href="#i">I</a><a href="#k">K</a><a href="#l">L</a><a href="#m">M</a><a href="#n">N</a><a href="#o">O</a><a href="#p">P</a><a href="#q">Q</a><a href="#r">R</a><a href="#s">S</a><a href="#t">T</a><a href="#u">U</a><a href="#v">V</a><a href="#w">W</a></nav></div></div>
+<main class="wrap terms" id="main"><section class="first"><h2>මුලින්ම මේ වචන 10 ඉගෙන ගන්න</h2><dl class="g"><div><dt>Response time (ප්‍රතිචාර කාලය)</dt><dd>සම්පූර්ණ උත්තරය එනකම් user කෙනෙක් බලාගෙන ඉන්න වෙලාව</dd></div><div><dt>Throughput</dt><dd>තත්පරයකට ඉවර කරන වැඩ ප්‍රමාණය</dd></div><div><dt>Concurrent users</dt><dd>System එක එකවර පාවිච්චි කරන අය</dd></div><div><dt>Error rate</dt><dd>Fail වෙන requests වල ප්‍රතිශතය</dd></div><div><dt>Percentile (p95, p99)</dt><dd>Requests වලින් 95%ක් නැත්නම් 99%ක් ඉවර වෙන්න ගිය වෙලාව</dd></div><div><dt>Virtual user</dt><dd>Testing tool එකෙන් හදන බොරු user කෙනෙක්</dd></div><div><dt>Think time</dt><dd>කෙනෙක් කියවද්දී නැත්නම් type කරද්දී ගන්න විරාමය</dd></div><div><dt>Ramp-up</dt><dd>Users ටිකෙන් ටික එකතු කරන එක</dd></div><div><dt>Bottleneck</dt><dd>හෙමින්ම වැඩ කරන කොටස. අනිත් ඔක්කොම සීමා වෙන්නේ ඒකෙන්.</dd></div><div><dt>Baseline</dt><dd>පස්සේ එන ප්‍රතිඵල සසඳන්න save කරලා තියාගන්න ප්‍රතිඵල</dd></div></dl></section>
+<section class="letter" id="a"><h2>A</h2><dl class="g"><div id="term-api"><dt>API</dt><dd>Programs එකිනෙකා එක්ක කතා කරන ක්‍රමයක්</dd><dd class="go"></dd></div>
+<div id="term-arrival-rate"><dt>Arrival rate</dt><dd>තත්පරයකට අලුතින් එන users නැත්නම් requests ගාණ</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-auto-scaling"><dt>Auto-scaling</dt><dd>Load එක වෙනස් වෙද්දී servers ඉබේම එකතු වෙන, අයින් වෙන එක</dd><dd class="go"><a href="03-types-of-performance-tests.html#spike-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-availability"><dt>Availability</dt><dd>Service එකක් වැඩ කරන කාලයේ ප්‍රතිශතය, 99.9% වගේ</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div>
+<div id="term-average-සාමාන්යය"><dt>Average (සාමාන්‍යය)</dt><dd>ගණන් ඔක්කොම එකතු කරලා, ගණන් කීයක් තියෙනවද කියන එකෙන් බෙදපුවාම එන ගාණ. හරිම ලොකු, හරිම පොඩි ගණන් ඒකෙන් හැංගෙනවා.</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="b"><h2>B</h2><dl class="g"><div id="term-baseline"><dt>Baseline</dt><dd>පස්සේ එන ප්‍රතිඵල සසඳන්න save කරලා තියාගන්න ප්‍රතිඵල</dd><dd class="go"><a href="06-testing-process.html">6 වෙනි පාඩම</a></dd></div>
+<div id="term-bottleneck"><dt>Bottleneck</dt><dd>හෙමින්ම වැඩ කරන කොටස. මුළු system එකම සීමා වෙන්නේ ඒකෙන්.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-breakpoint-test"><dt>Breakpoint test</dt><dd>හරියටම සීමාව හොයාගන්න, system එක fail වෙනකම් load එක වැඩි කරන test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#breakpoint-testing">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="c"><h2>C</h2><dl class="g"><div id="term-cache"><dt>Cache</dt><dd>ළඟදී පාවිච්චි කරපු data තියාගන්න වේගවත් තැනක්. එතකොට එකම වැඩේ ආයෙ ආයෙත් කරන්න ඕනේ නෑ.</dd><dd class="go"></dd></div>
+<div id="term-capacity-ධාරිතාව"><dt>Capacity (ධාරිතාව)</dt><dd>ඉලක්ක කැඩෙන්නේ නැතුව system එකකට දරන්න පුළුවන් උපරිම load එක</dd><dd class="go"><a href="01-what-is-performance-testing.html">1 වෙනි පාඩම</a></dd></div>
+<div id="term-cascading-failure"><dt>Cascading failure</dt><dd>එක කොටසක් fail වෙලා, ඒකෙන් අනිත් කොටසුත් fail වෙන එක. Dominoes එකින් එක වැටෙනවා වගේ.</dd><dd class="go"></dd></div>
+<div id="term-closed-workload"><dt>Closed workload</dt><dd>Users ගාණ ස්ථිරයි. හැම කෙනෙක්ම උත්තරය එනකම් ඉඳලා ඊළඟ request එක යවනවා.</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-cold-cache"><dt>Cold cache</dt><dd>හිස් cache එකක්, restart එකකට පස්සේ වගේ. මුල්ම requests වලට වැඩි වෙලාවක් යනවා.</dd><dd class="go"><a href="04-workload-modelling.html#slack-සහ-අවුරුද්දේ-පළවෙනි-වැඩ-දවස-2021">4 වෙනි පාඩම</a></dd></div>
+<div id="term-concurrent-users"><dt>Concurrent users</dt><dd>System එක එකවර පාවිච්චි කරන අය</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-connection-pool"><dt>Connection pool</dt><dd>කලින්ම සූදානම් කරලා තියෙන, සීමිත database connections ගාණක්. හැම request එකක්ම පාවිච්චි කරන්නේ ඒවා. ඔක්කොම පාවිච්චි වෙනවා නම්, අනිත් ඒවාට ඉන්න වෙනවා.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-coordinated-omission"><dt>Coordinated omission</dt><dd>මනිද්දී වෙන වැරැද්දක්. System එක හෙමින් වුණාම tool එක යවන requests අඩු වෙනවා. ඒ නිසා නරකම වෙලාවල් කවදාවත් ලියවෙන්නේ නෑ.</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-cpu"><dt>CPU</dt><dd>පරිගණකයේ ගණනය කිරීම් කරන කොටස</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="d"><h2>D</h2><dl class="g"><div id="term-dns"><dt>DNS</dt><dd>අන්තර්ජාලයේ telephone directory එක වගේ. නමක් දුන්නාම, පරිගණක පාවිච්චි කරන ලිපිනය දෙනවා.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-downtime"><dt>Downtime</dt><dd>Service එක වැඩ කරන්නේ නැති වෙලාව</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="e"><h2>E</h2><dl class="g"><div id="term-endurance-test"><dt>Endurance test</dt><dd>Soak test එකට කියන තව නමක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-environment"><dt>Environment</dt><dd>Software එක වැඩ කරන සම්පූර්ණ පරිසරය: servers, settings සහ data</dd><dd class="go"><a href="06-testing-process.html">6 වෙනි පාඩම</a></dd></div>
+<div id="term-error-rate"><dt>Error rate</dt><dd>Fail වෙන requests වල ප්‍රතිශතය</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="g"><h2>G</h2><dl class="g"><div id="term-game-day"><dt>Game day</dt><dd>ලොකු දවසකට, නැත්නම් ප්‍රශ්නයකට සූදානම් වෙන්න, කලින්ම සැලසුම් කරලා කරන පෙරහුරුවක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#හොඳ-උදාහරණයක්-hotstar-live-cricket-2019">3 වෙනි පාඩම</a></dd></div>
+<div id="term-graceful-degradation"><dt>Graceful degradation</dt><dd>වැදගත් දේවල් දිගටම වැඩ කරන්න, එච්චර වැදගත් නැති features off කරන එක</dd><dd class="go"><a href="03-types-of-performance-tests.html#හොඳ-උදාහරණයක්-hotstar-live-cricket-2019">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="h"><h2>H</h2><dl class="g"><div id="term-headroom"><dt>Headroom</dt><dd>හිතපු නැති දේවල් වෙයි කියලා ඉතුරු කරලා තියන capacity එක</dd><dd class="go"></dd></div>
+<div id="term-horizontal-scaling"><dt>Horizontal scaling</dt><dd>Machines තව එකතු කරන එක (scale out)</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="i"><h2>I</h2><dl class="g"><div id="term-index-database"><dt>Index (database)</dt><dd>පොතක අන්තිමට තියෙන index එක වගේ. ඔක්කොම කියවන්නේ නැතුව data හොයාගන්න පුළුවන්.</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-iteration"><dt>Iteration</dt><dd>එක virtual user කෙනෙක් test script එක මුල ඉඳන් අගටම එක පාරක් කරන එක</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="k"><h2>K</h2><dl class="g"><div id="term-knee"><dt>Knee</dt><dd>Response time එක ඉක්මනට වැඩි වෙන්න පටන් ගන්න තැන</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="l"><h2>L</h2><dl class="g"><div id="term-latency"><dt>Latency</dt><dd>උත්තරයේ පළවෙනි කෑල්ල එනකම් යන වෙලාව. සමහර tools වල තේරුම වෙනස්.</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-littles-law"><dt>Little's Law</dt><dd>ඇතුළේ ඉන්න අය = එන වේගය × එක්කෙනෙක් ඉන්න වෙලාව</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-load"><dt>Load</dt><dd>System එකට කරන්න දෙන වැඩ ප්‍රමාණය</dd><dd class="go"></dd></div>
+<div id="term-load-balancer"><dt>Load balancer</dt><dd>එන requests, servers කිහිපයක් අතරේ බෙදලා දෙන කොටස</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-load-generator"><dt>Load generator</dt><dd>බොරු users හදන machine එක නැත්නම් tool එක</dd><dd class="go"><a href="08-common-mistakes-and-checklist.html">8 වෙනි පාඩම</a></dd></div>
+<div id="term-load-test"><dt>Load test</dt><dd>බලාපොරොත්තු වෙන සාමාන්‍ය users ගාණෙනුයි peak එකෙනුයි test කරන එක</dd><dd class="go"><a href="03-types-of-performance-tests.html#load-testing">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="m"><h2>M</h2><dl class="g"><div id="term-median"><dt>Median</dt><dd>හරි මැද තියෙන ගාණ. p50 කියන්නෙත් මේකටමයි.</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-memory-leak"><dt>Memory leak</dt><dd>Program එකක් දිගටම memory අරගෙන, ආපහු දෙන්නේ නැති එක</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-metric-මිනුම"><dt>Metric (මිනුම)</dt><dd>ඉලක්කමකින් මනින දෙයක්</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-millisecond-ms-මිලි-තත්පරය"><dt>Millisecond, ms (මිලි තත්පරය)</dt><dd>තත්පරයකින් දාහෙන් පංගුවක්</dd><dd class="go"></dd></div>
+<div id="term-monitoring"><dt>Monitoring</dt><dd>System එක වැඩ කරද්දී ඒකේ තත්ත්වය දිගටම බලාගෙන ඉන්න එක</dd><dd class="go"><a href="06-testing-process.html">6 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="n"><h2>N</h2><dl class="g"><div id="term-non-functional-requirement-nfr"><dt>Non-functional requirement (NFR)</dt><dd>System එක කරන්නේ මොකක්ද කියලා නෙවෙයි, ඒක කොච්චර හොඳට කරන්න ඕනෙද කියන නීතියක්. වේගය, ආරක්ෂාව වගේ.</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="o"><h2>O</h2><dl class="g"><div id="term-open-workload"><dt>Open workload</dt><dd>System එක කොච්චර හෙමින් වුණත්, අලුත් users දිගටම එනවා</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-outage"><dt>Outage</dt><dd>Service එකක් නැවතිලා තියෙන කාලයක්</dd><dd class="go"></dd></div></dl></section>
+<section class="letter" id="p"><h2>P</h2><dl class="g"><div id="term-p50-p95-p99"><dt>p50, p95, p99</dt><dd>Requests වලින් 50%ක්, 95%ක් නැත්නම් 99%ක් ඉවර වෙන්න ගිය වෙලාව</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-pacing"><dt>Pacing</dt><dd>එක iteration එකක් පටන් ගත්ත වෙලාවේ ඉඳන් ඊළඟ එක පටන් ගන්නකම් තියන ස්ථිර කාලයක්. Load එක පාලනය කරන්න පාවිච්චි කරනවා.</dd><dd class="go"></dd></div>
+<div id="term-peak-load"><dt>Peak load</dt><dd>ඔබ බලාපොරොත්තු වෙන කාර්යබහුලම මට්ටම</dd><dd class="go"><a href="03-types-of-performance-tests.html#load-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-percentile"><dt>Percentile</dt><dd>p50, p95, p99 බලන්න</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-postmortem"><dt>Postmortem</dt><dd>වැරදුණේ මොකක්ද, ආයෙත් එහෙම වෙන එක නවත්වන්නේ කොහොමද කියලා ලියපු විස්තරයක්</dd><dd class="go"></dd></div>
+<div id="term-production"><dt>Production</dt><dd>ඇත්තම users පාවිච්චි කරන system එක</dd><dd class="go"><a href="06-testing-process.html">6 වෙනි පාඩම</a></dd></div>
+<div id="term-profiling"><dt>Profiling</dt><dd>වැඩියෙන්ම වෙලාව නැත්නම් memory යන්නේ code එකේ මොන කොටස්වලටද කියලා මනින එක</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="q"><h2>Q</h2><dl class="g"><div id="term-query"><dt>Query</dt><dd>Database එකකින් අහන ප්‍රශ්නයක්</dd><dd class="go"></dd></div>
+<div id="term-queue-පෝලිම"><dt>Queue (පෝලිම)</dt><dd>තමන්ගේ වාරය එනකම් බලාගෙන ඉන්න requests</dd><dd class="go"><a href="01-what-is-performance-testing.html">1 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="r"><h2>R</h2><dl class="g"><div id="term-ramp-down"><dt>Ramp-down</dt><dd>Test එක ඉවර වෙද්දී users ටිකෙන් ටික අයින් කරන එක</dd><dd class="go"></dd></div>
+<div id="term-ramp-up"><dt>Ramp-up</dt><dd>Test එක පටන් ගද්දී users ටිකෙන් ටික එකතු කරන එක</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-regression"><dt>Regression</dt><dd>කලින් හොඳට තිබිලා, වෙනසක් කළාට පස්සේ නරක් වුණු දෙයක්</dd><dd class="go"></dd></div>
+<div id="term-request-ඉල්ලීම"><dt>Request (ඉල්ලීම)</dt><dd>මොකක් හරි කරන්න කියලා system එකකට යවන එක පණිවිඩයක්</dd><dd class="go"></dd></div>
+<div id="term-resource-usage"><dt>Resource usage</dt><dd>CPU, memory, disk සහ network කොච්චර පාවිච්චි වෙනවද කියන එක</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-response-time-ප්රතිචාර-කාලය"><dt>Response time (ප්‍රතිචාර කාලය)</dt><dd>Request එක යවපු වෙලාවේ ඉඳන් සම්පූර්ණ උත්තරය එනකම් යන කාලය</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-rps"><dt>RPS</dt><dd>Requests per second, ඒ කියන්නේ තත්පරයට requests ගාණ. Throughput මනින ක්‍රමයක්.</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="s"><h2>S</h2><dl class="g"><div id="term-saturation"><dt>Saturation</dt><dd>Resource එකක් සම්පූර්ණයෙන්ම පිරිලා, ඒ නිසා අලුත් වැඩවලට ඉන්න වෙනවා</dd><dd class="go"><a href="07-bottlenecks-and-results.html">7 වෙනි පාඩම</a></dd></div>
+<div id="term-scalability"><dt>Scalability</dt><dd>Resources එකතු කරලා වැඩි load එකක් දරන්න පුළුවන් බව</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-server"><dt>Server</dt><dd>Requests වලට උත්තර දෙන පරිගණකයක්</dd><dd class="go"></dd></div>
+<div id="term-sla"><dt>SLA</dt><dd>පාරිභෝගිකයන්ට දෙන පොරොන්දුවක්, කැඩුවොත් දඩයක් තියෙනවා</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div>
+<div id="term-sli"><dt>SLI</dt><dd>ඔබ ඇත්තටම මැනපු ගාණ</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div>
+<div id="term-slo"><dt>SLO</dt><dd>ඔබම ඔබට දාගත්ත ඉලක්කය</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div>
+<div id="term-smoke-test"><dt>Smoke test</dt><dd>මූලික දේවල් වැඩ කරනවද බලන හරිම පොඩි test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#smoke-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-soak-test"><dt>Soak test</dt><dd>හෙමින් ලොකු වෙන ප්‍රශ්න හොයාගන්න, පැය ගාණක් සාමාන්‍ය load එක දෙන test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#soak-testing-endurance-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-spike-test"><dt>Spike test</dt><dd>Users ගාණ එකපාරටම ගොඩක් වැඩි කරන test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#spike-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-steady-state"><dt>Steady state</dt><dd>Test එකේ load එක වෙනස් වෙන්නේ නැති කොටස. මනින්න ඕනේ මෙතනදී.</dd><dd class="go"><a href="06-testing-process.html">6 වෙනි පාඩම</a></dd></div>
+<div id="term-stress-test"><dt>Stress test</dt><dd>System එක හැසිරෙන හැටි බලන්න, බලාපොරොත්තු වෙන peak එකට වඩා load එකක් දෙන test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#stress-testing">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="t"><h2>T</h2><dl class="g"><div id="term-tail-latency"><dt>Tail latency</dt><dd>හෙමින්ම එන requests ටික, p99 එකටත් එහා තියෙන ඒවා වගේ</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-think-time"><dt>Think time</dt><dd>කෙනෙක් කියවද්දී නැත්නම් type කරද්දී ගන්න විරාමය</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-thread"><dt>Thread</dt><dd>Program එකක් ඇතුළේ ඉන්න එක වැඩකාරයෙක් වගේ. Threads වැඩි වුණාම දේවල් ගොඩක් එකවර කරන්න පුළුවන්, ඒත් ඒකටත් සීමාවක් තියෙනවා.</dd><dd class="go"><a href="03-types-of-performance-tests.html#aws-kinesis-outage-එක-2020">3 වෙනි පාඩම</a></dd></div>
+<div id="term-threshold"><dt>Threshold</dt><dd>Pass ද, fail ද කියලා තීරණය කරන්න test tool එකේ දාන සීමාවක්</dd><dd class="go"></dd></div>
+<div id="term-throughput"><dt>Throughput</dt><dd>තත්පරයකට ඉවර කරන වැඩ ප්‍රමාණය</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div>
+<div id="term-thundering-herd"><dt>Thundering herd</dt><dd>හරිම ලොකු requests ගාණක් එකම මොහොතේ කඩාගෙන එන එක</dd><dd class="go"><a href="07-bottlenecks-and-results.html#robinhood-සහ-thundering-herd-2020">7 වෙනි පාඩම</a></dd></div>
+<div id="term-timeout"><dt>Timeout</dt><dd>ඕනෑවට වඩා වෙලා බලාගෙන ඉඳලා අතහරින එක</dd><dd class="go"></dd></div>
+<div id="term-transaction"><dt>Transaction</dt><dd>එකට මනින පියවර කිහිපයක්, login වෙන එක නැත්නම් checkout කරන එක වගේ</dd><dd class="go"></dd></div>
+<div id="term-ttfb"><dt>TTFB</dt><dd>Time to first byte. උත්තරයේ පළවෙනි කෑල්ල එනකම් යන වෙලාව.</dd><dd class="go"><a href="02-key-metrics.html">2 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="u"><h2>U</h2><dl class="g"><div id="term-uptime"><dt>Uptime</dt><dd>Service එක වැඩ කරන වෙලාව</dd><dd class="go"><a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="v"><h2>V</h2><dl class="g"><div id="term-vertical-scaling"><dt>Vertical scaling</dt><dd>තව ලොකු machine එකක් පාවිච්චි කරන එක (scale up)</dd><dd class="go"><a href="03-types-of-performance-tests.html#scalability-testing">3 වෙනි පාඩම</a></dd></div>
+<div id="term-virtual-user-vu"><dt>Virtual user (VU)</dt><dd>Testing tool එකෙන් හදන බොරු user කෙනෙක්</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div>
+<div id="term-volume-test"><dt>Volume test</dt><dd>Data ගොඩක් එක්ක කරන test එකක්</dd><dd class="go"><a href="03-types-of-performance-tests.html#volume-testing">3 වෙනි පාඩම</a></dd></div></dl></section>
+<section class="letter" id="w"><h2>W</h2><dl class="g"><div id="term-warm-up"><dt>Warm-up</dt><dd>මනින්න කලින් caches පිරෙන්න දෙන, මුලින්ම තියෙන කෙටි කාලයක්</dd><dd class="go"></dd></div>
+<div id="term-workload-model"><dt>Workload model</dt><dd>System එක පාවිච්චි කරන්නේ කවුද, එයාලා කරන්නේ මොනවද, කොච්චර නිතරද කියන විස්තරය</dd><dd class="go"><a href="04-workload-modelling.html">4 වෙනි පාඩම</a></dd></div></dl></section>
+<p class="none" hidden>ඒ වචනය නෑ. කෙටි වචනයක් ටයිප් කරලා බලන්න, නැත්නම් අකුරු හරිද බලන්න.</p></main>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

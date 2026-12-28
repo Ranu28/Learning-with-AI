@@ -81,6 +81,7 @@ export default ({ line, dashes, dot, block }) => ({
 ```
 
 - `short` is the label on the home page map. Keep it to one to three words.
+- A line in `about` can have links, written as `[text](https://...)`.
 - `art` is a small drawing that shows the idea of the topic, 600 wide and 300 high. The helpers are explained in `lib\art.mjs`.
 - `after` is the heading in lower case with hyphens and without punctuation, such as `the-simple-idea` or `සරල-අදහස`. The video goes at the end of that section. `poster` is the second used for the still picture. `videos.mjs` shows when each scene starts, and the times change a little on every run. After the last run, choose a moment in the middle of a scene with a short caption, because the play button covers the lower left corner on the home page.
 - Optional: `doneWell` and `caseStudy` are patterns for heading ids. They change the label of a card to "Done well" or "Case study".

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Workload modelling: ඇත්තම users වගේ හැසිරෙමු | Performance Testing පාඩම්</title>
+<meta name="description" content="Test එකකින් වැඩක් වෙන්නේ, ඒකේ ඉන්න බොරු users ඔබේ ඇත්තම users වගේ හැසිරෙනවා නම් විතරයි.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-current="page">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">4</span> Workload modelling: ඇත්තම users වගේ හැසිරෙමු</h1><p>Test එකකින් වැඩක් වෙන්නේ, ඒකේ ඉන්න බොරු users ඔබේ ඇත්තම users වගේ හැසිරෙනවා නම් විතරයි.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop fill" style="--i:0" x="20" y="35" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:0" x="66" y="35" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:1" x="128" y="35" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:1" x="208" y="35" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:2" x="236" y="35" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:2" x="282" y="35" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:3" x="344" y="35" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:3" x="68" y="101" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:3" x="114" y="101" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:4" x="176" y="101" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:4" x="256" y="101" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:5" x="284" y="101" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:5" x="330" y="101" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:6" x="392" y="101" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:6" x="116" y="167" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:6" x="162" y="167" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:7" x="224" y="167" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:7" x="304" y="167" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:8" x="332" y="167" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:8" x="378" y="167" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:9" x="440" y="167" width="74" height="34" rx="7"/><rect class="pop fill" style="--i:9" x="164" y="233" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:9" x="210" y="233" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:10" x="272" y="233" width="74" height="34" rx="7"/><rect class="pop soft" style="--i:10" x="352" y="233" width="24" height="34" rx="7"/><rect class="pop fill" style="--i:11" x="380" y="233" width="40" height="34" rx="7"/><rect class="pop soft" style="--i:11" x="426" y="233" width="56" height="34" rx="7"/><rect class="pop fill" style="--i:12" x="488" y="233" width="74" height="34" rx="7"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#උදාහරණයක්-online-කඩයක්">උදාහරණයක්: online කඩයක්</a></li><li><a href="#virtual-users-think-time-සහ-ramp-up">Virtual users, think time සහ ramp-up</a></li><li><a href="#මට-users-කී-දෙනෙක්-ඕනෙද">මට users කී දෙනෙක් ඕනෙද?</a></li><li><a href="#open-සහ-closed-workloads">Open සහ closed workloads</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>පාලමක් උඩින් යන්නේ ලොරි නම්, ඒක ශක්තිමත්ද කියලා බලන්න බයිසිකල් 1,000ක් යවලා වැඩක් නෑ. මේකත් ඒ වගේ. මුල් පිටුව විතරක් අරින බොරු users 1,000ක් දාලා, සල්ලි ගෙවන කොටස ගැන කිසිම දෙයක් දැනගන්න බෑ.</p>
+<p><strong>Workload model</strong> එකකින් ප්‍රශ්න හතරකට උත්තර දෙනවා:</p>
+<ol>
+<li>System එක පාවිච්චි කරන්නේ <strong>කවුද</strong>? (බලන්න එන අය, පාරිභෝගිකයෝ, සේවකයෝ, වෙන systems)</li>
+<li>එයාලා කරන්නේ <strong>මොනවද</strong>? (බඩු බලනවා, හොයනවා, ගෙවනවා)</li>
+<li>ඒක කරන්නේ <strong>කොච්චර නිතරද</strong>?</li>
+<li>වැඩියෙන්ම සෙනඟ ඉන්නේ <strong>කවදද</strong>?</li>
+</ol>
+<p>මේවාට උත්තර හොයාගන්න හොඳ තැන්: web analytics, server logs, ගිය අවුරුද්දේ විකුණුම් වාර්තා, business team එක.</p>
+<h2 id="උදාහරණයක්-online-කඩයක්">උදාහරණයක්: online කඩයක්</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">කරන දේ</th>
+<th scope="col">Requests වලින් කොටස</th>
+<th scope="col">වැදගත් ඇයි</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>බඩු බලනවා</td>
+<td>60%</td>
+<td>වැඩියෙන්ම කරන දේ</td>
+</tr>
+<tr>
+<td>හොයනවා</td>
+<td>30%</td>
+<td>Database එකට බර වැඩක්</td>
+</tr>
+<tr>
+<td>Cart එකට දානවා</td>
+<td>8%</td>
+<td>Data save කරනවා</td>
+</tr>
+<tr>
+<td>ගෙවනවා</td>
+<td>2%</td>
+<td>අඩුවෙන්ම කරන දේ, ඒත් වැදගත්ම දේ</td>
+</tr>
+</tbody>
+</table></div>
+<p>ඒ 2% අතහරින්න එපා. ගාණ පොඩි වුණාට, සල්ලි එන්නේ එතනින්.</p>
+<h2 id="virtual-users-think-time-සහ-ramp-up">Virtual users, think time සහ ramp-up</h2>
+<figure class="figure"><a href="assets/images/virtual-user-timeline.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/virtual-user-timeline.png" alt="Virtual users තුන් දෙනෙක්ගේ කාල රේඛාවක්: බලාගෙන ඉන්න වෙලාව, think time සහ ramp-up" width="1300" height="507" loading="lazy"></a></figure>
+<ul>
+<li><strong>Virtual user:</strong> testing tool එකෙන් හදන බොරු user කෙනෙක්.</li>
+<li><strong>Think time:</strong> කෙනෙක් කියවද්දී නැත්නම් type කරද්දී ගන්න විරාමය. ඒක නැත්නම්, එක virtual user කෙනෙක් නවත්වන්නේම නැතුව requests යවනවා. එතකොට එක ඇත්ත මනුස්සයෙකුට වඩා ගොඩක් වැඩි load එකක් හැදෙනවා.</li>
+<li><strong>Ramp-up:</strong> users ටිකෙන් ටික එකතු කරන එක. එතකොට system එක හෙමින් වෙන්නේ <em>කොතනදිද</em> කියලා බලන්න පුළුවන්.</li>
+</ul>
+<h2 id="මට-users-කී-දෙනෙක්-ඕනෙද">මට users කී දෙනෙක් ඕනෙද?</h2>
+<p>මේකට <strong>Little's Law</strong> කියලා සරල නීතියක් තියෙනවා. කඩේ භාෂාවෙන් කිව්වොත්:</p>
+<p class="formula">ඇතුළේ ඉන්න අය = විනාඩියකට එන අය × එක්කෙනෙක් ඉන්න විනාඩි ගාණ</p>
+<p>විනාඩියකට 10 දෙනෙක් ඇවිත්, එක්කෙනෙක් විනාඩි 6ක් ඉන්නවා නම්, ඇතුළේ 60 දෙනෙක් විතර ඉන්නවා.</p>
+<p><strong>දවසක ගාණේ ඉඳන් test එකක් හදන හැටි:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පියවර</th>
+<th scope="col">ගණනය</th>
+<th scope="col">ප්‍රතිඵලය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>දවසකට visits</td>
+<td>business එකෙන් දෙන ගාණ</td>
+<td>36,000</td>
+</tr>
+<tr>
+<td>කාර්යබහුලම පැයේ visits (දවසෙන් 20%)</td>
+<td>36,000 × 0.20</td>
+<td>7,200</td>
+</tr>
+<tr>
+<td>තත්පරයකට අලුත් visits</td>
+<td>7,200 ÷ 3,600</td>
+<td>2</td>
+</tr>
+<tr>
+<td>එක visit එකක් විනාඩි 5ක් (තත්පර 300ක්)</td>
+<td>2 × 300</td>
+<td><strong>එකවර users 600ක්</strong></td>
+</tr>
+<tr>
+<td>එක visit එකකදී පිටු 10ක් අරිනවා</td>
+<td>2 × 10</td>
+<td><strong>තත්පරයට පිටු 20ක්</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>ඒ කියන්නේ "දවසකට visits 36,000ක්" කියන එකේ තේරුම එකවර users 36,000ක් කියන එක <em>නෙවෙයි</em>. ඒකට ඕනේ users 600ක් විතර ඉන්න test එකක්.</p>
+<p>ඔබේ test එක හරිද බලන්නත් මේ නීතියම පාවිච්චි කරන්න පුළුවන්:</p>
+<p class="formula">තත්පරයට requests = virtual users ÷ (response time + think time)</p>
+<p>Users 500ක් ÷ (තත්පර 0.5 + තත්පර 9.5) = තත්පරයට requests 50ක්. ඔබේ tool එක පෙන්වන්නේ ගොඩක් වෙනස් ගාණක් නම්, මුලින්ම script එක බලන්න.</p>
+<h2 id="open-සහ-closed-workloads">Open සහ closed workloads</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Closed</th>
+<th scope="col">Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>වැඩ කරන හැටි</td>
+<td>Users ගාණ ස්ථිරයි. හැම කෙනෙක්ම උත්තරය එනකම් ඉඳලා ඊළඟ request එක යවනවා.</td>
+<td>System එක කොච්චර හෙමින් වුණත්, අලුත් users දිගටම එනවා.</td>
+</tr>
+<tr>
+<td>එදිනෙදා උදාහරණය</td>
+<td>Office එකේ system එකක් පාවිච්චි කරන සේවකයෝ 50 දෙනෙක්</td>
+<td>ඕනෑම කෙනෙකුට එන්න පුළුවන් වෙබ් අඩවියක්</td>
+</tr>
+<tr>
+<td>System එක හෙමින් වුණාම</td>
+<td>යවන requests අඩු වෙනවා, ඒ නිසා බර <strong>අඩු වෙනවා</strong></td>
+<td>Requests දිගටම එනවා, ඒ නිසා බර <strong>එහෙමම තියෙනවා</strong></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure"><a href="assets/images/open-vs-closed.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/open-vs-closed.png" alt="Chart එකක්: system එක හෙමින් වෙද්දී closed load එක අඩු වෙනවා, open load එක එහෙමම තියෙනවා" width="1300" height="559" loading="lazy"></a></figure>
+<p><strong>මේක වැදගත් ඇයි?</strong> ගොඩක් tools මුලින්ම පාවිච්චි කරන්නේ closed ක්‍රමයයි. ඒකෙන් හැමෝටම විවෘත වෙබ් අඩවියක් test කළොත්, system එකට අමාරුම වෙලාවේදීම test එක ලේසි වෙනවා. ඒ නිසා ප්‍රතිඵලය ඇත්තට වඩා හොඳට පේනවා. තව කියවන්න: <a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/" target="_blank" rel="noopener">k6 documentation</a> (ඉංග්‍රීසි).</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</h2>
+<section class="incident " aria-labelledby="ticketmaster-සහ-taylor-swift-tickets-2022"><div class="when"><b>2022</b><span>වැරදුණා</span></div><div class="what"><h3 id="ticketmaster-සහ-taylor-swift-tickets-2022">Ticketmaster සහ Taylor Swift tickets</h3><p class="fact "><b>මොකද වුණේ</b> Eras Tour එකේ මුල්ම tickets ගන්න පුළුවන් කාටද කියලා පාලනය කරන්න, Ticketmaster කලින් ලියාපදිංචි වෙන ක්‍රමයක් දැම්මා. මිලියන 3.5කට වඩා ලියාපදිංචි වුණා. ඒත් වෙබ් අඩවියට අමාරු වුණා, ගොඩක් fans ලාට නරක අත්දැකීමක් වුණා. හැමෝටම tickets විකුණන්න තිබුණු දවසත් අවලංගු කළා.</p><p class="fact "><b>හේතුව</b> Bots වලින් හිතාගන්න බැරි තරම් ප්‍රහාර ආවා කියලා Ticketmaster කිව්වා. ආරාධනා code එකක් <em>නැති</em> fans ලාත් ආවා. ඔක්කොම එකතු වෙලා <strong>requests බිලියන 3.5ක්</strong>. ඒක එයාලගේ කලින් උපරිමය වගේ 4 ගුණයක්.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> එන්නේ ඔබ ආරාධනා කරපු අය විතරක් නෙවෙයි. ආරාධනා නැති අයත්, bots ත්, refresh ඔබ ඔබා ඉන්න අයත් ඔබේ model එකට දාන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/" target="_blank" rel="noopener">Ticketmaster</a>, <a href="https://www.nbcnews.com/pop-culture/pop-culture-news/ticketmaster-cancels-public-sale-taylor-swift-tour-citing-high-demand-rcna57758" target="_blank" rel="noopener">NBC News</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="slack-සහ-අවුරුද්දේ-පළවෙනි-වැඩ-දවස-2021"><div class="when"><b>2021</b><span>වැරදුණා</span></div><div class="what"><h3 id="slack-සහ-අවුරුද්දේ-පළවෙනි-වැඩ-දවස-2021">Slack සහ අවුරුද්දේ පළවෙනි වැඩ දවස</h3><p class="fact "><b>මොකද වුණේ</b> 2021 ජනවාරි 4 වෙනිදා Slack වැටුණා. ඒ වෙලාවේ උතුරු සහ දකුණු ඇමරිකාවේ මිනිස්සු නිවාඩු ඉවර වෙලා ආයෙත් වැඩට එමින් හිටියා.</p><p class="fact "><b>හේතුව</b> අවුරුද්දේ සෙනඟ අඩුම කාලේ ඉඳන් ලොකුම දවසකට, Slack මාරු වුණේ එක රැයකින් වගේ. කාලයක් නොහිටපු අයට, ආපහු connect වෙද්දී <strong>වෙනදාට වඩා data ගොඩක්</strong> download කරන්නත් වුණා. Cloud network එකේ කොටසකට ඇති තරම් ඉක්මනට ලොකු වෙන්න බැරි වුණා. ඒකෙන් data නැති වෙන්න ගත්තා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> "Users ගාණ එකමයි" කියන එකේ තේරුම, හැම වෙලේම "load එකත් එකමයි" කියන එක නෙවෙයි. නිවාඩුවකට, restart එකකට, outage එකකට පස්සේ මිනිස්සු කරන දේවල්, සාමාන්‍ය දවසකට වඩා ගොඩක් බර වෙන්න පුළුවන්.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=mvd5lC4yOg8" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/mvd5lC4yOg8/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Little's Law: The Simple Rule Behind Every Queue</b><span class="m">Flowline, විනාඩි 5. Café එකක් උදාහරණයට අරගෙන Little's Law පැහැදිලි කරනවා (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>වෙබ් අඩවියකට තත්පරයකට අලුත් අය 5 දෙනෙක් එනවා. එක්කෙනෙක් විනාඩි 2ක් ඉන්නවා. එකවර කී දෙනෙක් ඉන්නවද?</li>
+<li>ඔබේ test එකේ users 200ක් ඉන්නවා, ඒත් think time නෑ. ඒකේ වැරැද්ද මොකක්ද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>5 × තත්පර 120 = users 600ක්.</li>
+<li>හැම virtual user කෙනෙක්ම විරාමයක් නැතුව requests යවනවා. ඒ නිසා එහෙම 200ක්, ඇත්ත මිනිස්සු 200කට වඩා ගොඩක් වැඩි load එකක් හදනවා. ඇත්තම users කී දෙනෙකුට සේවය දෙන්න පුළුවන්ද කියලා මේ ප්‍රතිඵලයෙන් දැනගන්න බෑ.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="03-types-of-performance-tests.html">පෙර පාඩම<b>Performance test වර්ග</b></a><a class="nx" href="05-goals-sli-slo-sla.html">ඊළඟ පාඩම<b>ඉලක්ක: SLI, SLO සහ SLA</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

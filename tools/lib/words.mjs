@@ -115,7 +115,7 @@ export const LANGUAGES = {
     inTopic: (length, n) => `${length}, ${n} වෙනි පාඩමේ`,
     years: (title, from, to) => `${title}, ${from} ඉඳන් ${to} වෙනකම්`,
     about: "මේ පාඩම් ගැන",
-    voice: one => `${one ? "වීඩියෝවේ" : "වීඩියෝවල"} තියෙන්නේ පරිගණකයකින් හදපු කටහඬක්.`,
+    voice: one => `${one ? "වීඩියෝවේ" : "වීඩියෝවල"} තියෙන්නේ පරිගණකයකින් හදපු කටහඬක්. ඒක හදලා තියෙන්නේ අශෝක වීරවර්ධන (Ashoka Weerawardhana) මහතාගේ හඬ පටිගත කරලා. කටහඬේ නම [Sinhala TTS Piper Version 1](https://huggingface.co/intellisr/sinhala-tts-piper-v1). ඒක හැදුවේ Intellisr සහ Access to Success Organization (GPL-3.0).`,
     offline: youtube => `අන්තර්ජාලය නැතුවත් මේ පාඩම් බලන්න පුළුවන්. අන්තර්ජාලය ඕනේ වෙනත් වෙබ් අඩවිවලට යන්න${youtube ? " සහ YouTube පින්තූර බලන්න" : ""} විතරයි.`,
     script: {
       pause: "චලනය නවත්වන්න",

@@ -40,7 +40,7 @@ Write the way a good teacher talks to a student: spoken grammar with correct spe
 - Call the reader ඔබ, not ඔයා. Be friendly, but do not use slang.
 - Use short sentences with one idea each.
 - Keep technical terms in English letters, because the learner meets them in tools, documents and interviews. Explain a term in Sinhala the first time: "**Response time** (ප්‍රතිචාර කාලය) කියන්නේ ...". Do not invent Sinhala names for terms.
-- Put එක after an English noun: server එක, server එකට, request එකක්, browser එකෙන්. For more than one: servers, requests තුනක්.
+- Put එක after an English noun: server එක, server එකට, request එකක්, browser එකෙන්. For more than one: servers, servers වලට, requests තුනක්. For people: users ලාට, engineers ලා.
 - Write measured values and large numbers in digits: තත්පර 2ක්, 20%ක්, 5,000 දෙනෙක්. Small numbers in a story can be words: හත් දෙනෙක්, requests තුනක්.
 - Keep names of companies and foreign people in English letters. Write Sri Lankan names in Sinhala letters, such as නිමල්.
 - Give the meaning of a quote in Sinhala, without quotation marks.
@@ -76,7 +76,7 @@ The website looks for many of these labels, so copy them exactly.
 - `diagrams.py` and `scenes.js` can draw Sinhala without extra settings. The letters are taller and the words longer than in English, so leave more room.
 - The voice reads only Sinhala letters. When a caption has English words, digits or symbols, add `s` to that scene with everything spelled in Sinhala letters. `videos.mjs` stops and lists the scenes that need it.
 - The voice speaks about 95 Sinhala words per minute, so write 85 to 100 words for a video.
-- The voice is free for learning. If the learner wants to publish a video, tell them to read its licence first. The link is in `tools\narrate_sinhala.py`.
+- The voice is a computer copy of a real person's voice, and its makers say that voice rights may add terms to its licence (GPL-3.0). The repo is public. The learner was told this and chose to publish the Sinhala videos with a credit. The website adds the credit by itself, from `voice` in `tools\lib\words.mjs`. Keep it, and put the same line in the `README.md` of a subject with Sinhala videos.
 
 ## Protect the letters
 

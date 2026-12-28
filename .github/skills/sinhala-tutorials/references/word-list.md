@@ -24,6 +24,11 @@ Use the same word for the same thing in every subject. The corrections from the 
 | send, receive, save, delete | යවනවා, ලැබෙනවා, save කරනවා, මකනවා |
 | check, measure, fix, compare | පරීක්ෂා කරනවා, මනිනවා, හදනවා, සසඳනවා |
 | increase, decrease, crash | වැඩි වෙනවා, අඩු වෙනවා, කඩා වැටෙනවා |
+| solve a problem (හදනවා can also mean to create one) | ප්‍රශ්නයක් විසඳනවා |
+| cope with a crowd, how often? | සෙනඟකට ඔරොත්තු දෙනවා, කොච්චර නිතරද? |
+| at the same time, suddenly, gradually | එකවර, එකපාරටම, ටිකෙන් ටික |
+| pretend user, real user, on purpose | බොරු user කෙනෙක්, ඇත්තම user කෙනෙක්, හිතාමතාම |
+| warning, promise, penalty, evidence | අනතුරු ඇඟවීම, පොරොන්දුව, දඩය, සාක්ෂි |
 | what is X? | X කියන්නේ මොකක්ද? |
 | for example, that is why, but | උදාහරණයක් විදිහට, ඒ නිසා, ඒත් |
 
@@ -45,6 +50,12 @@ The voice says ෆ (software, file, Facebook) and ගූගල් weakly, so let
 | tool, report, chart | ටූල්, රිපෝට්, චාට් |
 | login, user, email | ලොගින්, යූසර්, ඊමේල් |
 | cache | කෑෂ් |
+| system, data, cashier, ticket | සිස්ටම්, ඩේටා, කැෂියර්, ටිකට් |
+| users, servers, requests, testers | යූසර්ස්, සර්වර්ස්, රික්වෙස්ට්ස්, ටෙස්ටර්ස් |
+| web servers, app servers | වෙබ් සර්වර්ස්, ඇප් සර්වර්ස් |
+| peak, bottleneck, memory leaks | පීක්, බොටල්නෙක්, මෙමරි ලීක්ස් |
+| smoke test, stress test, spike test, soak test | ස්මෝක් ටෙස්ට්, ස්ට්‍රෙස් ටෙස්ට්, ස්පයික් ටෙස්ට්, සෝක් ටෙස්ට් |
+| volume test, scalability test, breakpoint test | වොලියුම් ටෙස්ට්, ස්කේලබිලිටි ටෙස්ට්, බ්‍රේක් පොයින්ට් ටෙස්ට් |
 | save, key, hash, salt, encryption | සේව්, කී, හෑෂ්, සෝල්ට්, එන්ක්‍රිප්ෂන් |
 | API, DNS, URL | ඒ පී අයි, ඩී එන් එස්, යූ ආර් එල් |
 | Google, Amazon, Facebook | ගූගල්, ඇමසන්, ෆේස්බුක් |

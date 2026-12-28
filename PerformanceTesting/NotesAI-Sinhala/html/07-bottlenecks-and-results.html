@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Bottlenecks සහ ප්‍රතිඵල කියවන හැටි | Performance Testing පාඩම්</title>
+<meta name="description" content="හැම වෙලේම එක කොටසක් මුළු system එකම සීමා කරනවා. ඔබේ වැඩේ ඒ කොටස හොයාගන්න එකයි.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-current="page">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">7</span> Bottlenecks සහ ප්‍රතිඵල කියවන හැටි</h1><p>හැම වෙලේම එක කොටසක් මුළු system එකම සීමා කරනවා. ඔබේ වැඩේ ඒ කොටස හොයාගන්න එකයි.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 270 L220 95 C250 70 280 65 320 65 H590"/><path class="ln " pathLength="1" style="--i:2" d="M20 255 H230 C300 253 330 235 380 190 L590 20"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#bottleneck-එකක්-කියන්නේ-මොකක්ද">Bottleneck එකක් කියන්නේ මොකක්ද?</a></li><li><a href="#ඉගෙන-ගන්න-ඕනේ-වැදගත්ම-chart-එක">ඉගෙන ගන්න ඕනේ වැදගත්ම chart එක</a></li><li><a href="#බලන්න-ඕනේ-කොහෙද">බලන්න ඕනේ කොහෙද?</a></li><li><a href="#bottleneck-එක-හොයාගන්නේ-කොහොමද">Bottleneck එක හොයාගන්නේ කොහොමද?</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="bottleneck-එකක්-කියන්නේ-මොකක්ද">Bottleneck එකක් කියන්නේ මොකක්ද?</h2>
+<p>බෝතලයකින් වතුර වක් කරද්දී, වතුර එන වේගය තීරණය කරන්නේ බෝතලේ පටු කටයි. බෝතලය ලොකු කළාට වැඩක් නෑ.</p>
+<figure class="figure"><a href="assets/images/bottleneck.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/bottleneck.png" alt="Load balancer එකේදී තත්පරයට 1,000 ඉඳන් database එකේදී තත්පරයට 100 වෙනකම් පටු වෙන බටයක්" width="1430" height="520" loading="lazy"></a></figure>
+<p>මේ පින්තූරේ web servers දෙගුණ කළාට කිසිම වෙනසක් වෙන්නේ නෑ. Database එකෙන් තාම යන්නේ තත්පරයට requests 100යි. Database එක හැදුවොත්, <em>ඊළඟට</em> පටුම කොටස අලුත් bottleneck එක වෙනවා. ඒ තමයි තත්පරයට 300ක් යවන app servers. ඒක සාමාන්‍ය දෙයක්. Testing කියන්නේ චක්‍රයක් වෙන්නේ ඒ නිසයි.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/find-the-bottleneck.jpg" width="1280" height="720" aria-label="Bottleneck එක හොයමු"><source src="assets/videos/find-the-bottleneck.mp4" type="video/mp4"><a href="assets/videos/find-the-bottleneck.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: Bottleneck එක හොයමු (තත්පර 58)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>හැම request එකක්ම system එකේ කොටස් කිහිපයක් හරහා යනවා. තත්පරයකට requests 500ක් web servers වලට පුළුවන්, app servers වලට 300ක් පුළුවන්. ඒත් database එකට පුළුවන් 100ක් විතරයි. ඒ නිසා තත්පරයකට යන්නේ requests 100යි. අනිත් ඒවා database එක ඉස්සරහ බලාගෙන ඉන්නවා. Web servers දෙගුණ කළොත්? කිසිම වෙනසක් වෙන්නේ නෑ. සීමාව තාම database එකමයි. දැන් අපි database එක හදනවා. එතකොට ඒකට තත්පරයකට requests 400ක් පුළුවන්. මුළු ගාණ 300ට නගිනවා. දැන් අලුත් bottleneck එක app servers. Testing කියන්නේ චක්‍රයක් වෙන්නේ ඒ නිසයි. පටුම කොටස හොයන්න, ඒක හදන්න, ආයෙත් test කරන්න.</p></details></figcaption></figure>
+<h2 id="ඉගෙන-ගන්න-ඕනේ-වැදගත්ම-chart-එක">ඉගෙන ගන්න ඕනේ වැදගත්ම chart එක</h2>
+<p>මේ animation එකේදී, සරල system model එකකට users ටිකෙන් ටික එකතු වෙනවා.</p>
+<figure class="figure"><img src="assets/images/knee-curve.gif" alt="Animation එකක්: throughput එක වැඩි වෙලා නවතිනවා, response time එක අඩුවෙන් තිබිලා පස්සේ වැඩි වෙනවා" width="792" height="492" loading="lazy" data-still="assets/images/knee-curve-still.png"></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">කලාපය</th>
+<th scope="col">තත්පරයට requests</th>
+<th scope="col">Response time</th>
+<th scope="col">තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>සුවපහසුයි</strong> (කොළ)</td>
+<td>Users එක්ක වැඩි වෙනවා</td>
+<td>අඩුයි</td>
+<td>හොඳ තත්ත්වයක්. වැඩ කරන්න ඕනේ මෙතන.</td>
+</tr>
+<tr>
+<td><strong>Knee</strong> (තැඹිලි)</td>
+<td>වැඩි වෙන්නේ හෙමින්</td>
+<td>වැඩි වෙන්න පටන් ගන්නවා</td>
+<td>සීමාවට ළඟයි. අනතුරු ඇඟවීම් මෙතනට දාන්න.</td>
+</tr>
+<tr>
+<td><strong>බර වැඩියි</strong> (රතු)</td>
+<td>වැඩි වෙන්නේ නෑ</td>
+<td>හැම user කෙනෙක් එක්කම වැඩි වෙනවා</td>
+<td>තව users ආවාම වෙන්නේ පෝලිම දික් වෙන එක විතරයි</td>
+</tr>
+</tbody>
+</table></div>
+<p>මේ model එකේ users 200 ඉඳන් 300ට ගියාට, වැඩිපුර ඉවර වෙන වැඩක් <strong>නෑ</strong>. වෙන්නේ response time එක තත්පර 1 ඉඳන් 2ට දෙගුණ වෙන එක විතරයි. ඇත්තම systems මීටත් වඩා නරක් වෙන්න පුළුවන්. රතු කලාපයේදී errors එන්නත්, කඩා වැටෙන්නත් පුළුවන්.</p>
+<h2 id="බලන්න-ඕනේ-කොහෙද">බලන්න ඕනේ කොහෙද?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පේන දේ</th>
+<th scope="col">වෙන්න පුළුවන් හේතුව</th>
+<th scope="col">ඊළඟට බලන්න ඕනේ තැන</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU එක 100%ට ළඟයි</td>
+<td>බර ගණනය කිරීම්, හොඳට ලියලා නැති code</td>
+<td>Code එක profile කරන්න</td>
+</tr>
+<tr>
+<td>Memory වැඩි වෙවී යනවා, අඩු වෙන්නේම නෑ</td>
+<td>Memory leak එකක්</td>
+<td>තව දිග soak test එකක් කරන්න</td>
+</tr>
+<tr>
+<td>CPU එක අඩුයි, ඒත් උත්තර හෙමින්</td>
+<td>Database එකක්, වෙන service එකක්, නැත්නම් lock එකක් එනකම් බලාගෙන ඉන්නවා</td>
+<td>Slow query log එක, connection pools, පිටින් තියෙන services</td>
+</tr>
+<tr>
+<td>තත්පරයට requests වැඩි වෙන්නේ නැතුව නවතිනවා</td>
+<td>සීමාවකට ඇවිත්</td>
+<td>ඒ මොහොතේ පිරිලා තියෙන්නේ මොන resource එකද?</td>
+</tr>
+<tr>
+<td>එක්තරා users ගාණකට ආවාම එකපාරටම errors එනවා</td>
+<td>Settings වල දාලා තියෙන සීමාවක්, උදාහරණයක් විදිහට උපරිම connections ගාණ</td>
+<td>Settings</td>
+</tr>
+<tr>
+<td>හෙමින් වෙන්නේ මුල් විනාඩි කිහිපයේදී විතරයි</td>
+<td>හිස් caches</td>
+<td>පස්සේ එන ප්‍රතිඵල එක්ක සසඳන්න</td>
+</tr>
+</tbody>
+</table></div>
+<p>මේවා හොයන්න පටන් ගන්න තැන් විතරයි, සාක්ෂි නෙවෙයි. මොකක් හරි වෙනස් කරන්න කලින්, හේතුව data වලින් තහවුරු කරගන්න.</p>
+<h2 id="bottleneck-එක-හොයාගන්නේ-කොහොමද">Bottleneck එක හොයාගන්නේ කොහොමද?</h2>
+<ol>
+<li>Response time එක වැඩි වෙන්න පටන් ගන්න මොහොත හොයන්න.</li>
+<li><strong>ඒ මොහොතේම</strong> system එකේ හැම කොටසක්ම බලන්න.</li>
+<li>පිරිලා තියෙන, නැත්නම් බලාගෙන ඉන්න දේ හොයන්න: CPU, memory, disk, network, connections නැත්නම් threads.</li>
+<li>ඒ එක දේ විතරක් හදන්න.</li>
+<li>ඒ test එකම ආයෙත් කරන්න.</li>
+</ol>
+<h2 id="ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</h2>
+<section class="incident " aria-labelledby="github-database-එකට-බර-වැඩි-වුණු-හැටි-2022"><div class="when"><b>2022</b><span>වැරදුණා</span></div><div class="what"><h3 id="github-database-එකට-බර-වැඩි-වුණු-හැටි-2022">GitHub database එකට බර වැඩි වුණු හැටි</h3><p class="fact "><b>මොකද වුණේ</b> 2022 මාර්තු මාසේ GitHub එකේ outages කිහිපයක් වුණා. මාර්තු 16 වෙනිදා පැය පහකට වඩා users ලාට වෙනස්කම් save කරන්න බැරි වුණා. Code push කරන්නවත්, issues වෙනස් කරන්නවත් බැරි වුණා.</p><p class="fact "><b>හේතුව</b> කාර්යබහුලම වෙලාවේ, හැමෝම පාවිච්චි කරන එක database එකකට වැඩ වැඩි වුණා. ඒකේ සමහර queries හොඳට ලියලා තිබුණේ නෑ. System එක <strong>උපරිම connections ගාණට</strong> ආවා. ඒ නිසා අලුත් requests වලට ඇතුළට එන්න බැරි වුණා. විසඳුමේ කොටසක් විදිහට GitHub index එකක් එකතු කළා. Index එකක් තිබුණාම, ඔක්කොම කියවන්නේ නැතුව database එකට data හොයාගන්න පුළුවන්.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> වෙන වෙනම features ගොඩක් පාවිච්චි කළේ එකම database එක. ඒ නිසා එක bottleneck එකකින් ඔක්කොම නැවතුණා. සෙනඟ අඩු දවසක හෙමින් query එකක අවුලක් පේන්නේ නැති වෙන්න පුළුවන්. ඒත් peak එකේදී ඒකෙන් outage එකක් වෙන්න පුළුවන්.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://github.blog/news-insights/company-news/an-update-on-recent-service-disruptions/" target="_blank" rel="noopener">GitHub blog</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="slack-සහ-රවට්ටන-cpu-ගාණ-2021"><div class="when"><b>2021</b><span>වැරදුණා</span></div><div class="what"><h3 id="slack-සහ-රවට්ටන-cpu-ගාණ-2021">Slack සහ රවට්ටන CPU ගාණ</h3><p class="fact "><b>මොකද වුණේ</b> <a href="04-workload-modelling.html#slack-සහ-අවුරුද්දේ-පළවෙනි-වැඩ-දවස-2021">2021 ජනවාරි outage එක</a> වෙද්දී, Slack web servers වල CPU පාවිච්චිය <strong>අඩු වුණා</strong>. ඒ නිසා servers අඩුවෙන් ඇති කියලා auto-scaling එක තීරණය කළා. ඒක servers <em>අයින් කරන්න</em> පටන් ගත්තා.</p><p class="fact "><b>හේතුව</b> Servers නිකන් හිටියා නෙවෙයි. එයාලා හෙමින් network එකක් එනකම් හිර වෙලා හිටියේ. බලාගෙන ඉන්න CPU ඕනේ වෙන්නේ හරිම ටිකයි. ටිකකට පස්සේ ඒ system එකම, විනාඩි 15ක් විතර ඇතුළත servers 1,200ක් එකතු කරන්න හැදුවා. ඒකෙන්, අලුත් servers සූදානම් කරන service එකටත් බර වැඩි වුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> CPU එක අඩුයි කියන්නේ හැම වෙලේම හොඳයි කියන එක නෙවෙයි. System එක බලාගෙන ඉන්නේ මොකක් එනකම්ද කියලා බලන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="robinhood-සහ-thundering-herd-2020"><div class="when"><b>2020</b><span>වැරදුණා</span></div><div class="what"><h3 id="robinhood-සහ-thundering-herd-2020">Robinhood සහ "thundering herd"</h3><p class="fact "><b>මොකද වුණේ</b> Robinhood කියන්නේ shares ගන්න විකුණන්න පුළුවන් app එකක්. 2020 මාර්තු මාසේ, වෙළඳපොළ හරිම කාර්යබහුල කාලෙක ඒක වැටුණා.</p><p class="fact "><b>හේතුව</b> කවදාවත් නැති තරම් වැඩ ආපු නිසා systems වලට ලොකු බරක් ආවා කියලා සමාගම කිව්වා. ඒකෙන් "thundering herd" එකක් හැදුණා. ඒ කියන්නේ හරිම ලොකු requests ගාණක් එකම මොහොතේ කඩාගෙන එන එකයි. ඒකෙන් එයාලගේ DNS එක කැඩුණා. පරිගණක නම් පාවිච්චි කරලා එකිනෙකා හොයාගන්නේ DNS එකෙන්.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> කැඩෙන්නේ ඔබ බලාගෙන හිටපු කොටස නොවෙන්න පුළුවන්. DNS, login වගේ උදව් කරන services ත් ඔබේ tests වලටයි monitoring එකටයි එකතු කරන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://robinhood.com/us/en/newsroom/an-update-from-robinhoods-founders/" target="_blank" rel="noopener">Robinhood</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=K9w2cipqfvc" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/K9w2cipqfvc/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Performance Analysis: The USE Method</b><span class="m">Brendan Gregg කරපු කතාවක්, විනාඩි 56. Bottlenecks හොයාගන්න පියවරෙන් පියවර ක්‍රමයක්. ටිකක් අමාරුයි (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>Bottleneck පින්තූරේ app servers ගාණ සමාගම දෙගුණ කරනවා. මුළු ගාණට මොකද වෙන්නේ?</li>
+<li>App එක හෙමින් කියලා users කියනවා, ඒත් CPU එක 15%යි. ඔබ බලන්නේ මොනවද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>කිසිම වෙනසක් වෙන්නේ නෑ. Database එකෙන් තාම යන්නේ තත්පරයට requests 100යි.</li>
+<li>System එක බලාගෙන ඉන්නේ මොකක් එනකම්ද කියලා: හෙමින් database queries, පිරුණු connection pool එකක්, වෙන service එකක්, නැත්නම් network එක.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="06-testing-process.html">පෙර පාඩම<b>Performance test එකක් කරන පියවර</b></a><a class="nx" href="08-common-mistakes-and-checklist.html">ඊළඟ පාඩම<b>ගොඩක් අය කරන වැරදි සහ checklist එක</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. ගොඩක් අය කරන වැරදි සහ checklist එක | Performance Testing පාඩම්</title>
+<meta name="description" content="Performance tests ගොඩක් වැරදෙන්නේ tool එක වැරදි නිසා නෙවෙයි, test එක ඇත්තට සමාන නැති නිසයි.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක" aria-current="page">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">8</span> ගොඩක් අය කරන වැරදි සහ checklist එක</h1><p>Performance tests ගොඩක් වැරදෙන්නේ tool එක වැරදි නිසා නෙවෙයි, test එක ඇත්තට සමාන නැති නිසයි.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 35 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:2" d="M30 60 l13 14 l38 -46"/><rect class="pop soft" style="--i:3" x="125" y="48" width="330" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 125 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:3" d="M30 150 l13 14 l38 -46"/><rect class="pop soft" style="--i:5" x="125" y="138" width="250" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:2" d="M20 215 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:4" d="M30 240 l13 14 l38 -46"/><rect class="pop soft" style="--i:7" x="125" y="228" width="390" height="22" rx="11"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#අලුත්-අය-ගොඩක්-වෙලාවට-කරන-වැරදි">අලුත් අය ගොඩක් වෙලාවට කරන වැරදි</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</a></li><li><a href="#checklist-එක">Checklist එක</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="අලුත්-අය-ගොඩක්-වෙලාවට-කරන-වැරදි">අලුත් අය ගොඩක් වෙලාවට කරන වැරදි</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">වැරැද්ද</th>
+<th scope="col">ඒක ප්‍රශ්නයක් ඇයි</th>
+<th scope="col">ඒ වෙනුවට මේක කරන්න</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ඉලක්කයක් නැතුව test කරනවා</td>
+<td>Pass ද, fail ද කියලා කාටවත් කියන්න බෑ</td>
+<td>මුලින්ම පැහැදිලි ඉලක්කයක් ලියන්න (<a href="05-goals-sli-slo-sla.html">5 වෙනි පාඩම</a>)</td>
+</tr>
+<tr>
+<td>Average එක විතරක් report කරනවා</td>
+<td>හෙමින්ම පිටුව ආපු අය ඒකෙන් හැංගෙනවා</td>
+<td>p95 සහ p99 report කරන්න (<a href="02-key-metrics.html">2 වෙනි පාඩම</a>)</td>
+</tr>
+<tr>
+<td>Think time නෑ</td>
+<td>Virtual users හැසිරෙන්නේ robots වගේ</td>
+<td>ඇත්තට සමාන විරාම දාන්න (<a href="04-workload-modelling.html">4 වෙනි පාඩම</a>)</td>
+</tr>
+<tr>
+<td>හැම user කෙනෙක්ම එකම data එක්ක එකම දේ කරනවා</td>
+<td>උත්තර දෙන්නේ cache එකෙන්, ඒ නිසා ප්‍රතිඵල ඕනෑවට වඩා හොඳට පේනවා</td>
+<td>එක එක accounts, බඩු සහ සෙවීම් පාවිච්චි කරන්න</td>
+</tr>
+<tr>
+<td>හරිම පොඩි test database එකක්</td>
+<td>සෙවීම් ඉක්මන් වෙන්නේ data අඩු නිසා විතරයි</td>
+<td>ඇත්තට සමාන data ප්‍රමාණයක් පාවිච්චි කරන්න</td>
+</tr>
+<tr>
+<td>Errors ගණන් ගන්නේ නෑ</td>
+<td>Error pages වේගෙන් එන නිසා, වේගය හොඳයි වගේ පේනවා</td>
+<td>Error rate එකයි, පිටුවේ තියෙන දේයි බලන්න</td>
+</tr>
+<tr>
+<td>Test කරන පරිගණකයට බර වැඩියි</td>
+<td>ඔබ මනින්නේ system එක නෙවෙයි, ඔබේම laptop එකයි</td>
+<td>Test කරන machine එකේ CPU සහ network එකත් බලන්න</td>
+</tr>
+<tr>
+<td>ලොකුම test එකෙන් පටන් ගන්නවා</td>
+<td>ඒක fail වුණොත් ඒ ඇයි කියලා දන්නේ නෑ</td>
+<td>මුලින්ම smoke test එකක්, ඊට පස්සේ හෙමින් වැඩි කරන්න</td>
+</tr>
+<tr>
+<td>දේවල් ගොඩක් එකවර වෙනස් කරනවා</td>
+<td>උදව් වුණේ මොකක්ද කියලා කියන්න බෑ</td>
+<td>එක වෙනසක් කරලා ආයෙත් test කරන්න</td>
+</tr>
+<tr>
+<td>Test කරන්නේ එක පාරයි, ඒකත් launch එකට ටිකකට කලින්</td>
+<td>මුකුත් හදන්න වෙලාවක් නෑ</td>
+<td>කලින්ම test කරන්න, ආයෙ ආයෙත් කරන්න</td>
+</tr>
+<tr>
+<td>අවසර නැතුව test කරනවා</td>
+<td>අනිත් අයට හානි වෙන්න පුළුවන්, නීති විරෝධී වෙන්නත් පුළුවන්</td>
+<td>මුලින්ම ලියපු අවසරයක් ගන්න</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</h2>
+<section class="incident " aria-labelledby="disney-පටන්-ගත්ත-දවස-2019"><div class="when"><b>2019</b><span>වැරදුණා</span></div><div class="what"><h3 id="disney-පටන්-ගත්ත-දවස-2019">Disney+ පටන් ගත්ත දවස</h3><p class="fact "><b>මොකද වුණේ</b> Disney+ පටන් ගත්ත දවසේ ගොඩක් අයට connect වෙන්න බැරි වුණා. පහුවදා වෙද්දී මිලියන 10ක් ලියාපදිංචි වෙලා තිබුණා.</p><p class="fact "><b>හේතුව</b> හිතුවට වඩා සෙනඟ ආවා කියලා තමයි මුලින්ම කිව්වේ. ඒත් සතියකට පස්සේ Disney විධායකයෙක් වෙන හේතුවක් කිව්වා. ප්‍රශ්නය තිබුණේ <strong>app එකේ කොටසක් හදපු විදිහේ</strong>, cloud capacity මදි වුණා නෙවෙයි. ඒ කොටස ආයෙත් ලියනවා කියලත් එයා කිව්වා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> "Users වැඩියි" කියන එක ගොඩක් වෙලාවට කරන්නේ, කලින්ම තිබුණු design ප්‍රශ්නයක් <em>එළියට ගේන</em> එක විතරයි. තව servers ගන්න කලින් ඇත්තම හේතුව හොයන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.cnbc.com/2019/11/20/disney-exec-explains-why-disney-plus-crashed-on-its-first-day.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://www.usatoday.com/story/tech/2019/11/21/disney-plus-error-blamed-on-coding-problems/4263783002/" target="_blank" rel="noopener">USA Today</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="slack-එකේ-dashboards-ත්-නැති-වුණු-හැටි-2021"><div class="when"><b>2021</b><span>වැරදුණා</span></div><div class="what"><h3 id="slack-එකේ-dashboards-ත්-නැති-වුණු-හැටි-2021">Slack එකේ dashboards ත් නැති වුණු හැටි</h3><p class="fact "><b>මොකද වුණේ</b> <a href="04-workload-modelling.html#slack-සහ-අවුරුද්දේ-පළවෙනි-වැඩ-දවස-2021">2021 ජනවාරි outage එක</a> වෙද්දී, ප්‍රශ්නය හොයාගන්න ඕනේ කරන dashboards ත් Slack engineers ලාට නැති වුණා.</p><p class="fact "><b>හේතුව</b> Dashboards වැඩ කළෙත් <em>ඒ අවුල් වුණු network එකෙන්මයි</em>. අනික, අලුත් servers සූදානම් කරන service එක කලින් load test කරලා තිබුණා. ඒත් මේ සිද්ධිය <strong>ඒ tests වලට වඩා ලොකුයි</strong>.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Monitoring එක, ඒකෙන් බලන system එකෙන් වෙන් කරලා තියන්න. System එක ලොකු වෙද්දී tests ආයෙත් කරන්න. පරණ test ප්‍රතිඵලයකින්, අද තියෙන ප්‍රමාණය ගැන දැනගන්න බෑ.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://slack.engineering/slacks-outage-on-january-4th-2021/" target="_blank" rel="noopener">Slack Engineering</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="checklist-එක">Checklist එක</h2>
+<p>හැම test එකකටම මේක පිටපත් කරගන්න පුළුවන්.</p>
+<p><strong>කලින්</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-1"><span>ඉලක්කය ලියලා තියෙනවා: වැඩේ, වෙලාව, ප්‍රතිශතය, load එක, අවසර errors ගාණ</span></label></li>
+<li><label><input type="checkbox" id="check-2"><span>Users හැසිරෙන හැටි ගත්තේ ඇත්තම data වලින්</span></label></li>
+<li><label><input type="checkbox" id="check-3"><span>Environment එකයි data ප්‍රමාණයයි production එකට ළඟයි</span></label></li>
+<li><label><input type="checkbox" id="check-4"><span>Monitoring එක වැඩ කරනවා</span></label></li>
+<li><label><input type="checkbox" id="check-5"><span>අවසරය ලැබිලා, test එක කරන වෙලාව අදාළ teams දන්නවා</span></label></li>
+<li><label><input type="checkbox" id="check-6"><span>Smoke test එක pass වුණා</span></label></li>
+</ul>
+<p><strong>අතරතුර</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-7"><span>Load එක ටිකෙන් ටික වැඩි වෙනවා</span></label></li>
+<li><label><input type="checkbox" id="check-8"><span>Error rate එකයි response time එකයි කවුරුහරි බලාගෙන ඉන්නවා</span></label></li>
+<li><label><input type="checkbox" id="check-9"><span>Test කරන machine එකට බර වැඩි නෑ</span></label></li>
+<li><label><input type="checkbox" id="check-10"><span>හානියක් වෙනවා නම්, test එක ඉක්මනට නවත්වන්න පුළුවන් කෙනෙක් ඉන්නවා</span></label></li>
+</ul>
+<p><strong>පස්සේ</strong></p>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-11"><span>p95, p99, throughput සහ error rate ලියාගත්තා</span></label></li>
+<li><label><input type="checkbox" id="check-12"><span>ප්‍රතිඵල ඉලක්කය සහ baseline එක එක්ක සැසඳුවා</span></label></li>
+<li><label><input type="checkbox" id="check-13"><span>Bottleneck එක සාක්ෂි එක්ක හොයාගත්තා</span></label></li>
+<li><label><input type="checkbox" id="check-14"><span>එක වෙනසක් කරලා, ඒ test එකම ආයෙත් කළා</span></label></li>
+<li><label><input type="checkbox" id="check-15"><span>කෙටි report එකක් යැව්වා, ඒක පටන් ගන්නේ pass ද, fail ද කියන එකෙන්</span></label></li>
+</ul><p><button class="gifbtn" id="clear-checks" type="button" style="margin-left:0" hidden="">ලකුණු ඔක්කොම මකන්න</button> ඔබ දාන ලකුණු මේ browser එකේ මතක තියෙනවා.</p>
+<section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><p>බලන්නේ නැතුව මේවාට උත්තර දෙන්න පුළුවන් නම්, ඔබ මූලික කරුණු දන්නවා.</p><ol>
+<li>Load, stress සහ spike testing අතර වෙනස මොකක්ද?</li>
+<li>Average එකට වඩා p95 එකෙන් වැඩක් තියෙන්නේ ඇයි?</li>
+<li>Think time එකෙන් වෙන්නේ මොකක්ද?</li>
+<li>Throughput එක වැඩි වෙන්නේ නෑ, ඒත් response time එක වැඩි වෙනවා. ඒකෙන් තේරෙන්නේ මොකක්ද?</li>
+<li>SLO එකකයි SLA එකකයි වෙනස මොකක්ද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>Load test එකකින් බලන්නේ බලාපොරොත්තු වෙන මට්ටමයි. Stress test එකක් ඊට උඩින් යනවා. Spike test එකක් එකපාරටම උඩට පනිනවා.</li>
+<li>Average එකෙන් හෙමින් requests හැංගෙනවා. p95 එකෙන් පේන්නේ requests වලින් 95%ක් ඉවර වුණු වෙලාවයි.</li>
+<li>ඇත්ත මිනිස්සු ගන්න විරාම ඒකෙන් දානවා. ඒ නිසා load එක ඇත්තට සමානයි.</li>
+<li>System එක සීමාවට ඇවිත්. අලුත් requests පෝලිමේ බලාගෙන ඉන්නවා විතරයි.</li>
+<li>SLO එකක් ඔබේම ඉලක්කයක්. SLA එකක් පාරිභෝගිකයන්ට දෙන පොරොන්දුවක්, කැඩුවොත් දඩයක් තියෙනවා.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="07-bottlenecks-and-results.html">පෙර පාඩම<b>Bottlenecks සහ ප්‍රතිඵල කියවන හැටි</b></a><a class="nx" href="index.html">පාඩම් ඉවරයි<b>සියලු පාඩම්</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

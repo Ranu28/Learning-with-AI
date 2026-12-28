@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. ඉලක්ක: SLI, SLO සහ SLA | Performance Testing පාඩම්</title>
+<meta name="description" content="&quot;ඇති තරම් වේගවත්&quot; කියන්නේ මොකක්ද කියලා test එකට කලින් තීරණය කරන්න. නැත්නම් ඒක pass ද, fail ද කියලා කාටවත් කියන්න බෑ.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="01-what-is-performance-testing.html" title="Performance testing කියන්නේ මොකක්ද?" aria-label="1 වෙනි පාඩම: Performance testing කියන්නේ මොකක්ද?">1</a></li><li><a href="02-key-metrics.html" title="වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්" aria-label="2 වෙනි පාඩම: වැදගත් මිනුම්: ඔබ කියවන්න ඕනේ ඉලක්කම්">2</a></li><li><a href="03-types-of-performance-tests.html" title="Performance test වර්ග" aria-label="3 වෙනි පාඩම: Performance test වර්ග">3</a></li><li><a href="04-workload-modelling.html" title="Workload modelling: ඇත්තම users වගේ හැසිරෙමු" aria-label="4 වෙනි පාඩම: Workload modelling: ඇත්තම users වගේ හැසිරෙමු">4</a></li><li><a href="05-goals-sli-slo-sla.html" title="ඉලක්ක: SLI, SLO සහ SLA" aria-label="5 වෙනි පාඩම: ඉලක්ක: SLI, SLO සහ SLA" aria-current="page">5</a></li><li><a href="06-testing-process.html" title="Performance test එකක් කරන පියවර" aria-label="6 වෙනි පාඩම: Performance test එකක් කරන පියවර">6</a></li><li><a href="07-bottlenecks-and-results.html" title="Bottlenecks සහ ප්‍රතිඵල කියවන හැටි" aria-label="7 වෙනි පාඩම: Bottlenecks සහ ප්‍රතිඵල කියවන හැටි">7</a></li><li><a href="08-common-mistakes-and-checklist.html" title="ගොඩක් අය කරන වැරදි සහ checklist එක" aria-label="8 වෙනි පාඩම: ගොඩක් අය කරන වැරදි සහ checklist එක">8</a></li></ol></nav>
+<a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">5</span> ඉලක්ක: SLI, SLO සහ SLA</h1><p>"ඇති තරම් වේගවත්" කියන්නේ මොකක්ද කියලා test එකට <em>කලින්</em> තීරණය කරන්න. නැත්නම් ඒක pass ද, fail ද කියලා කාටවත් කියන්න බෑ.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 110H590"/><circle class="pop fill" style="--i:0" cx="40" cy="200" r="15"/><circle class="pop fill" style="--i:1" cx="100" cy="175" r="15"/><circle class="pop fill" style="--i:2" cx="160" cy="215" r="15"/><circle class="pop fill" style="--i:3" cx="220" cy="150" r="15"/><circle class="pop fill" style="--i:4" cx="280" cy="190" r="15"/><circle class="pop fill" style="--i:5" cx="340" cy="165" r="15"/><circle class="pop fill" style="--i:6" cx="400" cy="205" r="15"/><circle class="pop" fill="#FF7A5C" style="--i:7" cx="460" cy="60" r="15"/><circle class="pop fill" style="--i:8" cx="520" cy="180" r="15"/><path class="ln dim" pathLength="1" style="--i:0" d="M40 200L100 175L160 215L220 150L280 190L340 165L400 205L460 60L520 180"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#sli-slo-සහ-sla">SLI, SLO සහ SLA</a></li><li><a href="#999-වගේ-ගණන්වල-තේරුම-මොකක්ද">99.9% වගේ ගණන්වල තේරුම මොකක්ද?</a></li><li><a href="#ඇත්ත-ජීවිතේ-උදාහරණ">ඇත්ත ජීවිතේ උදාහරණ</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>"වෙබ් අඩවිය වේගවත් වෙන්න ඕනේ" කියන එක ඉලක්කයක් නෙවෙයි. මොකද එකම ප්‍රතිඵලය බලලා දෙන්නෙක් දෙවිදිහකට හිතන්න පුළුවන්. "විනාඩි 30ක් ඇතුළත ගෙදරට" කියලා පොරොන්දු වෙන pizza කඩේට පැහැදිලි ඉලක්කයක් තියෙනවා. ඒක සපුරුවද නැද්ද කියලා හැමෝම දන්නවා.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පැහැදිලි නෑ</th>
+<th scope="col">පැහැදිලියි</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Search එක වේගවත් වෙන්න ඕනේ."</td>
+<td>"එකවර users 600ක් ඉද්දී, searches වලින් 95%ක් තත්පර 1ක් ඇතුළත ඉවර වෙනවා."</td>
+</tr>
+<tr>
+<td>"ඒක කඩා වැටෙන්න බෑ."</td>
+<td>"පැයක peak test එකකදී fail වෙන්නේ requests වලින් 0.1%කටත් වඩා අඩුවෙන්."</td>
+</tr>
+<tr>
+<td>"ගොඩක් users ලාට පුළුවන් වෙන්න ඕනේ."</td>
+<td>"Checkout එකට තත්පරයකට orders 50ක් කරන්න පුළුවන්, වේගයේ ඉලක්කයත් කැඩෙන්නේ නෑ."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>හොඳ ඉලක්කයක කොටස් පහක් තියෙනවා:</strong></p>
+<ol>
+<li>මොන වැඩේද? <em>(checkout එක)</em></li>
+<li>කොච්චර ඉක්මනටද? <em>(තත්පර 2ක් ඇතුළත)</em></li>
+<li>Requests වලින් කීයකටද? <em>(95%කට)</em></li>
+<li>මොන load එකකදීද? <em>(එකවර users 600ක්)</em></li>
+<li>Errors කීයක් තිබුණාට කමක් නැද්ද? <em>(0.1%කට වඩා අඩුවෙන්)</em></li>
+</ol>
+<h2 id="sli-slo-සහ-sla">SLI, SLO සහ SLA</h2>
+<figure class="figure"><a href="assets/images/sli-slo-sla.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/sli-slo-sla.png" alt="කොටු තුනක්: SLI කියන්නේ මැනපු ගාණ, SLO කියන්නේ ඉලක්කය, SLA කියන්නේ ගිවිසුම" width="1300" height="468" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">වචනය</th>
+<th scope="col">සම්පූර්ණ නම</th>
+<th scope="col">සරල තේරුම</th>
+<th scope="col">Pizza උදාහරණය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SLI</strong></td>
+<td>Service Level Indicator</td>
+<td>අපි මැනපු ගාණ</td>
+<td>"Pizza වලින් 96%ක් විනාඩි 30ක් ඇතුළත ආවා."</td>
+</tr>
+<tr>
+<td><strong>SLO</strong></td>
+<td>Service Level Objective</td>
+<td>අපිම අපිට දාගත්ත ඉලක්කය</td>
+<td>"අපේ ඉලක්කය 95%යි."</td>
+</tr>
+<tr>
+<td><strong>SLA</strong></td>
+<td>Service Level Agreement</td>
+<td>පාරිභෝගිකයන්ට දෙන පොරොන්දුවක්, කැඩුවොත් දඩයක් තියෙනවා</td>
+<td>"පරක්කු වුණොත් pizza එක නොමිලේ."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ලේසියෙන් මතක තියාගන්න:</strong> "මේක සපුරන්න බැරි වුණොත් මොකද වෙන්නේ?" කියලා අහන්න. උත්තරය දඩයක් නම්, ඒක SLA එකක්. නැත්නම්, බොහෝ විට ඒක SLO එකක්.</p>
+<p>ගොඩක් teams, SLO එක SLA එකට වඩා තද කරලා හදනවා. එතකොට ගිවිසුම කැඩෙන්න කලින්ම අනතුරු ඇඟවීමක් ලැබෙනවා.</p>
+<h2 id="999-වගේ-ගණන්වල-තේරුම-මොකක්ද">99.9% වගේ ගණන්වල තේරුම මොකක්ද?</h2>
+<p><strong>Availability</strong> කියන්නේ service එකක් වැඩ කරන කාලයේ ප්‍රතිශතයයි. ගාණේ පොඩි වෙනසක්, ඇත්ත ජීවිතේදී ලොකු වෙනසක්:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Availability</th>
+<th scope="col">දවස් 30ක මාසෙකට නැවතිලා ඉන්න පුළුවන් වෙලාව</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td>පැය 7 විනාඩි 12</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>විනාඩි 43</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td>විනාඩි 22</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>විනාඩි 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>තව 9ක් එකතු වෙන හැම පාරකම, ඒක සපුරන්න තව ගොඩක් අමාරු වෙනවා, වියදමත් වැඩි වෙනවා. ඔබේ users ලාට ඇත්තටම ඕනේ ගාණ තෝරන්න.</p>
+<h2 id="ඇත්ත-ජීවිතේ-උදාහරණ">ඇත්ත ජීවිතේ උදාහරණ</h2>
+<section class="incident case" aria-labelledby="amazon-ec2-ඇත්තටම-දඩයක්-තියෙන-sla-එකක්"><div class="when"><span>උදාහරණයක්</span></div><div class="what"><h3 id="amazon-ec2-ඇත්තටම-දඩයක්-තියෙන-sla-එකක්">Amazon EC2: ඇත්තටම දඩයක් තියෙන SLA එකක්</h3><p class="fact "><b>මේක මොකක්ද</b> Amazon එක EC2 කියන service එකෙන් servers කුලියට දෙනවා. එක region එකක තැන් කිහිපයක servers බෙදලා තියාගන්න පාරිභෝගිකයන්ට, මාසෙකට අඩුම තරමේ 99.99%ක uptime එකක් දෙනවා කියලා එයාලගේ ප්‍රසිද්ධ ගිවිසුමේ තියෙනවා.</p><p class="fact "><b>ඒක කැඩුණොත් වෙන දේ</b> පාරිභෝගිකයන්ට බිලෙන් කොටසක් credit එකක් විදිහට ආපහු ඉල්ලගන්න පුළුවන්.</p><div class="table"><table>
+<thead>
+<tr>
+<th scope="col">මාසේ uptime එක</th>
+<th scope="col">Credit එක</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99.99%කට වඩා අඩුයි</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>99.0%කට වඩා අඩුයි</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>95.0%කට වඩා අඩුයි</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> SLA එකක් performance එක සල්ලි බවට හරවනවා. විස්තරත් හොඳට කියවන්න. මෙතනදී credit එක <em>ඉල්ලන්න ඕනේ</em> පාරිභෝගිකයයි. ඒ වෙලාවේ එයාට නැති වුණු business එකට ඒකෙන් සල්ලි ලැබෙන්නේ නෑ.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://aws.amazon.com/compute/sla/" target="_blank" rel="noopener">Amazon Compute SLA</a> (ඉංග්‍රීසි, 2022 මැයි 25 වෙනිදා version එක)</p></div></section>
+
+
+
+<section class="incident good" aria-labelledby="google-එයාලගේම-service-එකක්-හිතාමතා-නවත්වනවා"><div class="when"><span>සාර්ථකයි</span></div><div class="what"><h3 id="google-එයාලගේම-service-එකක්-හිතාමතා-නවත්වනවා">Google එයාලගේම service එකක් හිතාමතා නවත්වනවා</h3><p class="fact "><b>මොකද වුණේ</b> Google ඇතුළේ Chubby කියලා service එකක් තියෙනවා. ඒක fail වුණේ හරිම කලාතුරකින්. ඒ නිසා අනිත් teams හිතන්න ගත්තා ඒක <em>කවදාවත්</em> fail වෙන්නේ නෑ කියලා. ඒක fail වුණු වෙලාවේ එයාලගේ services ත් fail වුණා.</p><p class="fact "><b>එයාලා කරපු දේ</b> මාස තුනක් ඇතුළත Chubby එකේ ඇත්තම outage එකක් වුණේ නැත්නම්, Google <strong>හිතාමතාම ඒක ටික වෙලාවකට නවත්වනවා</strong>. හැබැයි ඒකෙන් SLO එක කැඩෙන්නේ නෑ.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඉලක්කයක් කියන්නේ, මොනවද බලාපොරොත්තු වෙන්න ඕනේ කියලා අනිත් අයට දෙන පණිවිඩයක්. ඔබ හැම වෙලේම ඉලක්කයට වඩා ගොඩක් හොඳට වැඩ කළොත්, මිනිස්සු හැමදාම එහෙම වෙයි කියලා හිතනවා.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://sre.google/sre-book/service-level-objectives/" target="_blank" rel="noopener">Google SRE Book, 4 වෙනි පරිච්ඡේදය</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=tEylFyxbDLE" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/tEylFyxbDLE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>SLIs, SLOs, SLAs, oh my!</b><span class="m">Google Cloud Tech, විනාඩි 8. Google engineers ලා මේ වචන තුන පැහැදිලි කරනවා (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>මේ ඉලක්කය හොඳ කරන්න: "Login එක ඉක්මන් වෙන්න ඕනේ."</li>
+<li>Team එකක ඉලක්කය 99.9%යි. ඒත් ඒක කැඩුණොත් පාරිභෝගිකයන්ට කිසිම ගෙවීමක් කරන්නේ නෑ. ඒක SLO එකක්ද, SLA එකක්ද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>උදාහරණයක් විදිහට: "එකවර users 1,000ක් ඉද්දී, logins වලින් 95%ක් තත්පර 1ක් ඇතුළත ඉවර වෙනවා. Fail වෙන්නේ 0.1%කටත් වඩා අඩුවෙන්."</li>
+<li>SLO එකක්. ඒක සපුරන්න බැරි වුණාට, ගිවිසුමකින් වෙන දෙයක් නෑ.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="04-workload-modelling.html">පෙර පාඩම<b>Workload modelling: ඇත්තම users වගේ හැසිරෙමු</b></a><a class="nx" href="06-testing-process.html">ඊළඟ පාඩම<b>Performance test එකක් කරන පියවර</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

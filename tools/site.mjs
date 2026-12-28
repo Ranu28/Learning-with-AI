@@ -231,7 +231,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), page(brand, s.description, single
 ${parts.map((part, p) => { const group = topics.filter(t => t.part === p); return `<section><h2>${single ? w.theTopics(group.length) : esc(w.part(parseInt(part), s.partTitles?.[parseInt(part)] ?? part.replace(/^\d+\. /, "")))}</h2>${!p && hurry ? `<p>${esc(hurry)}</p>` : ""}${list(group)}</section>`; }).join("\n")}
 ${videos.length ? `<section><h2>${w.videos(one)}</h2><p>${w.videosAbout(one)}</p><div class="reel">${videos.map(v => `<a href="${v.topic.page}#${v.anchor}"><div class="fr"><img src="assets/videos/${v.id}.jpg" alt="" width="1280" height="720" loading="lazy"></div>${esc(v.title)} <span>${w.inTopic(w.length(v.seconds), v.topic.number)}</span></a>`).join("")}</div></section>` : ""}
 ${incidents.length ? `<section><h2>${esc(years.length > 1 ? w.years(incidentTitle, years[0], years.at(-1)) : incidentTitle)}</h2><ul class="years">${incidents.map(i => `<li${i.year ? "" : ' class="plain"'}>${i.year ? `<time datetime="${i.year}">${i.year}</time>` : ""}<div><a href="${i.href}">${esc(i.name)}</a><span>${esc(i.lesson)}</span></div></li>`).join("")}</ul></section>` : ""}
-<section class="about"><h2>${w.about}</h2><ul>${about.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>
+<section class="about"><h2>${w.about}</h2><ul>${about.map(a => `<li>${esc(a).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</li>`).join("")}</ul></section>
 </main>`, "home"));
 
 for (const p of parts.keys()) if (topics.filter(t => t.part === p).length > 10) console.log(`Note: "${parts[p]}" has more than 10 topics, so the topic numbers in the top bar will not fit on a phone`);
