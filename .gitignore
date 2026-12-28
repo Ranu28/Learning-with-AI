@@ -5,3 +5,4 @@ __pycache__/
 .env
 Thumbs.db
 desktop.ini
+PerformanceTesting/practice/*.html

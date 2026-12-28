@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Your first load test | Performance Testing Notes</title>
+<meta name="description" content="Send the crowd of a normal busy hour, hold it steady, and let the thresholds say pass or fail.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test" aria-current="page">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/13-load-test.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">13</span> Your first load test</h1><p>Send the crowd of a normal busy hour, hold it steady, and let the thresholds say pass or fail.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 85H590"/><path class="ln " pathLength="1" style="--i:0" d="M20 270 L140 85 H460 L580 270"/><circle class="pop fill" style="--i:6" cx="180" cy="185" r="15"/><circle class="pop fill" style="--i:7" cx="240" cy="185" r="15"/><circle class="pop fill" style="--i:8" cx="300" cy="185" r="15"/><circle class="pop fill" style="--i:9" cx="360" cy="185" r="15"/><circle class="pop fill" style="--i:10" cx="420" cy="185" r="15"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 270 H580"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#from-visits-to-virtual-users">From visits to virtual users</a></li><li><a href="#the-script">The script</a></li><li><a href="#run-it">Run it</a></li><li><a href="#was-the-test-itself-right">Was the test itself right?</a></li><li><a href="#save-your-baseline">Save your baseline</a></li><li><a href="#other-shapes-same-visitor">Other shapes, same visitor</a></li><li><a href="#real-world-scenarios">Real-world scenarios</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>Before a new restaurant opens, the owner invites friends for a practice evening. They arrive in small groups until every table is taken. Then everybody stays for a while, and the owner watches: can the kitchen keep up?</p>
+<p>A load test has the same three phases:</p>
+<ol>
+<li><strong>Ramp-up:</strong> users join little by little.</li>
+<li><strong>Steady:</strong> the number of users stays the same. This is where you measure.</li>
+<li><strong>Ramp-down:</strong> the users leave.</li>
+</ol>
+<h2 id="from-visits-to-virtual-users">From visits to virtual users</h2>
+<p>The owner of the tea shop says, "In our busiest hour, we expect 54,000 visits." How many virtual users is that?</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Calculation</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visits in the busiest hour</td>
+<td>from the owner</td>
+<td>54,000</td>
+</tr>
+<tr>
+<td>Visits per second</td>
+<td>54,000 ÷ 3,600</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Length of one visit</td>
+<td>measured in <a href="12-realistic-users.html#try-one-visit-first">topic 12</a></td>
+<td>about 4 seconds</td>
+</tr>
+<tr>
+<td>Virtual users</td>
+<td>15 × 4</td>
+<td><strong>60</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>This is Little's Law from topic 4: new visits per second × the time that each visit takes.</p>
+<aside class="callout"><p><strong>Note:</strong> Our virtual users only pause for about a second. Real visitors stay for minutes, so many more of them are in the shop at the same time. But for the shop, the important number is the same: 15 new visits per second.</p></aside><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/how-many-users.jpg" width="1280" height="720" aria-label="How many virtual users do I need?"><source src="assets/videos/how-many-users.mp4" type="video/mp4"><a href="assets/videos/how-many-users.mp4">Open the video</a></video><figcaption><strong>Watch: How many virtual users do I need? (55 seconds)</strong><details><summary>Read the words instead</summary><p>The tea shop expects 15 visits per second. How many virtual users do we need? Start with a small example. Every second, two people walk into a shop. Each of them stays for four seconds, and then leaves. Count the people inside. Soon there are always eight: two per second, times four seconds. This is Little's Law, and it works for the tea shop too. 15 visits per second, times 4 seconds, is 60 users. In the test, the users join little by little. This is the ramp-up. Then 60 users stay for two minutes. This is the time when you measure. At the end, they leave again, and k6 tells you: passed or failed.</p></details></figcaption></figure>
+<h2 id="the-script">The script</h2>
+<p><a href="../../practice/load.js">load.js</a> does not repeat what a visitor does. It takes the finished visit from <code>visitor.js</code>:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// load.js: the busiest hour of a normal day</span>
+<span class="hljs-keyword">import</span> visit <span class="hljs-keyword">from</span> <span class="hljs-string">"./visitor.js"</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">stages</span>: [
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"30s"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">60</span> }, <span class="hljs-comment">// ramp-up: from 0 to 60 users</span>
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"2m"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">60</span> },  <span class="hljs-comment">// steady: stay at 60</span>
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"10s"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">0</span> },  <span class="hljs-comment">// ramp-down</span>
+  ],
+  <span class="hljs-attr">thresholds</span>: {
+    <span class="hljs-attr">http_req_failed</span>: [<span class="hljs-string">"rate&lt;0.01"</span>],                    <span class="hljs-comment">// less than 1% errors</span>
+    <span class="hljs-attr">checks</span>: [<span class="hljs-string">"rate&gt;0.99"</span>],                             <span class="hljs-comment">// more than 99% right pages</span>
+    <span class="hljs-string">"http_req_duration{name:Search}"</span>: [<span class="hljs-string">"p(95)&lt;500"</span>],   <span class="hljs-comment">// 95% within 500 ms</span>
+    <span class="hljs-string">"http_req_duration{name:Product}"</span>: [<span class="hljs-string">"p(95)&lt;200"</span>],  <span class="hljs-comment">// 95% within 200 ms</span>
+  },
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> visit;
+</code></pre></div>
+<p>The thresholds are the goals of the business, written for a computer. Topic 5 explains how to choose them.</p>
+<h2 id="run-it">Run it</h2>
+<p>Start the healthy shop with <code>node shop.js</code>, and then:</p>
+<div class="code"><pre><code class="language-powershell">k6 run load.js
+</code></pre></div>
+<p>It takes 2 minutes and 40 seconds. Watch the first terminal too. There, the shop tells you how busy its database is.</p>
+<figure class="figure"><a href="assets/images/load-test-run.png" title="Open the full-size picture"><img src="assets/images/load-test-run.png" alt="Measured chart: the number of users goes up to 60 and stays there. The response time of the search stays flat at about 250 ms, far below the goal of 500 ms" width="1300" height="702" loading="lazy"></a></figure>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✓ 'rate&gt;0.99' rate=100.00%
+
+    http_req_duration{name:Product}
+    ✓ 'p(95)&lt;200' p(95)=28.45ms
+
+    http_req_duration{name:Search}
+    ✓ 'p(95)&lt;500' p(95)=253.43ms
+
+    http_req_failed
+    ✓ 'rate&lt;0.01' rate=0.00%
+</code></pre></div>
+<p>Four green ticks: the shop <strong>passed</strong>.</p>
+<h2 id="was-the-test-itself-right">Was the test itself right?</h2>
+<p>Check this before you celebrate. In the steady part, 60 users made a visit of 3.74 seconds each:</p>
+<p class="formula">60 users ÷ 3.74 seconds = 16 visits per second</p>
+<p>The plan was 15, so the test really created the load that we wanted. In the same minutes, the terminal of the shop said:</p>
+<div class="code"><pre><code class="language-console">12:05:45     55 requests/s   database:  4.7 of 10 busy   longest queue: 1
+</code></pre></div>
+<p>Less than half of the database is busy. There is still room for more visitors.</p>
+<h2 id="save-your-baseline">Save your baseline</h2>
+<p>Write the result down, for example in your own <code>Notes</code> folder. When there is a new version of the shop, run the same test again and fill in the next column.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">First version</th>
+<th scope="col">Next version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date</td>
+<td>28 December 2026</td>
+<td></td>
+</tr>
+<tr>
+<td>Load</td>
+<td>60 users</td>
+<td>60 users</td>
+</tr>
+<tr>
+<td>Search (p95)</td>
+<td>253 ms</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Product (p95)</td>
+<td>28 ms</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>0%</td>
+<td>?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="other-shapes-same-visitor">Other shapes, same visitor</h2>
+<p>For a stress, spike or soak test, you need no new script. Only the stages change, and you can type them in the command:</p>
+<div class="code"><pre><code class="language-powershell"><span class="hljs-comment"># Stress: go above the plan, step by step</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">120</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">120</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">180</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">180</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">10</span>s:<span class="hljs-number">0</span> load.js
+
+<span class="hljs-comment"># Spike: from 20 to 200 users in 5 seconds</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">20</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">5</span>s:<span class="hljs-number">200</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">200</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">5</span>s:<span class="hljs-number">20</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">20</span> load.js
+
+<span class="hljs-comment"># Soak: a normal load for 8 hours</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">1</span>m:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">8</span><span class="hljs-built_in">h</span>:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">1</span>m:<span class="hljs-number">0</span> load.js
+</code></pre></div>
+<p><code>20s:60</code> means "go to 60 users within 20 seconds".</p>
+<figure class="figure"><a href="assets/images/stress-and-spike.png" title="Open the full-size picture"><img src="assets/images/stress-and-spike.png" alt="Measured charts of a stress test and a spike test. With 180 or 200 users, searches need more than a second. After the spike, the shop is fast again within seconds" width="1495" height="728" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Test</th>
+<th scope="col">What we saw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stress</td>
+<td>60 users: fast. 120 users: slower, but still within the goal. 180 users: searches need more than 1 second</td>
+</tr>
+<tr>
+<td>Spike</td>
+<td>During the rush, searches needed up to 1.7 seconds. Seconds after the rush, the shop was fast again</td>
+</tr>
+<tr>
+<td>Soak</td>
+<td>We did not run this one for 8 hours, so there is no result to show</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="real-world-scenarios">Real-world scenarios</h2>
+<section class="incident good" aria-labelledby="a-good-example-roblox-opens-its-doors-in-small-steps-2021"><div class="when"><b>2021</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-roblox-opens-its-doors-in-small-steps-2021">Roblox opens its doors in small steps</h3><p class="fact "><b>What they did</b> After an outage of 73 hours, Roblox did not let all 50 million players in at once. First they let in a small part of the players. Then they opened a little more, in steps of about 10%. After every step, they looked at the database, the cache and the stability of the whole system.</p><p class="fact "><b>What they gained</b> No flood of players hit the system while its caches were still empty. On Sunday at 16:45, everybody could play again.</p><p class="fact lesson"><b>Lesson</b> This is a ramp-up with real people. Go up in steps, look after every step, and continue only when everything is healthy.</p><p class="fact source"><b>Source</b> <a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021" target="_blank" rel="noopener">Roblox</a></p></div></section>
+
+<section class="incident " aria-labelledby="the-australian-census-goes-offline-2016"><div class="when"><b>2016</b><span>Went wrong</span></div><div class="what"><h3 id="the-australian-census-goes-offline-2016">The Australian census goes offline</h3><p class="fact "><b>What happened</b> On 9 August 2016, millions of families in Australia had to fill in the census form, many of them online. In the evening the website went offline. It stayed closed for almost two days.</p><p class="fact "><b>Why</b> The normal crowd was not the problem. At 7 pm, the site handled 7,167 forms per minute, as planned. Then somebody attacked it with a rather small flood of requests. The team restarted the network equipment, and one part came back without its settings. Nobody had tested this restart before.</p><p class="fact lesson"><b>Lesson</b> A load test answers only one question: "Can we handle the expected crowd?" Practise the bad day too: an attack, a restart, a broken part.</p><p class="fact source"><b>Source</b> <a href="https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Economics/2016Census/Report/c06" target="_blank" rel="noopener">Parliament of Australia</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=0snxFF6atvU" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/0snxFF6atvU/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>smoke testing, load testing, stress testing, and soak testing with K6 - Complete tutorial</b><span class="m">Dev tips by MoHo, 29 minutes. The different test types in one project.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A shop expects 36,000 visits in its busiest hour. In your test, one visit takes 6 seconds. How many virtual users do you need?</li>
+<li>Why do all the tests use the same <code>visitor.js</code>?</li>
+<li>All thresholds have a green tick, but k6 made only half of the visits that you planned. Can you report "passed"?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>36,000 ÷ 3,600 = 10 visits per second. 10 × 6 = 60 virtual users.</li>
+<li>A visitor does the same things in every test. Only the size of the crowd changes. When the shop changes, you repair one file.</li>
+<li>No. The shop was tested with half of the load. Find out why, and run the test again.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="12-realistic-users.html">Previous<b>Make the test act like real users</b></a><a class="nx" href="14-read-the-results.html">Next<b>Read the results</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 > **එක පේළියකින්:** Performance tests ගොඩක් වැරදෙන්නේ tool එක වැරදි නිසා නෙවෙයි, test එක ඇත්තට සමාන නැති නිසයි.
 
-පෙර: [Bottlenecks සහ ප්‍රතිඵල කියවන හැටි](07-bottlenecks-and-results.md) | [වචන මාලාව](../Terminology.md) | [මුල් පිටුව](../README.md)
+පෙර: [Bottlenecks සහ ප්‍රතිඵල කියවන හැටි](07-bottlenecks-and-results.md) | [වචන මාලාව](../Terminology.md) | ඊළඟ: [ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ](<../2. First Tests with k6/09-get-ready.md>)
 
 ## අලුත් අය ගොඩක් වෙලාවට කරන වැරදි
 

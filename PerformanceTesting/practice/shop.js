@@ -108,6 +108,6 @@ http.createServer(async (request, response) => {
 let looks = 0, busyTotal = 0, longestQueue = 0;
 setInterval(() => { looks++; busyTotal += busy; longestQueue = Math.max(longestQueue, queue.length); }, 50);
 setInterval(() => {
-  if (requests) console.log(`${new Date().toTimeString().slice(0, 8)}   ${String(Math.round(requests / 5)).padStart(4)} requests per second   database: ${(busyTotal / looks).toFixed(1).padStart(4)} of ${CONNECTIONS} busy   longest queue: ${longestQueue}`);
+  if (requests) console.log(`${new Date().toTimeString().slice(0, 8)}   ${String(Math.round(requests / 5)).padStart(4)} requests/s   database: ${(busyTotal / looks).toFixed(1).padStart(4)} of ${CONNECTIONS} busy   longest queue: ${longestQueue}`);
   requests = looks = busyTotal = longestQueue = 0;
 }, 5000);

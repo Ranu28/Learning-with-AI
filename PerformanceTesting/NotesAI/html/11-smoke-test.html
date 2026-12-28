@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Smoke test with checks | Performance Testing Notes</title>
+<meta name="description" content="Before any big test, one or two users check that the important pages work and show the right content.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks" aria-current="page">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/11-smoke-test.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">11</span> Smoke test with checks</h1><p>Before any big test, one or two users check that the important pages work and show the right content.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 35 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:2" d="M30 60 l13 14 l38 -46"/><rect class="pop soft" style="--i:3" x="125" y="48" width="390" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 125 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:3" d="M30 150 l13 14 l38 -46"/><rect class="pop soft" style="--i:5" x="125" y="138" width="300" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:5" d="M20 215 h50 v50 h-50 z"/><circle class="pop" fill="#FF7A5C" style="--i:7" cx="45" cy="240" r="19"/><rect class="pop soft" style="--i:8" x="125" y="229" width="350" height="22" rx="11"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#is-it-the-right-page">Is it the right page?</a></li><li><a href="#checks-count-thresholds-decide">Checks count, thresholds decide</a></li><li><a href="#run-it-on-the-healthy-shop">Run it on the healthy shop</a></li><li><a href="#now-break-the-shop">Now break the shop</a></li><li><a href="#pass-or-fail-for-a-program">Pass or fail for a program</a></li><li><a href="#what-belongs-in-a-smoke-test">What belongs in a smoke test?</a></li><li><a href="#real-world-incident">Real-world incident</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You cooked for 200 guests. Before you serve the food, you taste one spoon. If the salt is missing, you find out with one spoon, not with 200 plates.</p>
+<p>A smoke test is that spoon. It does not ask, "Is it fast with many users?" It asks, "Does it work at all, and is my script right?"</p>
+<h2 id="is-it-the-right-page">Is it the right page?</h2>
+<p>Every answer from a server starts with a <strong>status code</strong>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Code</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>404</td>
+<td>This page does not exist</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Something broke inside the server</td>
+</tr>
+<tr>
+<td>503</td>
+<td>The server is too busy, or closed for the moment</td>
+</tr>
+</tbody>
+</table></div>
+<p>But the code alone is not enough. A server can say "200, everything is OK" and still show the text "Sorry, something went wrong". So look at two things: the code <strong>and</strong> the text on the page.</p>
+<p>In k6, this is called a <strong>check</strong>. This part is from <a href="../../practice/smoke.js">smoke.js</a>:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> product = http.<span class="hljs-title function_">get</span>(<span class="hljs-string">"http://localhost:3000/products/17"</span>);
+<span class="hljs-title function_">check</span>(product, {
+  <span class="hljs-string">"product: status is 200"</span>: <span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">status</span> === <span class="hljs-number">200</span>,
+  <span class="hljs-string">"product: shows the right tea"</span>: <span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">body</span>.<span class="hljs-title function_">includes</span>(<span class="hljs-string">"Ginger Tea 100 g"</span>),
+});
+</code></pre></div>
+<p><code>r</code> is the answer from the server. <code>r.status</code> is the code, and <code>r.body</code> is the text of the page.</p>
+<h2 id="checks-count-thresholds-decide">Checks count, thresholds decide</h2>
+<p>When a check fails, k6 only counts it and continues. The test does not fail. For a clear pass or fail, you need a <strong>threshold</strong>:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">vus</span>: <span class="hljs-number">2</span>,
+  <span class="hljs-attr">duration</span>: <span class="hljs-string">"1m"</span>,
+  <span class="hljs-attr">thresholds</span>: {
+    <span class="hljs-attr">checks</span>: [<span class="hljs-string">"rate==1"</span>],              <span class="hljs-comment">// every check must pass</span>
+    <span class="hljs-attr">http_req_duration</span>: [<span class="hljs-string">"p(95)&lt;500"</span>], <span class="hljs-comment">// 95% of answers within 500 ms</span>
+  },
+};
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Check</th>
+<th scope="col">Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Is this one answer right?</td>
+<td>Is the whole test good enough?</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>The page shows "Ginger Tea 100 g"</td>
+<td>95% of answers within 500 ms</td>
+</tr>
+<tr>
+<td>When it fails</td>
+<td>k6 counts it and continues</td>
+<td>The test is marked as failed</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout"><p><strong>Rule to remember:</strong> without a threshold, there is no pass or fail.</p></aside>
+<h2 id="run-it-on-the-healthy-shop">Run it on the healthy shop</h2>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+</code></pre></div>
+<p>After one minute:</p>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)&lt;500' p(95)=27.76ms
+
+  █ TOTAL RESULTS
+
+    ✓ home: status is 200
+    ✓ home: shows the welcome text
+    ✓ product: status is 200
+    ✓ product: shows the right tea
+</code></pre></div>
+<h2 id="now-break-the-shop">Now break the shop</h2>
+<p>Imagine that somebody installed a new version last night, and it has a mistake. Stop the shop with <code>Ctrl+C</code>, start the broken version, and run the smoke test again:</p>
+<div class="code"><pre><code class="language-powershell">node shop.js <span class="hljs-literal">--problem</span>
+</code></pre></div>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✗ 'rate==1' rate=75.00%
+
+    http_req_duration
+    ✓ 'p(95)&lt;500' p(95)=1.55ms
+
+  █ TOTAL RESULTS
+
+    ✓ home: status is 200
+    ✓ home: shows the welcome text
+    ✓ product: status is 200
+    ✗ product: shows the right tea
+      ↳  0% — ✓ 0 / ✗ 60
+</code></pre></div>
+<p>The status code still says 200. Only the check of the text finds the problem.</p>
+<p>Look at the speed too. The error page is much <strong>faster</strong> than the real page, because the shop does not ask the database any more:</p>
+<figure class="figure"><a href="assets/images/fast-but-wrong.png" title="Open the full-size picture"><img src="assets/images/fast-but-wrong.png" alt="Bar chart of measured times. The right product page needs 27 ms, the wrong page with the error text only 1 ms" width="1300" height="377" loading="lazy"></a></figure>
+<p>If you look only at speed and status codes, the broken shop looks better than the healthy one.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/fast-but-wrong.jpg" width="1280" height="720" aria-label="Fast, but wrong"><source src="assets/videos/fast-but-wrong.mp4" type="video/mp4"><a href="assets/videos/fast-but-wrong.mp4">Open the video</a></video><figcaption><strong>Watch: Fast, but wrong (56 seconds)</strong><details><summary>Read the words instead</summary><p>This page of the tea shop needs 27 milliseconds. Last night, somebody installed a new version. Now the same page needs only 1 millisecond. Good news? The status code is 200. That means: everything is OK. But look at the page itself. There is no tea, and no price. Only an error message. The wrong page is so fast because the shop does not ask its database any more. A check reads the words on the page. Is the name of the tea there? No. The check fails. A threshold then says it clearly. Every check must pass, so this test has failed. So always check two things: the status code, and the words on the page.</p></details></figcaption></figure>
+<h2 id="pass-or-fail-for-a-program">Pass or fail for a program</h2>
+<p>You read the summary. Other programs read the <strong>exit code</strong>, a number that every program leaves behind when it stops.</p>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+<span class="hljs-variable">$LASTEXITCODE</span>
+</code></pre></div>
+<p><code>0</code> means passed. <code>99</code> means that a threshold failed. In topic 16, a computer will use this number to decide on its own.</p>
+<h2 id="what-belongs-in-a-smoke-test">What belongs in a smoke test?</h2>
+<ul>
+<li>The pages that must always work, such as home, search and pay</li>
+<li>1 or 2 users, for 1 to 5 minutes</li>
+<li>A check of the text on every page</li>
+<li>At least one threshold</li>
+</ul>
+<p>Run it after every new version, and before every bigger test.</p>
+<h2 id="real-world-incident">Real-world incident</h2>
+<section class="incident " aria-labelledby="steam-shows-pages-of-other-people-2015"><div class="when"><b>2015</b><span>Went wrong</span></div><div class="what"><h3 id="steam-shows-pages-of-other-people-2015">Steam shows pages of other people</h3><p class="fact "><b>What happened</b> On Christmas Day 2015, some visitors of the game store Steam saw pages that were made for <em>other</em> users, such as their account page. This may have happened to the pages of about 34,000 users.</p><p class="fact "><b>Why</b> The store was under attack, with far more traffic than usual. To protect the servers, a partner company switched on caching, which means that saved copies of pages were sent out. One setting was wrong. It also saved the personal pages of users who were logged in, and showed them to other people.</p><p class="fact lesson"><b>Lesson</b> Speed and status codes do not tell you that a page belongs to somebody else. When you change something to make a system faster, check that every user still gets the <em>right</em> page.</p><p class="fact source"><b>Source</b> <a href="https://store.steampowered.com/news/19852/" target="_blank" rel="noopener">Valve, the company behind Steam</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=fT1t4mx5Ado" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/fT1t4mx5Ado/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Learn k6 Series - E6 - Thresholds</b><span class="m">QAInsights, 7 minutes. More examples of rules for pass and fail.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>What is the difference between a check and a threshold?</li>
+<li>A product page answers in 1 ms with status 200. Why can this be bad news?</li>
+<li>Why do you run the smoke test before the load test, and not after it?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>A check looks at one answer. A threshold looks at the whole test and decides pass or fail.</li>
+<li>It may be an error page. Error pages are often faster than real ones. Check the text.</li>
+<li>If a page or the script is broken, the results of the big test are useless. The smoke test finds that in one minute.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="10-first-script.html">Previous<b>Your first k6 script</b></a><a class="nx" href="12-realistic-users.html">Next<b>Make the test act like real users</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. Tests තනියෙන්ම run වෙන්න හදමු | Performance Testing පාඩම්</title>
+<meta name="description" content="හැම වෙනසකටම පස්සේ smoke test එක කරන්න පරිගණකයකට දෙන්න. එතකොට කැඩුණු හරි හෙමින් හරි version එකක්, ඔබේ users ලාට කලින් ඔබට හොයාගන්න පුළුවන්.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු" aria-current="page">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/16-run-automatically.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">16</span> Tests තනියෙන්ම run වෙන්න හදමු</h1><p>හැම වෙනසකටම පස්සේ smoke test එක කරන්න පරිගණකයකට දෙන්න. එතකොට කැඩුණු හරි හෙමින් හරි version එකක්, ඔබේ users ලාට කලින් ඔබට හොයාගන්න පුළුවන්.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M300 35 A115 115 0 1 1 185 150"/><path class="ln " pathLength="1" style="--i:5" d="M157 178 L185 146 L217 174"/><path class="ln " pathLength="1" style="--i:7" d="M245 152 L287 196 L365 104"/><circle class="pop fill" style="--i:9" cx="480" cy="150" r="16"/><circle class="pop fill" style="--i:10" cx="530" cy="150" r="16"/><circle class="pop soft" style="--i:11" cx="120" cy="150" r="16"/><circle class="pop soft" style="--i:12" cx="70" cy="150" r="16"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#test-එක-fail-වුණා-කියලා-program-එකක්-දන්නේ-කොහොමද">Test එක fail වුණා කියලා program එකක් දන්නේ කොහොමද?</a></li><li><a href="#හැම-වෙනසක්ම-test-කරන-උදව්කාරයෙක්">හැම වෙනසක්ම test කරන උදව්කාරයෙක්</a></li><li><a href="#මොන-test-එකද-කවදද">මොන test එකද, කවදද?</a></li><li><a href="#වැරදි-පැත්තට-යන-පුංචි-පියවර-ගොඩක්">වැරදි පැත්තට යන පුංචි පියවර ගොඩක්</a></li><li><a href="#තේ-කඩේ-ඉඳන්-ඔබේම-project-එකට">තේ කඩේ ඉඳන් ඔබේම project එකට</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>ගින්නක් ඇති වුණාම නාද වෙන alarm එකක්, ඔබ නිදාගෙන ඉද්දීත් වැඩ කරනවා. ඒක ඔබට මතක තියාගන්න ඕනේ නෑ.</p>
+<p>කවුරුහරි අතින් පටන් ගන්න ඕනේ test එකක් අමතක වෙනවා. ගොඩක් වෙලාවට ඒක වෙන්නේ වැඩ වැඩිම සතියේදී, ඒ කියන්නේ test එක වැඩියෙන්ම ඕනේ වෙලාවේදී. ඒ නිසා පරිගණකයකට ඒක කරන්න දෙන්න.</p>
+<h2 id="test-එක-fail-වුණා-කියලා-program-එකක්-දන්නේ-කොහොමද">Test එක fail වුණා කියලා program එකක් දන්නේ කොහොමද?</h2>
+<p>Program එකක් කොළ පාට හරි ලකුණු බලන්නේ නෑ. ඒක කියවන්නේ <strong>exit code</strong> එක, ඒ කියන්නේ k6 ඉතුරු කරලා යන ඉලක්කම:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Exit code</th>
+<th scope="col">තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ඔක්කොම හරි</td>
+</tr>
+<tr>
+<td>99</td>
+<td>Threshold එකක් fail</td>
+</tr>
+<tr>
+<td>107</td>
+<td>Script එකේ වැරැද්දක් තියෙනවා</td>
+</tr>
+</tbody>
+</table></div>
+<p>තව ඉලක්කම් තියෙනවා, ඒත් නීතිය සරලයි. 0 කියන්නේ ඉස්සරහට යන්න කියන එක. අනිත් ඔක්කොම කියන්නේ නවතින්න, බලන්න කියන එක. ඔබේ terminal එකෙත් මේක පාවිච්චි කරන්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+<span class="hljs-keyword">if</span> (<span class="hljs-variable">$LASTEXITCODE</span> <span class="hljs-operator">-eq</span> <span class="hljs-number">0</span>) { <span class="hljs-string">"OK, continue"</span> } <span class="hljs-keyword">else</span> { <span class="hljs-string">"Stop, and look at the test"</span> }
+</code></pre></div>
+<h2 id="හැම-වෙනසක්ම-test-කරන-උදව්කාරයෙක්">හැම වෙනසක්ම test කරන උදව්කාරයෙක්</h2>
+<p>හැම වෙනසකටම පස්සේ ඔබේ tests run කරන service එකකට කියන්නේ <strong>CI</strong> (continuous integration) කියලා. මේ project එක තියෙන්නේ GitHub එකේ. ඒ නිසා මේකට පාවිච්චි කරන්නේ එතන තියෙන CI service එක, <strong>GitHub Actions</strong>. හැමෝටම බලන්න පුළුවන් (public) projects වලට ඒක නොමිලේ.</p>
+<figure class="figure"><a href="assets/images/automatic-test.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/automatic-test.png" alt="හැම වෙනසකටම පස්සේ GitHub අලුත් පරිගණකයක් පටන් ගන්නවා, කඩේ අරිනවා, smoke test එක කරනවා. Exit code 0 නම් ඉස්සරහට, 99 නම් නවතිලා හදන්න" width="1495" height="507" loading="lazy"></a></figure>
+<p>පියවර ලියලා තියෙන්නේ <strong>workflow</strong> file එකක. මේ තියෙන්නේ ඇත්තම file එකේ ප්‍රධාන කොටස, <a href="https://github.com/Ranu28/Learning-with-AI/blob/main/.github/workflows/practice-smoke-test.yml" target="_blank" rel="noopener">practice-smoke-test.yml</a>:</p>
+<div class="code"><pre><code class="language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">Practice</span> <span class="hljs-string">smoke</span> <span class="hljs-string">test</span>
+
+<span class="hljs-attr">on:</span>
+  <span class="hljs-attr">workflow_dispatch:</span>
+  <span class="hljs-attr">push:</span>
+    <span class="hljs-attr">paths:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">"PerformanceTesting/practice/**"</span>
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">smoke-test:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Copy</span> <span class="hljs-string">the</span> <span class="hljs-string">project</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v7</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span> <span class="hljs-string">k6</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">grafana/setup-k6-action@v1</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Open</span> <span class="hljs-string">the</span> <span class="hljs-string">shop</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">node</span> <span class="hljs-string">shop.js</span> <span class="hljs-string">&amp;</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Run</span> <span class="hljs-string">the</span> <span class="hljs-string">smoke</span> <span class="hljs-string">test</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">k6</span> <span class="hljs-string">run</span> <span class="hljs-string">smoke.js</span>
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">කොටස</th>
+<th scope="col">ප්‍රශ්නය</th>
+<th scope="col">උත්තරය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on</code></td>
+<td>කවදද?</td>
+<td>Practice file එකක් වෙනස් වුණාම, නැත්නම් <strong>Run workflow</strong> button එක එබුවාම</td>
+</tr>
+<tr>
+<td><code>runs-on</code></td>
+<td>කොහෙද?</td>
+<td>GitHub එකේ තියෙන අලුත් Linux පරිගණකයක</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>මොනවද?</td>
+<td>Project එක copy කරනවා, k6 install කරනවා, කඩේ අරිනවා, smoke test එක කරනවා</td>
+</tr>
+</tbody>
+</table></div>
+<p>k6 නවතින්නේ 99 එක්ක නම්, අන්තිම පියවර fail වෙනවා. එතකොට GitHub එකේ රතු පාට කතිරයක් පේනවා. අපේ පළවෙනි run එක කොළ පාටයි, ඒකට ගියේ විනාඩි 1යි තත්පර 12යි. හැම run එකක්ම <a href="https://github.com/Ranu28/Learning-with-AI/actions/workflows/practice-smoke-test.yml" target="_blank" rel="noopener">Actions පිටුවේ</a> බලන්න පුළුවන් (ඉංග්‍රීසි).</p>
+<p><strong>ඔබම කරලා බලන්න:</strong> <code>smoke.js</code> එකේ <code>Ginger</code> කියන වචනය <code>Coffee</code> කියලා වෙනස් කරලා, ඔබේ පරිගණකයේ run කරන්න. Check එක fail වෙනවා, <code>$LASTEXITCODE</code> එක 99 වෙනවා. ඊට පස්සේ ඒක ආයෙත් කලින් තිබුණු විදිහට හදන්න.</p>
+<aside class="callout"><p><strong>සටහන:</strong> CI service එකක නොමිලේ දෙන පරිගණක ගොඩක් අය බෙදාගෙන පාවිච්චි කරනවා. ඒ නිසා ඒවායේ වේගය වෙනස් වෙන්න පුළුවන්. මේක වැඩ කරනවද කියලා බලන්න ඒවා හොඳයි. හරියටම වෙලාවල් මනින්න නම්, වෙන මුකුත් නොකරන පරිගණකයක් පාවිච්චි කරන්න.</p></aside>
+<h2 id="මොන-test-එකද-කවදද">මොන test එකද, කවදද?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Test එක</th>
+<th scope="col">කවදද</th>
+<th scope="col">කොච්චර වෙලාද</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smoke</td>
+<td>හැම වෙනසකටම පස්සේ</td>
+<td>විනාඩියක් විතර</td>
+</tr>
+<tr>
+<td>Load</td>
+<td>හැම රෑකම, නැත්නම් හැම release එකකටම කලින්</td>
+<td>විනාඩි කිහිපයක් ඉඳන් පැයක් වෙනකම්</td>
+</tr>
+<tr>
+<td>සීමාව සහ stress</td>
+<td>සෙනඟ වැඩි දවසකට කලින්, ලොකු වෙනස්කම්වලට පස්සේ</td>
+<td>පැයක් විතර</td>
+</tr>
+<tr>
+<td>Soak</td>
+<td>ලොකු release එකකට කලින්</td>
+<td>පැය ගොඩක්</td>
+</tr>
+</tbody>
+</table></div>
+<p>හැම වෙනසකටම පස්සේ කරන test එකක් කෙටි වෙන්න ඕනේ. වැඩි වෙලා ඉන්න වුණොත්, කවුරුහරි ඒක off කරනවා.</p>
+<h2 id="වැරදි-පැත්තට-යන-පුංචි-පියවර-ගොඩක්">වැරදි පැත්තට යන පුංචි පියවර ගොඩක්</h2>
+<p><strong>Release</strong> එකක් කියන්නේ users ලාට දෙන අලුත් version එකක්. හැම release එකකින්ම පිටුවක් හෙමින් වෙන්නේ 5%කින් විතරයි කියලා හිතන්න:</p>
+<figure class="figure"><a href="assets/images/small-steps.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/small-steps.png" alt="පරිගණකයෙන් හදපු chart එකක්: හැම release එකක්ම කලින් එකට වඩා 5%ක් හෙමින්. Releases දහයකට පස්සේ පිටුවට යන්නේ 200 ms නෙවෙයි, 326 ms" width="1300" height="559" loading="lazy"></a></figure>
+<p>5%ක් කාටවත් දැනෙන්නේ නෑ. ඒත් releases දහයකට පස්සේ පිටුව 63%ක් හෙමින්. 300 ms ඉලක්කය පනින්නේ 9 වෙනි release එකේදී. එතකොට හොයන්න වෙනස්කම් නවයක් තියෙනවා.</p>
+<p>ඒ නිසා alarms දෙකක් පාවිච්චි කරන්න:</p>
+<ol>
+<li><strong>ස්ථිර ඉලක්කයක්:</strong> searches වලින් 95%ක් 500 ms ඇතුළත එන්න ඕනේ. මේක තමයි ඔබේ threshold එක.</li>
+<li><strong>Baseline එක එක්ක සැසඳීමක්:</strong> අපි save කරපු ප්‍රතිඵලයට වඩා 10%කට වැඩියෙන් හෙමින් වෙන්න බෑ. මේ alarm එක ගොඩක් කලින් නාද වෙනවා.</li>
+</ol>
+<p>වෙනසකට පස්සේ මොකක් හරි නරක් වුණාම, testers ලා ඒකට කියන්නේ <strong>regression</strong> එකක් කියලා.</p>
+<h2 id="තේ-කඩේ-ඉඳන්-ඔබේම-project-එකට">තේ කඩේ ඉඳන් ඔබේම project එකට</h2>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-16"><span>මට අවසරය තියෙනවා. පාරිභෝගිකයෝ පාවිච්චි නොකරන test system එකකුත් තියෙනවා</span></label></li>
+<li><label><input type="checkbox" id="check-17"><span><code>visitor.js</code> එකේ address එක වෙනස් කළා. Visit එකේදී කරන්නේ ඇත්තම අය කරන දේවල්ම</span></label></li>
+<li><label><input type="checkbox" id="check-18"><span>මගේ checks වලින් බලන්නේ මගේම පිටුවල වචන</span></label></li>
+<li><label><input type="checkbox" id="check-19"><span>මුලින්ම smoke test එකත්, ඊට පස්සේ load test එකත්, අන්තිමට සීමාව හොයන test එකත් කළා</span></label></li>
+<li><label><input type="checkbox" id="check-20"><span>Baseline එක save කරගත්තා</span></label></li>
+<li><label><input type="checkbox" id="check-21"><span>හැම වෙනසකටම පස්සේ smoke test එක තනියෙන්ම run වෙනවා</span></label></li>
+</ul><p><button class="gifbtn" id="clear-checks" type="button" style="margin-left:0" hidden="">ලකුණු ඔක්කොම මකන්න</button> ඔබ දාන ලකුණු මේ browser එකේ මතක තියෙනවා.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</h2>
+<section class="incident good" aria-labelledby="හොඳ-උදාහරණයක්-meta-හරිම-පුංචි-ප්රමාද-හොයාගන්න-හැටි-2024"><div class="when"><b>2024</b><span>සාර්ථකයි</span></div><div class="what"><h3 id="හොඳ-උදාහරණයක්-meta-හරිම-පුංචි-ප්රමාද-හොයාගන්න-හැටි-2024">Meta හරිම පුංචි ප්‍රමාද හොයාගන්න හැටි</h3><p class="fact "><b>එයාලා කරන දේ</b> Meta කියන්නේ Facebook සහ Instagram අයිති සමාගම. එයාලට servers මිලියන ගාණක් තියෙනවා. FBDetect කියන system එකෙන් මිනුම් 800,000ක් විතර හැම වෙලේම බලනවා, උදාහරණයක් විදිහට response time සහ CPU පාවිච්චිය. Code එකේ වෙනසක් නිසා මොකක් හරි හෙමින් වුණොත්, ඒක හොයාගන්නවා. ඒ වෙනස 0.005%ක් තරම් පුංචි වුණත්.</p><p class="fact "><b>එයාලට ලැබෙන දේ</b> පුංචි ප්‍රමාද නිතරම වෙනවා. මේ system එක නැත්නම්, හැම අවුරුද්දකම servers මිලියන ගාණක් අපතේ යනවා කියලා ඒක හදපු අය කියනවා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඔබට 0.005%ක් හොයන්න ඕනේ නෑ. ඒත් මේ අදහස හැමෝටම හොඳයි: හැම වෙනසකටම පස්සේ, තනියෙන්ම සැසඳෙන්න හදන්න. ප්‍රමාදයක් පුංචි කාලෙදීම හොයාගන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://tangchq74.github.io/FBDetect-SOSP24.pdf" target="_blank" rel="noopener">Meta එකේ පර්යේෂණ වාර්තාව (PDF)</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=GzR2Z25-Yqo" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/GzR2Z25-Yqo/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How to add performance testing to CI/CD pipelines using k6 and GitHub Actions</b><span class="m">k6, විනාඩි 10. තනියෙන්ම run වෙන test එකක් මුල ඉඳන් හදනවා. මේක 2021 වීඩියෝවක්, ඒ නිසා සමහර screens දැන් වෙනස් (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><p>බලන්නේ නැතුව මේවාට උත්තර දෙන්න පුළුවන් නම්, ඔබට ඇත්තම system එකක් test කරන්න පුළුවන්.</p><ol>
+<li>Smoke test එකකින් status code එක විතරක් නෙවෙයි, පිටුවේ වචනත් බලන්නේ ඇයි?</li>
+<li>තත්පරයකට visits 20ක් එනවා. ඔබේ test එකේ එක visit එකකට තත්පර 5ක් යනවා. Virtual users කී දෙනෙක් ඕනෙද?</li>
+<li>මුල් පිටුව වේගවත්, ඒත් database එක ඕනේ හැම පිටුවක්ම හෙමින්. CPU එකට වැඩක් නෑ වගේ. ඔබ මුලින්ම බලන්නේ මොකක්ද?</li>
+<li>Exit code 99 එකෙන් ඊළඟ program එකට කියන්නේ මොකක්ද?</li>
+<li>ස්ථිර ඉලක්කයක් විතරක් මදි ඇයි?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>Error page එකකටත් status 200 එන්න පුළුවන්. ගොඩක් වෙලාවට ඒක හරි පිටුවට වඩා වේගවත්.</li>
+<li>20 × 5 = virtual users 100ක්.</li>
+<li>Database connections. ඒවා ඔක්කොටම වැඩ, requests පෝලිමේ බලාගෙන ඉන්නවා වෙන්න පුළුවන්.</li>
+<li>Threshold එකක් fail වුණා කියලා. ඊළඟ පියවර පටන් ගන්න එපා කියලා.</li>
+<li>පුංචි ප්‍රමාද ගොඩක් කාලයක් යනකම් ඉලක්කයට යටින් තියෙනවා. Baseline එක එක්ක සැසඳුවොත්, ඒ හැම එකක්ම කලින්ම අහු වෙනවා.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="15-find-the-limit.html">පෙර පාඩම<b>සීමාව හොයලා, හෙමින් කොටස හදමු</b></a><a class="nx" href="index.html">පාඩම් ඉවරයි<b>සියලු පාඩම්</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

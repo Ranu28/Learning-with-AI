@@ -15,6 +15,7 @@ Run them from the repo root, in this order. `<SubjectFolder>` is the folder name
 | `node tools\check.mjs <SubjectFolder> [--web]` | Tests links, videos, screen sizes and missing words, then saves screenshots for desktop and phone. Checks that the dashboard links to this part or standalone course under the right subject. A `Note:` is advice, a `FAIL` must be fixed. For a translation, it also lists what the English version has and this one does not. `Check by hand` means that a website blocks programs: open it in a browser, or search for its title. `--web` also tests links to other websites and YouTube |
 
 - Add `--language si` for the Sinhala version of a subject, which is in `NotesAI-Sinhala`. Without it, the tools use the English version in `NotesAI`.
+- A link in the notes to a file that is not Markdown, such as `../../practice/first.js`, leads to the file itself on the website too. This does not work for folders and for hidden files such as `.github\...`, which GitHub Pages does not publish. Link to those on github.com.
 - `site.mjs` adds a language switch to the top bar when the subject has another language. It links to the same topic, or to the home page when that topic is not translated yet. So after building a new language, build the other languages of that subject again.
 - They need Windows, Node, Python, ffmpeg and Microsoft Edge. All of these are on the learner's computer.
 - Packages install themselves into `%TEMP%\learning-notes-tools` on first use, so nothing is installed in this repo. The Sinhala voice (about 20 MB) is saved there too. Leave that folder in place: other chats use it too. If a tool says that a package or module is missing, Windows has cleared a part of it; delete the folder and run the command again.
@@ -55,7 +56,7 @@ These are the English labels. The skill `sinhala-tutorials` has the Sinhala ones
 | `> **Note:** ...` (also Important, Tip, Warning, Rule to remember) | A yellow box |
 | Any other `>` line | A dark box for a formula or key rule |
 | A `text` code block where every line is `Name: value` | A small report table |
-| Any other code block with a language, such as `js` or `bash` | A code box with colours and a Copy button. The button covers the end of a long first line, so start with a short line or a comment. Use `console` for program output |
+| Any other code block with a language, such as `js` or `bash` | A code box with colours and a Copy button. When the first line is long, the text starts below the button. Use `console` for program output |
 | `- [ ] task` | A checklist that remembers ticks |
 | `![description](images/name.png)` alone on a line | A picture. A GIF also gets a pause button |
 | `## Check yourself` as the last section, with answers in `<details>` | The quiz box |
@@ -114,6 +115,7 @@ save(fig, "request-path.png")
 
 - For a GIF, add `frame(fig)` to a list for each step, close the figure, and finish with `gif(frames, "name.gif", 120)`. The number is the time per frame in milliseconds.
 - Picture names must be different in every part of a subject.
+- Screenshots of a program, such as a practice app or a test tool, go straight into the `images` folder of the part. A Sinhala version uses the same screenshots.
 - Use calculated or simulated numbers for charts, not guessed shapes.
 - `gif` takes its 96 colours from 8 frames spread over the animation. A colour that appears only for a moment can still look wrong, so check the frames in the middle too.
 - Look at every picture for overlapping text. For a GIF, also look at its last frame, saved as `html\assets\images\<name>-still.png` after the website is built.

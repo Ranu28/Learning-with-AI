@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Checks එක්ක smoke test එකක් | Performance Testing පාඩම්</title>
+<meta name="description" content="ලොකු test එකකට කලින්, users එක්කෙනෙක් දෙන්නෙක් දාලා, වැදගත් පිටු වැඩද, හරි දේ පෙන්වනවද කියලා බලනවා.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්" aria-current="page">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/11-smoke-test.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">11</span> Checks එක්ක smoke test එකක්</h1><p>ලොකු test එකකට කලින්, users එක්කෙනෙක් දෙන්නෙක් දාලා, වැදගත් පිටු වැඩද, හරි දේ පෙන්වනවද කියලා බලනවා.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln dim" pathLength="1" style="--i:0" d="M20 35 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:2" d="M30 60 l13 14 l38 -46"/><rect class="pop soft" style="--i:3" x="125" y="48" width="390" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 125 h50 v50 h-50 z"/><path class="ln " pathLength="1" style="--i:3" d="M30 150 l13 14 l38 -46"/><rect class="pop soft" style="--i:5" x="125" y="138" width="300" height="22" rx="11"/><path class="ln dim" pathLength="1" style="--i:5" d="M20 215 h50 v50 h-50 z"/><circle class="pop" fill="#FF7A5C" style="--i:7" cx="45" cy="240" r="19"/><rect class="pop soft" style="--i:8" x="125" y="229" width="350" height="22" rx="11"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#මේක-හරි-පිටුවද">මේක හරි පිටුවද?</a></li><li><a href="#checks-වලින්-ගණන්-කරනවා-thresholds-වලින්-තීරණය-කරනවා">Checks වලින් ගණන් කරනවා, thresholds වලින් තීරණය කරනවා</a></li><li><a href="#හොඳ-කඩේ-test-කරමු">හොඳ කඩේ test කරමු</a></li><li><a href="#දැන්-කඩේ-අවුල්-කරමු">දැන් කඩේ අවුල් කරමු</a></li><li><a href="#pass-ද-fail-ද-කියලා-program-එකකට-කියන්නේ-කොහොමද">Pass ද, fail ද කියලා program එකකට කියන්නේ කොහොමද?</a></li><li><a href="#smoke-test-එකක-තියෙන්න-ඕනේ-මොනවද">Smoke test එකක තියෙන්න ඕනේ මොනවද?</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>ඔබ 200 දෙනෙකුට කෑම හැදුවා. බෙදන්න කලින් එක හැන්දක් රස බලනවා. ලුණු නැත්නම්, ඒක දැනගන්න එක හැන්දක් ඇති. පිඟන් 200ක් බෙදනකම් ඉන්න ඕනේ නෑ.</p>
+<p>Smoke test එක තමයි ඒ හැන්ද. Users ගොඩක් එක්ක වේගවත්ද කියලා ඒකෙන් අහන්නේ නෑ. ඒකෙන් අහන්නේ මේක වැඩ කරනවද, මගේ script එක හරිද කියලයි.</p>
+<h2 id="මේක-හරි-පිටුවද">මේක හරි පිටුවද?</h2>
+<p>Server එකකින් එන හැම උත්තරයක්ම පටන් ගන්නේ <strong>status code</strong> එකකින්:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Code</th>
+<th scope="col">තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>හරි</td>
+</tr>
+<tr>
+<td>404</td>
+<td>මේ පිටුව නෑ</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Server එක ඇතුළේ මොකක් හරි කැඩුණා</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Server එකට වැඩ වැඩියි, නැත්නම් දැනට වහලා</td>
+</tr>
+</tbody>
+</table></div>
+<p>ඒත් code එක විතරක් මදි. Server එකක් 200, ඒ කියන්නේ "ඔක්කොම හරි" කියන ගමන්, පිටුවේ පෙන්වන්නේ "මොකක් හරි වැරදුණා" කියලා වෙන්න පුළුවන්. ඒ නිසා දේවල් දෙකක් බලන්න: code එකත්, පිටුවේ තියෙන වචනත්.</p>
+<p>k6 වලදී මේකට කියන්නේ <strong>check</strong> එකක් කියලා. මේ කොටස <a href="../../practice/smoke.js">smoke.js</a> එකෙන්:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> product = http.<span class="hljs-title function_">get</span>(<span class="hljs-string">"http://localhost:3000/products/17"</span>);
+<span class="hljs-title function_">check</span>(product, {
+  <span class="hljs-string">"product: status is 200"</span>: <span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">status</span> === <span class="hljs-number">200</span>,
+  <span class="hljs-string">"product: shows the right tea"</span>: <span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">body</span>.<span class="hljs-title function_">includes</span>(<span class="hljs-string">"Ginger Tea 100 g"</span>),
+});
+</code></pre></div>
+<p><code>r</code> කියන්නේ server එකෙන් ආපු උත්තරය. <code>r.status</code> කියන්නේ code එක. <code>r.body</code> කියන්නේ පිටුවේ තියෙන අකුරු.</p>
+<h2 id="checks-වලින්-ගණන්-කරනවා-thresholds-වලින්-තීරණය-කරනවා">Checks වලින් ගණන් කරනවා, thresholds වලින් තීරණය කරනවා</h2>
+<p>Check එකක් fail වුණාම, k6 ඒක ගණන් කරලා ඉස්සරහට යනවා. Test එක fail වෙන්නේ නෑ. Pass ද, fail ද කියලා පැහැදිලිව දැනගන්න නම්, <strong>threshold</strong> එකක් ඕනේ:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">vus</span>: <span class="hljs-number">2</span>,
+  <span class="hljs-attr">duration</span>: <span class="hljs-string">"1m"</span>,
+  <span class="hljs-attr">thresholds</span>: {
+    <span class="hljs-attr">checks</span>: [<span class="hljs-string">"rate==1"</span>],              <span class="hljs-comment">// every check must pass</span>
+    <span class="hljs-attr">http_req_duration</span>: [<span class="hljs-string">"p(95)&lt;500"</span>], <span class="hljs-comment">// 95% of answers within 500 ms</span>
+  },
+};
+</code></pre></div>
+<p>මේකේ thresholds දෙකක් තියෙනවා: හැම check එකක්ම pass වෙන්න ඕනේ, උත්තරවලින් 95%ක් 500 ms ඇතුළත එන්න ඕනේ.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Check</th>
+<th scope="col">Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>අහන ප්‍රශ්නය</td>
+<td>මේ එක උත්තරය හරිද?</td>
+<td>මුළු test එකම ඇති තරම් හොඳද?</td>
+</tr>
+<tr>
+<td>උදාහරණය</td>
+<td>පිටුවේ "Ginger Tea 100 g" තියෙනවා</td>
+<td>උත්තරවලින් 95%ක් 500 ms ඇතුළත</td>
+</tr>
+<tr>
+<td>Fail වුණාම</td>
+<td>k6 ගණන් කරලා ඉස්සරහට යනවා</td>
+<td>Test එකම fail කියලා ලකුණු වෙනවා</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout"><p><strong>මතක තියාගන්න:</strong> threshold එකක් නැත්නම්, pass එකකුත් නෑ, fail එකකුත් නෑ.</p></aside>
+<h2 id="හොඳ-කඩේ-test-කරමු">හොඳ කඩේ test කරමු</h2>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+</code></pre></div>
+<p>විනාඩියකට පස්සේ:</p>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)&lt;500' p(95)=27.76ms
+
+  █ TOTAL RESULTS
+
+    ✓ home: status is 200
+    ✓ home: shows the welcome text
+    ✓ product: status is 200
+    ✓ product: shows the right tea
+</code></pre></div>
+<h2 id="දැන්-කඩේ-අවුල්-කරමු">දැන් කඩේ අවුල් කරමු</h2>
+<p>ඊයේ රෑ කවුරුහරි අලුත් version එකක් දැම්මා කියලා හිතන්න. ඒකේ වැරැද්දක් තියෙනවා. <code>Ctrl+C</code> ඔබලා කඩේ නවත්වන්න, අවුල් version එක අරින්න, smoke test එක ආයෙත් කරන්න:</p>
+<div class="code"><pre><code class="language-powershell">node shop.js <span class="hljs-literal">--problem</span>
+</code></pre></div>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✗ 'rate==1' rate=75.00%
+
+    http_req_duration
+    ✓ 'p(95)&lt;500' p(95)=1.55ms
+
+  █ TOTAL RESULTS
+
+    ✓ home: status is 200
+    ✓ home: shows the welcome text
+    ✓ product: status is 200
+    ✗ product: shows the right tea
+      ↳  0% — ✓ 0 / ✗ 60
+</code></pre></div>
+<p>Status code එක තාම 200යි. ප්‍රශ්නය අහු වුණේ පිටුවේ වචන බලපු check එකට විතරයි.</p>
+<p>වේගයත් බලන්න. Error page එක ඇත්තම පිටුවට වඩා ගොඩක් <strong>වේගවත්</strong>, මොකද කඩේ දැන් database එකෙන් අහන්නේ නෑ:</p>
+<figure class="figure"><a href="assets/images/fast-but-wrong.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/fast-but-wrong.png" alt="මැනපු වෙලාවල්: හරි product පිටුවට 27 ms යනවා, error එක තියෙන වැරදි පිටුවට 1 ms විතරයි" width="1300" height="377" loading="lazy"></a></figure>
+<p>වේගයයි status codes යි විතරක් බැලුවොත්, අවුල් කඩේ හොඳ කඩේට වඩා හොඳට පේනවා.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/fast-but-wrong.jpg" width="1280" height="720" aria-label="වේගවත්, ඒත් වැරදියි"><source src="assets/videos/fast-but-wrong.mp4" type="video/mp4"><a href="assets/videos/fast-but-wrong.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: වේගවත්, ඒත් වැරදියි (තත්පර 59)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>තේ කඩේ මේ පිටුවට යන්නේ milliseconds 27යි. ඊයේ රෑ කවුරුහරි අලුත් version එකක් දැම්මා. දැන් ඒ පිටුවට යන්නේ millisecond 1යි. ඒක හොඳ ආරංචියක්ද? Status code එක 200යි. ඒ කියන්නේ ඔක්කොම හරි කියන එක. ඒත් පිටුව දිහා බලන්න. තේ එකකුත් නෑ, මිලකුත් නෑ. තියෙන්නේ error එකක් විතරයි. මේ වැරදි පිටුව වේගවත් ඇයි? කඩේ දැන් database එකෙන් අහන්නේ නැති නිසා. Check එකක් පිටුවේ වචන කියවනවා. තේ එකේ නම තියෙනවද? නෑ. ඒ නිසා check එක fail. Threshold එක කියන්නේ හැම check එකක්ම pass වෙන්න ඕනේ කියලයි. ඒ නිසා මුළු test එකම fail. ඒ නිසා හැම test එකකදීම දේවල් දෙකක් බලන්න: status code එකයි, පිටුවේ වචනයි.</p></details></figcaption></figure>
+<h2 id="pass-ද-fail-ද-කියලා-program-එකකට-කියන්නේ-කොහොමද">Pass ද, fail ද කියලා program එකකට කියන්නේ කොහොමද?</h2>
+<p>ඔබ සාරාංශය කියවනවා. වෙන programs කියවන්නේ <strong>exit code</strong> එක. ඒක, හැම program එකක්ම නවතිද්දී ඉතුරු කරලා යන ඉලක්කමක්.</p>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+<span class="hljs-variable">$LASTEXITCODE</span>
+</code></pre></div>
+<p><code>0</code> කියන්නේ pass. <code>99</code> කියන්නේ threshold එකක් fail. 16 වෙනි පාඩමේදී, පරිගණකයක් මේ ඉලක්කම බලලා තනියෙන්ම තීරණයක් ගන්නවා.</p>
+<h2 id="smoke-test-එකක-තියෙන්න-ඕනේ-මොනවද">Smoke test එකක තියෙන්න ඕනේ මොනවද?</h2>
+<ul>
+<li>Home, search, pay වගේ, හැම වෙලේම වැඩ කරන්නම ඕනේ පිටු</li>
+<li>Users එක්කෙනෙක් දෙන්නෙක්, විනාඩි 1 ඉඳන් 5 වෙනකම්</li>
+<li>හැම පිටුවකම වචන බලන check එකක්</li>
+<li>අඩුම ගාණේ එක threshold එකක්</li>
+</ul>
+<p>අලුත් version එකක් දාපු හැම වෙලේම මේක කරන්න. ලොකු test එකකට කලිනුත් කරන්න.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</h2>
+<section class="incident " aria-labelledby="steam-එකේ-වෙන-අයගේ-පිටු-පෙනුණු-හැටි-2015"><div class="when"><b>2015</b><span>වැරදුණා</span></div><div class="what"><h3 id="steam-එකේ-වෙන-අයගේ-පිටු-පෙනුණු-හැටි-2015">Steam එකේ වෙන අයගේ පිටු පෙනුණු හැටි</h3><p class="fact "><b>මොකද වුණේ</b> Steam කියන්නේ games විකුණන online කඩයක්. 2015 නත්තල් දවසේ ඒකට ගිය සමහර අයට පෙනුණේ <em>වෙන</em> අයට හදපු පිටු. උදාහරණයක් විදිහට, වෙන කෙනෙක්ගේ account පිටුව. Users 34,000ක් විතර දෙනෙක්ගේ පිටුවලට මෙහෙම වුණා වෙන්න පුළුවන්.</p><p class="fact "><b>හේතුව</b> ඒ වෙලාවේ Steam එකට ප්‍රහාරයක් ඇවිත් තිබුණා. වෙනදාට වඩා ගොඩක් traffic ආවා. Servers බේරගන්න, එයාලත් එක්ක වැඩ කරන සමාගමක් caching දැම්මා. ඒ කියන්නේ, save කරලා තියෙන පිටු පිටපත් යවන එකයි. ඒත් එක setting එකක් වැරදියි. ඒ නිසා login වෙලා හිටපු අයගේ පෞද්ගලික පිටුත් save වුණා. ඒවා වෙන අයට පෙනුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> පිටුව වෙන කෙනෙක්ගේද කියලා, වේගයෙන්වත් status code එකෙන්වත් දැනගන්න බෑ. System එකක් වේගවත් කරන්න මොකක් හරි වෙනස් කළාම, හැම user කෙනෙකුටම තාම <em>හරි</em> පිටුව එනවද කියලා බලන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://store.steampowered.com/news/19852/" target="_blank" rel="noopener">Valve, Steam එක හදපු සමාගම</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=fT1t4mx5Ado" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/fT1t4mx5Ado/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Learn k6 Series - E6 - Thresholds</b><span class="m">QAInsights, විනාඩි 7. Pass ද, fail ද කියලා තීරණය කරන නීතිවලට තව උදාහරණ (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>Check එකකයි threshold එකකයි වෙනස මොකක්ද?</li>
+<li>Product පිටුවක් 1 ms වලින් එනවා, status එක 200යි. ඒක නරක ආරංචියක් වෙන්න පුළුවන් ඇයි?</li>
+<li>Smoke test එක කරන්නේ load test එකට පස්සේ නෙවෙයි, කලින්. ඒ ඇයි?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>Check එකකින් බලන්නේ එක උත්තරයක්. Threshold එකකින් මුළු test එකම බලලා, pass ද fail ද කියලා තීරණය කරනවා.</li>
+<li>ඒක error page එකක් වෙන්න පුළුවන්. Error pages ගොඩක් වෙලාවට ඇත්තම පිටුවලට වඩා වේගවත්. පිටුවේ වචන බලන්න.</li>
+<li>පිටුවක් හරි script එක හරි කැඩිලා නම්, ලොකු test එකේ ප්‍රතිඵලවලින් වැඩක් නෑ. Smoke test එකෙන් ඒක විනාඩියකින් දැනගන්න පුළුවන්.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="10-first-script.html">පෙර පාඩම<b>ඔබේ පළවෙනි k6 script එක</b></a><a class="nx" href="12-realistic-users.html">ඊළඟ පාඩම<b>ඇත්තම users වගේ test එකක්</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

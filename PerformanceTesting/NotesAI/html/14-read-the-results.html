@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. Read the results | Performance Testing Notes</title>
+<meta name="description" content="Read every result in the same order: was the test right, were there errors, did it pass, and which page is slow?">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results" aria-current="page">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/14-read-the-results.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">14</span> Read the results</h1><p>Read every result in the same order: was the test right, were there errors, did it pass, and which page is slow?</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="25" y="230" width="36" height="38" rx="7"/><rect class="pop soft" style="--i:1" x="75" y="224" width="36" height="44" rx="7"/><rect class="pop soft" style="--i:2" x="125" y="218" width="36" height="50" rx="7"/><rect class="pop soft" style="--i:3" x="175" y="210" width="36" height="58" rx="7"/><rect class="pop soft" style="--i:4" x="225" y="202" width="36" height="66" rx="7"/><rect class="pop soft" style="--i:5" x="275" y="192" width="36" height="76" rx="7"/><rect class="pop soft" style="--i:6" x="325" y="180" width="36" height="88" rx="7"/><rect class="pop soft" style="--i:7" x="375" y="164" width="36" height="104" rx="7"/><rect class="pop soft" style="--i:8" x="425" y="142" width="36" height="126" rx="7"/><rect class="pop fill" style="--i:9" x="475" y="96" width="36" height="172" rx="7"/><rect class="pop soft" style="--i:10" x="525" y="42" width="36" height="226" rx="7"/><path class="ln " pathLength="1" style="--i:12" d="M493 30 V84"/><path class="ln " pathLength="1" style="--i:13" d="M475 64 L493 86 L511 64"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#five-questions-always-in-this-order">Five questions, always in this order</a></li><li><a href="#what-is-inside-the-response-time">What is inside the response time?</a></li><li><a href="#ask-for-p99-too">Ask for p99 too</a></li><li><a href="#see-the-test-as-a-picture">See the test as a picture</a></li><li><a href="#one-number-can-hide-a-peak">One number can hide a peak</a></li><li><a href="#write-the-report">Write the report</a></li><li><a href="#real-world-incident">Real-world incident</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A doctor does not read a blood test from the first line to the last. She looks at a few important values first, always in the same order. Then she knows where to look more closely.</p>
+<p>Do the same with the summary of k6.</p>
+<h2 id="five-questions-always-in-this-order">Five questions, always in this order</h2>
+<figure class="figure"><a href="assets/images/read-the-summary.png" title="Open the full-size picture"><img src="assets/images/read-the-summary.png" alt="The summary of our load test with five numbered marks that show where to look first" width="1430" height="858" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Question</th>
+<th scope="col">Where to look</th>
+<th scope="col">Our load test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Did the test do what I planned?</td>
+<td><code>vus_max</code>, <code>iterations</code></td>
+<td>60 users, 2,278 visits</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Were there errors?</td>
+<td><code>http_req_failed</code>, <code>checks_failed</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Did it reach the goals?</td>
+<td><code>THRESHOLDS</code></td>
+<td>Yes, all of them</td>
+</tr>
+<tr>
+<td>4</td>
+<td>How long did the slow users wait?</td>
+<td><code>p(95)</code> and <code>max</code></td>
+<td>253 ms and 380 ms</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Which page is the slowest?</td>
+<td><code>{ name:Search }</code> and the other names</td>
+<td>Search, 9 times slower than Product</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the answer to question 1 or 2 is bad, stop there. The speed of a broken test means nothing.</p>
+<h2 id="what-is-inside-the-response-time">What is inside the response time?</h2>
+<p><code>http_req_duration</code> has three parts. You can see them with <code>k6 run --summary-mode full smoke.js</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">What happens</th>
+<th scope="col">Average in our smoke test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_req_sending</code></td>
+<td>k6 sends the question</td>
+<td>less than 0.01 ms</td>
+</tr>
+<tr>
+<td><code>http_req_waiting</code></td>
+<td>The shop works on the answer</td>
+<td>13.71 ms</td>
+</tr>
+<tr>
+<td><code>http_req_receiving</code></td>
+<td>The answer arrives</td>
+<td>0.30 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Almost all the time is <strong>waiting</strong>. So the shop needs the time, not the network. With a real website far away, the network parts are bigger.</p>
+<p>Think time is never part of the response time.</p>
+<h2 id="ask-for-p99-too">Ask for p99 too</h2>
+<p>k6 shows p90 and p95, but not p99. You can choose the columns yourself:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--summary-trend-stats</span> <span class="hljs-string">"med,p(95),p(99),max"</span> load.js
+</code></pre></div>
+<div class="code"><pre><code class="language-console">{ name:Product }...: med=26.5ms   p(95)=28.44ms  p(99)=40.93ms  max=98.31ms
+{ name:Search }....: med=251.48ms p(95)=253.33ms p(99)=256.43ms max=337.72ms
+</code></pre></div>
+<h2 id="see-the-test-as-a-picture">See the test as a picture</h2>
+<p>A summary gives you one number for the whole test. A picture shows <em>when</em> something happened. k6 has a <strong>web dashboard</strong> for this:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--out</span> web<span class="hljs-literal">-dashboard</span> load.js
+</code></pre></div>
+<p>Open <code>http://127.0.0.1:5665</code> in your browser while the test is running:</p>
+<figure class="figure"><a href="assets/images/k6-dashboard.png" title="Open the full-size picture"><img src="assets/images/k6-dashboard.png" alt="The web dashboard of k6 during our load test" width="1284" height="608" loading="lazy"></a></figure>
+<aside class="callout"><p><strong>Warning:</strong> Read the numbers at the side before you worry about a peak. The blue line seems to jump up at 12:39:10. But look at the scale on the right: it only goes from 253 to 255 ms. This "peak" is 2 milliseconds high.</p></aside>
+<p>You can also save everything as one file, and send it to your team. It opens in every browser:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--out</span> <span class="hljs-string">"web-dashboard=export=report.html"</span> load.js
+</code></pre></div>
+<p>What the shapes often mean:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Shape</th>
+<th scope="col">Possible meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users go up, response time stays flat</td>
+<td>Healthy. There is still room</td>
+</tr>
+<tr>
+<td>Users go up, requests per second stay flat</td>
+<td>The limit is reached</td>
+</tr>
+<tr>
+<td>Users stay the same, response time climbs</td>
+<td>Something fills up slowly, such as a queue or the memory</td>
+</tr>
+<tr>
+<td>A short peak again and again</td>
+<td>Something starts at fixed times, such as a backup</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="one-number-can-hide-a-peak">One number can hide a peak</h2>
+<p>This chart shows the same simulated traffic twice:</p>
+<figure class="figure"><a href="assets/images/average-hides-peak.png" title="Open the full-size picture"><img src="assets/images/average-hides-peak.png" alt="Simulated chart: the average per minute stays at 300 connections per second, but in the first seconds of every minute the real number jumps to 750" width="1300" height="559" loading="lazy"></a></figure>
+<p>The average is 300 per second in every minute. That looks calm. But in the first seconds of each minute there are 750. If the system can only take 500, some users get an error every minute, and the average never shows it.</p>
+<p>So look at small steps of time, and not only at one number for the whole test.</p>
+<h2 id="write-the-report">Write the report</h2>
+<p>This is the simple report from <a href="06-testing-process.html#a-simple-report">topic 6</a>, now with our real numbers:</p>
+<dl class="report"><div><dt>Result</dt><dd>PASSED. The shop is ready for its busiest hour.</dd></div><div><dt>Goal</dt><dd>95% of searches within 500 ms, less than 1% errors, 15 visits per second</dd></div><div><dt>Measured</dt><dd>95% within 253 ms, no errors, 16 visits per second</dd></div><div><dt>Tested with</dt><dd>60 virtual users for 2 minutes, on a laptop, with a pretend database</dd></div><div><dt>Watch out</dt><dd>The database is already about half full at this load</dd></div><div><dt>What to do</dt><dd>Find the limit before the next big sale</dd></div></dl>
+<p>Say honestly where you tested. A laptop is not the real shop.</p>
+<h2 id="real-world-incident">Real-world incident</h2>
+<section class="incident " aria-labelledby="gitlab-and-the-full-minute-2019"><div class="when"><b>2019</b><span>Went wrong</span></div><div class="what"><h3 id="gitlab-and-the-full-minute-2019">GitLab and the full minute</h3><p class="fact "><b>What happened</b> Some customers of GitLab, a website for software teams, sometimes could not connect. Nobody could repeat the problem on purpose, and the charts showed nothing clear.</p><p class="fact "><b>Why</b> There were about 26 million connections per day. That is 300 per second <em>on average</em>, which looked harmless. Then the team sorted the errors by second. In the first 10 seconds of every minute, the errors jumped up. Many automatic jobs around the world start exactly at the full minute, and in these few seconds they were more than a hidden limit allowed. At the worst time, about 1.5% of the connections were lost.</p><p class="fact "><b>What they did</b> They raised the limit, and shared the connections better between the servers. After that, the errors were gone.</p><p class="fact lesson"><b>Lesson</b> An average can look healthy while users get errors. Look at the seconds, not only at the minutes.</p><p class="fact source"><b>Source</b> <a href="https://web.archive.org/web/20201230180952/https://about.gitlab.com/blog/2019/08/27/tyranny-of-the-clock/" target="_blank" rel="noopener">GitLab, archived copy</a>, <a href="https://gigazine.net/gsc_news/en/20190917-gitlab-tyranny-of-the-clock/" target="_blank" rel="noopener">GIGAZINE</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=IW7I_vWV93A" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/IW7I_vWV93A/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How to analyze load testing results with k6 (k6 Office Hours #47)</b><span class="m">k6, 62 minutes. Two experts talk about different ways to show and understand results.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><p>A colleague shows you this result and says, "Look how fast it is!"</p><div class="code"><pre><code class="language-console">http_req_duration..: med=12ms   p(95)=31ms   max=80ms
+http_req_failed....: 18.50% 740 out of 4000
+</code></pre></div><ol>
+<li>What do you answer?</li>
+<li>Which question do you ask first when you open any result?</li>
+<li>Your chart shows a short peak every 5 minutes. What could it be?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>"Almost one in five requests failed." Error pages are often fast, so the speed means nothing here. Find the reason for the errors first.</li>
+<li>"Did the test do what I planned?" Look at the number of users and visits.</li>
+<li>Something that starts at fixed times, such as a backup, a report or a job that clears the cache. Compare the times with the schedule of the system.</li>
+</ol>
+</details></section>
+
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="13-load-test.html">Previous<b>Your first load test</b></a><a class="nx" href="15-find-the-limit.html">Next<b>Find the limit and fix the slow part</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

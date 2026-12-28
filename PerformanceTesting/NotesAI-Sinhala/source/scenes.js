@@ -60,3 +60,198 @@ V["find-the-bottleneck"]={init(){const r=rng(3);this.s=[{q:[],a:0,n:"Web servers
   L([[1152,300],[1215,300],[1215,520],[40,520],[40,300],[70,300]],LINE,5);this.back.filter(p=>p.ret).forEach(p=>{const L0=[63,220,1175,220,30],P=[[1152,300],[1215,300],[1215,520],[40,520],[40,300],[70,300]];let d=(1-p.t/1.15)*1708;for(let i=0;i<5;i++){if(d<=L0[i]){const k=d/L0[i];D(mix(P[i][0],P[i+1][0],k),mix(P[i][1],P[i+1][1],k),7,YEL);break}d-=L0[i]}});
   R(395,488,450,62,PAPER,0);T("users ඊළඟ request එක යවනවා",620,527,{z:24,col:MUTE,a:"center"});
   const goal=want[lim];this.out+=(goal-this.out)*cl(dt*2.2);if(b>=2){const v=Math.abs(this.out-goal)<2?goal:Math.round(this.out/5)*5;T("මුළු system එක:",880,74,{z:26,col:MUTE,a:"right"});H("තත්පරයට "+v,896,76,{z:32,col:goal==100?RED:LEAF})}}};
+
+// ---- Part 2 ----
+const WAITING = "#D9822B";
+function person(x, y, col, size = 1, al = 1) { D(x, y - 15 * size, 9 * size, col, al); R(x - 13 * size, y - 3 * size, 26 * size, 22 * size, col, 9 * size, al); }
+function tick(x, y, size, col, al = 1) { g.save(); g.globalAlpha *= al; L([[x - size, y], [x - size * .25, y + size * .75], [x + size, y - size * .8]], col, size * .42); g.restore(); }
+function cross(x, y, size, col, al = 1) { g.save(); g.globalAlpha *= al; L([[x - size * .8, y - size * .8], [x + size * .8, y + size * .8]], col, size * .42); L([[x - size * .8, y + size * .8], [x + size * .8, y - size * .8]], col, size * .42); g.restore(); }
+
+V["one-script-many-users"] = {
+  init() { this.phase = [0, .33, .66, .15, .8].map(p => p * 1.4); this.sent = 0; this.shown = [1, 0, 0, 0, 0]; },
+  draw(b, u, dur, t, dt) {
+    const sec = u * dur, five = b === 3 || b === 4, robot = b === 5;
+    if (b === 6) return this.result(sec);
+    if (sec <= dt && (b === 4 || b === 5)) this.sent = 0;
+
+    // the list
+    R(60, 118, 330, 250, "#fff", 14); g.save(); g.strokeStyle = LINE; g.lineWidth = 3; g.beginPath(); g.roundRect(60, 118, 330, 250, 14); g.stroke(); g.restore();
+    T("Script එක", 84, 158, { z: 24, w: 700, col: MUTE });
+    const now = this.phase[0] < .4 ? 0 : this.phase[0] < 1.25 ? 1 : 2;
+    ["මුල් පිටුව අරින්න", "තත්පරයක් ඉන්න", "ආයෙත් මුල ඉඳන්"].forEach((line, i) => {
+      const off = robot && i === 1, on = b === 0 ? sec > [5, 6.9, 8.2][i] && sec < [6.9, 8.2, 11][i] : b === 4 ? i === 1 : i === (robot ? 0 : now) && !five;
+      if (on) R(74, 180 + i * 58, 302, 46, YEL, 9, .75);
+      T(line, 92, 211 + i * 58, { z: 28, w: 600, col: off ? "#A9B6AF" : INK });
+      if (off) L([[88, 202 + i * 58], [290, 202 + i * 58]], RED, 4);
+    });
+
+    // the shop
+    R(960, 200, 250, 230, INK, 16); T("තේ කඩේ", 1085, 325, { z: 34, w: 700, col: "#fff", a: "center" });
+    const speed = b === 2 ? .22 : 1, start = b >= 1;
+    this.shown = this.shown.map((v, i) => cl(v + ((i === 0 ? start || b === 0 : five) ? dt * 2.5 : -dt * 4)));
+    const ys = [290, 160, 420, 225, 355];
+    if (robot) {
+      // no pause: one request directly after the other
+      this.sent = Math.min(12047, this.sent + dt * 12047 / (dur * .62));
+      const n = 15; for (let i = 0; i < n; i++) { const k = (t * 1.7 + i / n) % 1; D(mix(520, 950, k), ys[0] - 16, 8, RED, .9); D(mix(950, 520, k), ys[0] + 16, 8, "#E99A8D", .9); }
+    } else ys.forEach((y, i) => {
+      if (this.shown[i] < .02) return;
+      if (start) this.phase[i] += dt * speed;
+      while (this.phase[i] >= 1.4) this.phase[i] -= 1.4;
+      const p = this.phase[i], al = this.shown[i];
+      if (!start) return;
+      if (p < .2) D(mix(520, 950, p / .2), y, 11, SKY, al);
+      else if (p < .4) D(mix(950, 520, (p - .2) / .2), y, 11, LEAF, al);
+      else { g.save(); g.globalAlpha = al; g.strokeStyle = WAITING; g.lineWidth = 6; g.beginPath(); g.arc(470, y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p - .4)); g.stroke(); g.restore(); }
+    });
+    ys.forEach((y, i) => person(470, y, robot ? RED : INK, 1, this.shown[i]));
+
+    // the stopwatch
+    if (b === 2) {
+      const p = this.phase[0], run = cl(p / .4), done = p >= .4;
+      g.save(); g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(735, 188, 50, 0, 7); g.stroke(); g.restore(); R(727, 124, 16, 14, INK, 3);
+      const a = -Math.PI / 2 + Math.PI * 2 * run; L([[735, 188], [735 + Math.cos(a) * 36, 188 + Math.sin(a) * 36]], done ? LEAF : RED, 7);
+      H((run * 1.7).toFixed(1) + " ms", 735, 415, { z: 38, col: done ? LEAF : INK, a: "center" });
+    }
+    const label = robot ? "තත්පර 10කට එක user කෙනෙක් යවපු requests" : five ? "Users 5: තත්පරයට requests 5ක් විතර" : b >= 1 ? "User 1: තත්පරයට request එකක් විතර" : "";
+    if (label) T(label, 60, 500, { z: 28, w: 600, col: robot ? RED : MUTE, al: cl(sec * 2) });
+    if (robot) H(Math.round(this.sent).toLocaleString("en-US"), 60, 556, { z: 50, col: RED });
+  },
+  // 50 answers with the median, p95 and maximum of our own run with five users
+  result(sec) {
+    const at = q => { const k = [[0, .51], [.5, 1.21], [.9, 2.37], [.95, 3.6], [1, 5.11]], i = Math.max(1, k.findIndex(p => p[0] >= q)); return mix(k[i - 1][1], k[i][1], (q - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); };
+    const X = 90, Y = 530, w = 21, s = ez(sec / 1.6), r = rng(8);
+    for (let i = 0; i < 50; i++) {
+      const v = at(i / 49), h = v / 5.3 * 330, from = X + Math.floor(r() * 50) * w, x = mix(from, X + i * w, s), late = i >= 47;
+      R(x, Y - h, w - 5, h, late && s === 1 ? RED : s === 1 && i === 24 ? LEAF : "#9DB4A8", 4);
+    }
+    L([[X - 10, Y], [X + 50 * w + 6, Y]], INK, 3);
+    T("වේගවත්ම උත්තරය", X, Y + 34, { z: 22, col: MUTE }); T("හෙමින්ම උත්තරය", X + 50 * w, Y + 34, { z: 22, col: MUTE, a: "right" });
+    const mark = (i, y, name, value, col, al) => { g.save(); g.globalAlpha = al; L([[X + i * w + 8, Y - at(i / 49) / 5.3 * 330 - 6], [X + i * w + 8, y + 62]], col, 3.5); H(name, X + i * w + 8, y + 18, { z: 34, col, a: "center" }); T(value, X + i * w + 8, y + 50, { z: 26, w: 700, col, a: "center" }); g.restore(); };
+    mark(24, 300, "Median", "1.2 ms", LEAF, cl(sec * 2 - 3.6)); mark(47, 130, "p95", "3.6 ms", RED, cl(sec * 2 - 5.6));
+    T("Errors: 50න් 0", X, 160, { z: 32, w: 700, col: LEAF, al: cl(sec * 2 - 7.6) });
+  }
+};
+
+V["fast-but-wrong"] = {
+  init() {},
+  draw(b, u, dur) {
+    const sec = u * dur, broken = b >= 1, open = b === 0 || b >= 3;
+    // the browser window
+    R(60, 112, 640, 460, "#fff", 16); g.save(); g.strokeStyle = b >= 3 ? RED : LINE; g.lineWidth = 4; g.beginPath(); g.roundRect(60, 112, 640, 460, 16); g.stroke(); g.restore();
+    R(62, 114, 636, 52, "#E6ECE7", 14); [RED, YEL, LEAF].forEach((c, i) => D(90 + i * 28, 140, 8, c)); T("localhost:3000/products/17", 190, 148, { z: 22, col: MUTE });
+    if (open) {
+      const al = b === 3 ? cl(sec * 1.6) : 1;
+      if (!broken) {
+        H("Ginger Tea 100 g", 100, 250, { z: 42 }); T("Price: Rs. 400", 100, 318, { z: 30 });
+        R(100, 352, 220, 62, INK, 12); T("Add to cart", 210, 392, { z: 27, w: 700, col: "#fff", a: "center" });
+      } else {
+        H("Sorry", 100, 250, { z: 42, col: RED, al }); T("Something went wrong.", 100, 318, { z: 30, al }); T("Please try again later.", 100, 360, { z: 30, al });
+      }
+    } else {
+      // nobody has looked at the page yet
+      [[420, 34], [250, 22], [220, 60]].forEach(([w, h], i) => R(100, 216 + i * 66, w, h, "#DDE5DF", 9));
+      T("අලුත් version එක", 670, 548, { z: 24, w: 700, col: WAITING, a: "right", al: cl(sec * 2) });
+    }
+    if (b === 5 || b === 6) {
+      const gone = cl(sec * 1.5 - .6); T("මේ වචන පිටුවේ තියෙනවද?", 100, 452, { z: 24, col: MUTE }); T("\"Ginger Tea 100 g\"", 100, 494, { z: 30, w: 700 }); cross(430, 484, 20, RED, gone);
+    }
+
+    // what the test knows
+    const row = (i, name, value, col, mark, al = 1) => {
+      const y = 150 + i * 104; T(name, 760, y, { z: 24, col: MUTE, al }); H(value, 760, y + 46, { z: 38, col, al });
+      if (mark === 1) tick(1180, y + 26, 22, LEAF, al); if (mark === -1) cross(1180, y + 26, 20, RED, al);
+    };
+    const quick = b === 1 ? ez(sec * .9 - 1.4) : broken ? 1 : 0;
+    row(0, "Response time", Math.max(1, Math.round(mix(27, 1, quick))) + " ms", broken ? SKY : LEAF, 0);
+    if (b === 0) T("හරි පිටුව", 960, 194, { z: 26, col: MUTE });
+    if (b >= 2) row(1, "Status code", "200", LEAF, 1, b === 2 ? cl(sec * 2) : 1);
+    if (b >= 5) row(2, "පිටුවේ වචන", "නෑ", RED, -1, b === 5 ? cl(sec * 1.5 - .6) : 1);
+    if (b === 4) {
+      // why the wrong page is so fast
+      R(760, 400, 170, 90, INK, 12); T("තේ කඩේ", 845, 453, { z: 26, w: 700, col: "#fff", a: "center" }); R(1040, 400, 170, 90, WAITING, 12, .45); T("Database", 1125, 453, { z: 26, w: 700, a: "center" });
+      L([[940, 445], [1030, 445]], LINE, 6, [12, 12]); cross(985, 445, 18, RED, cl(sec * 1.5 - .4)); T("අහන්නේ නෑ", 985, 520, { z: 24, w: 600, col: RED, a: "center", al: cl(sec * 1.5 - .4) });
+    }
+    if (b >= 6) { const al = b === 6 ? ez(sec * 1.5 - .5) : 1; R(760, 470, 450, 84, RED, 14, al); H("FAILED", 985, 527, { z: 42, col: "#fff", a: "center", al }); }
+    if (b === 7) { const k = .5 + .5 * Math.sin(sec * 4); g.save(); g.globalAlpha = .45 + .55 * k; g.strokeStyle = YEL; g.lineWidth = 7; g.beginPath(); g.roundRect(742, 220, 484, 196, 14); g.stroke(); g.restore(); }
+  }
+};
+
+V["how-many-users"] = {
+  init() { this.clock = 0; },
+  draw(b, u, dur, t, dt) {
+    const sec = u * dur;
+    if (b === 0) {
+      R(80, 190, 330, 250, INK, 18); T("තේ කඩේ", 245, 330, { z: 42, w: 700, col: "#fff", a: "center" });
+      H("තත්පරයට visits 15ක්", 480, 280, { z: 44, al: cl(sec * 2) }); H("Virtual users කී දෙනෙක්ද?", 480, 380, { z: 44, col: WAITING, al: cl(sec * 1.5 - 2.4) });
+      return;
+    }
+    if (b <= 3) {
+      // two people enter every second and stay for four seconds
+      this.clock += dt; const X = 190, W = 900, lanes = [235, 385, 310, 430, 270, 350];
+      R(X, 180, W, 300, "#fff", 18); g.save(); g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(X, 180, W, 300, 18); g.stroke(); g.restore();
+      let inside = 0;
+      for (let i = 0; i <= this.clock * 2; i++) {
+        const age = this.clock - i / 2, x = X - 60 + (W + 120) * (age + .28) / 4.56; if (age > 4.5) continue;
+        if (age >= 0 && age < 4) inside++;
+        person(x, lanes[i % 6], b === 2 && i % 6 === 0 ? RED : SKY, 1.3, cl(age * 4 + 1) * cl((4.5 - age) * 3));
+      }
+      T("තත්පරයට දෙන්නෙක් එනවා", X, 160, { z: 28, w: 600, col: SKY }); if (b >= 2) T("එක්කෙනෙක් තත්පර 4ක් ඉන්නවා", X + W, 160, { z: 28, w: 600, col: RED, a: "right", al: b === 2 ? cl(sec * 2) : 1 });
+      T("ඇතුළේ", X + W, 545, { z: 28, col: MUTE, a: "right" }); H(String(inside), X + W - 135, 552, { z: 60, col: INK, a: "right" });
+      if (b === 3) H("2 × 4 = 8", X, 550, { z: 50, col: LEAF, al: cl(sec * 1.4 - 3) });
+      return;
+    }
+    if (b === 4) {
+      const cols = [["15", "තත්පරයට visits", 200, 3.6], ["4", "එක visit එකකට තත්පර", 590, 6.0], ["60", "virtual users", 985, 8.0]];
+      cols.forEach(([n, l, x, at], i) => { const al = cl((sec - at) * 2); H(n, x, 240, { z: 92, col: i === 2 ? LEAF : INK, a: "center", al }); T(l, x, 290, { z: 28, col: MUTE, a: "center", al }); });
+      H("×", 400, 225, { z: 56, col: MUTE, a: "center", al: cl((sec - 6.0) * 2) }); H("=", 795, 225, { z: 56, col: MUTE, a: "center", al: cl((sec - 8.0) * 2) });
+      const n = Math.floor(cl((sec - 8.0) / 1.6) * 60); for (let i = 0; i < n; i++) person(110 + (i % 20) * 55.5, 380 + Math.floor(i / 20) * 66, LEAF, 1.05);
+      return;
+    }
+    // the shape of the load test
+    const X = 120, Y = 510, W = 1040, H0 = 300, shape = [[0, 0], [.19, 1], [.94, 1], [1, 0]], end = b === 5 ? .19 * ez(u * 1.1) : b === 6 ? mix(.19, .94, cl(u * 1.05)) : mix(.94, 1, cl(sec * .8));
+    const line = part(shape, end), xy = ([x, y]) => [X + x * W, Y - y * H0];
+    if (b >= 6) R(X + .19 * W, Y - H0 - 40, .75 * W, H0 + 40, LEAF, 0, .1);
+    L([[X, 140], [X, Y], [X + W, Y]], INK, 4);
+    g.save(); g.globalAlpha = .18; g.fillStyle = SKY; g.beginPath(); g.moveTo(X, Y); line.forEach(p => g.lineTo(...xy(p))); g.lineTo(xy(line.at(-1))[0], Y); g.fill(); g.restore(); L(line.map(xy), SKY, 8);
+    const users = Math.round(line.at(-1)[1] * 60), [px, py] = xy(line.at(-1)); D(px, py, 13, SKY); H("Users " + users, Math.min(px + 24, 930), Math.max(py - 26, 160), { z: 34, col: SKY });
+    T("කාලය", X + W, Y + 38, { z: 24, col: MUTE, a: "right" });
+    T("ramp-up", X + 14, Y + 38, { z: 28, w: 700, col: WAITING }); if (b >= 6) T("විනාඩි 2ක්: මනින්නේ මෙතන", X + .56 * W, Y - H0 / 2 + 10, { z: 34, w: 700, col: LEAF, a: "center", al: b === 6 ? cl(sec * 2) : 1 });
+    if (b === 7) { const al = ez(sec * 1.2 - 1.6); R(X + .39 * W, Y - H0 / 2 + 40, .34 * W, 80, LEAF, 14, al); H("PASSED", X + .56 * W, Y - H0 / 2 + 94, { z: 42, col: "#fff", a: "center", al }); }
+  }
+};
+
+V["find-the-limit"] = {
+  // The numbers of busy connections and waiting requests are the measured ones from limit.js.
+  init() { this.r = rng(21); this.slot = [...Array(10).keys()].map(() => ({ on: false, look: 0, t: 0, kind: 2 })); this.wait = 0; this.log = []; },
+  draw(b, u, dur, t, dt, total) {
+    const sec = u * dur, visits = [0, 20, 30, 40, 40, 40, 40, 40][b], repaired = b >= 6 || b === 5 && sec > 2.4, few = 2 + Math.floor(t / 1.7) % 2, need = [0, 6, 9, 10, 10, repaired ? few : 10, few, few][b];
+    const grow = [0, 22, 70, 123, 165, 208, 251, 288, 294], at = cl(u / .92) * (grow.length - 1), k = Math.min(grow.length - 2, Math.floor(at));
+    const goal = b === 2 ? 5 + 6 * Math.sin(sec * 2.2) : b === 3 ? mix(grow[k], grow[k + 1], at - k) : b === 4 || b === 5 && !repaired ? 290 : 0;
+    this.wait += (goal - this.wait) * cl(dt * (repaired ? 1.6 : 7)); const waiting = Math.max(0, Math.round(this.wait)); this.log.push([t / total, waiting]);
+
+    // the ten cashiers: when one has finished, the next piece of work goes to a free one
+    this.slot.forEach(s => { s.t -= dt; if (s.t <= 0) s.on = false; });
+    for (let on = this.slot.filter(s => s.on).length; on < need; on++) { const free = this.slot.filter(s => !s.on), s = free[Math.floor(this.r() * free.length)]; s.on = true; s.kind = this.r() < (repaired ? .42 : .88) ? 2 : 1; s.t = .6 + this.r() * .9; }
+    this.slot.forEach(s => { s.look += ((s.on ? 1 : 0) - s.look) * cl(dt * 12); });
+    const busy = this.slot.filter(s => s.on).length, full = need === 10;
+    this.slot.forEach((s, i) => { const x = 716 + (i % 5) * 101, y = 190 + Math.floor(i / 5) * 104; R(x, y, 90, 92, "#fff", 12); g.save(); g.strokeStyle = MUTE; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, 90, 92, 12); g.stroke(); g.restore(); const pulse = b === 4 && s.kind === 2 ? .72 + .28 * Math.sin(sec * 5) : 1; R(x + 4, y + 4, 82, 84, s.kind === 2 ? WAITING : SKY, 9, s.look * pulse); });
+    T(b === 0 ? "Connections 10ක්, cashiers ලා 10ක් වගේ" : `10න් ${busy}කට වැඩ`, 716, 168, { z: 27, w: 700, col: full ? RED : INK });
+    if (b === 0) { R(60, 190, 380, 196, INK, 16); T("තේ කඩේ", 250, 300, { z: 38, w: 700, col: "#fff", a: "center" }); L([[465, 288], [680, 288]], MUTE, 6); L([[655, 270], [682, 288], [655, 306]], MUTE, 6); T("ප්‍රශ්න", 572, 264, { z: 24, col: MUTE, a: "center" }); }
+
+    // the queue
+    if (b < 7) for (let i = 0; i < waiting; i++) D(672 - Math.floor(i / 10) * 20, 222 + (i % 10) * 19, 6.5, waiting > 40 ? RED : INK);
+    if (visits) { T("තත්පරයට අලුත් visits", 60, 130, { z: 24, col: MUTE }); H(String(visits), 60, 186, { z: 56, col: visits === 40 && !repaired ? RED : INK }); T("පෝලිමේ", 400, 130, { z: 24, col: MUTE }); H(String(waiting), 400, 186, { z: 56, col: waiting > 40 ? RED : LEAF }); }
+
+    // the length of the queue over time
+    if (b >= 1 && b < 7) { const X = 60, Y = 570, HH = 130; L([[X, Y - HH], [X, Y], [670, Y]], LINE, 3); T("පෝලිමේ දිග", X + 14, Y - HH + 18, { z: 20, col: MUTE }); L(this.log.filter((_, i) => i % 3 === 0).map(([a, v]) => [X + (a - .08) / .8 * 610, Y - v / 300 * (HH - 24)]).filter(p => p[0] >= X && p[0] <= 670), waiting > 40 ? RED : LEAF, 5); }
+
+    // how long each kind of work takes
+    if (b >= 4) {
+      const long = b === 4 ? 1 : b === 5 ? mix(1, .1, ez(sec - 1.8)) : .1, al = b === 4 ? cl(sec * 2) : 1;
+      T("Search", 716, 456, { z: 25, w: 700, col: WAITING, al }); R(716, 468, 400 * long, 26, WAITING, 6, al); T(Math.round(250 * long) + " ms", 728 + 400 * long, 490, { z: 25, w: 700, col: WAITING, al });
+      T("අනිත් ඔක්කොම", 716, 530, { z: 25, w: 700, col: SKY, al }); R(716, 542, 40, 26, SKY, 6, al); T("25 ms", 768, 564, { z: 25, w: 700, col: SKY, al });
+    }
+    if (b === 7) ["මනින්න", "හෙමින් කොටස හොයන්න", "එක දෙයක් විතරක් හදන්න", "ආයෙත් මනින්න"].forEach((s, i) => { const al = cl(sec * 1.3 - i * .9), y = 226 + i * 82; R(60, y, 560, 64, i === 3 ? LEAF : INK, 12, al); T(`${i + 1}.  ${s}`, 90, y + 42, { z: 30, w: 700, col: "#fff", al }); });
+  }
+};

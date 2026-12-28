@@ -10,8 +10,8 @@ export const options = {
   thresholds: {
     http_req_failed: ["rate<0.01"],                    // less than 1% errors
     checks: ["rate>0.99"],                             // more than 99% right pages
-    "http_req_duration{name:Search}": ["p(95)<500"],   // 95% of searches within 500 ms
-    "http_req_duration{name:Product}": ["p(95)<200"],  // 95% of product pages within 200 ms
+    "http_req_duration{name:Search}": ["p(95)<500"],   // 95% within 500 ms
+    "http_req_duration{name:Product}": ["p(95)<200"],  // 95% within 200 ms
   },
 };
 

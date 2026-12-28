@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Get ready: k6 and the practice shop | Performance Testing Notes</title>
+<meta name="description" content="Install k6, open a small practice shop on your own computer, and always know which system you are testing.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop" aria-current="page">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/09-get-ready.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">9</span> Get ready: k6 and the practice shop</h1><p>Install k6, open a small practice shop on your own computer, and always know which system you are testing.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M30 95 L95 150 L30 205"/><path class="ln " pathLength="1" style="--i:2" d="M130 210 H235"/><rect class="pop soft" style="--i:3" x="310" y="45" width="270" height="210" rx="18"/><rect class="pop fill" style="--i:5" x="336" y="105" width="34" height="34" rx="6"/><rect class="pop fill" style="--i:6" x="381" y="105" width="34" height="34" rx="6"/><rect class="pop fill" style="--i:7" x="426" y="105" width="34" height="34" rx="6"/><rect class="pop fill" style="--i:8" x="471" y="105" width="34" height="34" rx="6"/><path class="ln dim" pathLength="1" style="--i:7" d="M516 105 h34 v34 h-34 z"/><path class="ln dim" pathLength="1" style="--i:8" d="M336 160 h34 v34 h-34 z"/><path class="ln dim" pathLength="1" style="--i:9" d="M381 160 h34 v34 h-34 z"/><path class="ln dim" pathLength="1" style="--i:10" d="M426 160 h34 v34 h-34 z"/><path class="ln dim" pathLength="1" style="--i:11" d="M471 160 h34 v34 h-34 z"/><path class="ln dim" pathLength="1" style="--i:12" d="M516 160 h34 v34 h-34 z"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#step-1-install-k6">Step 1. Install k6</a></li><li><a href="#step-2-open-the-practice-shop">Step 2. Open the practice shop</a></li><li><a href="#what-is-inside-the-shop">What is inside the shop</a></li><li><a href="#which-system-am-i-testing">Which system am I testing?</a></li><li><a href="#real-world-incident">Real-world incident</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>You learn to drive in an empty car park, not on a busy road. You can make mistakes there, and nobody gets hurt.</p>
+<p>In Part 2, your car park is a small <strong>tea shop website</strong> that runs only on your own computer. You can send it a crowd of pretend customers, make it slow, and even break it. Nobody else notices.</p>
+<figure class="figure"><a href="assets/images/k6-and-shop.png" title="Open the full-size picture"><img src="assets/images/k6-and-shop.png" alt="k6 plays the part of many users and sends requests to the practice shop. The shop asks its database, which has 10 connections. Both run on your own computer" width="1430" height="585" loading="lazy"></a></figure>
+<ul>
+<li><strong>k6</strong> plays the part of many users. It sends requests and measures how long each answer takes.</li>
+<li><strong>The practice shop</strong> answers. Like a real shop, it has to ask a database first.</li>
+</ul>
+<h2 id="step-1-install-k6">Step 1. Install k6</h2>
+<p>k6 is free. On Windows:</p>
+<ol>
+<li>Download the <a href="https://dl.k6.io/msi/k6-latest-amd64.msi" target="_blank" rel="noopener">official installer</a> and run it.</li>
+<li>Close VS Code completely and open it again, so that it can find k6.</li>
+<li>Open a terminal with <strong>Terminal &gt; New Terminal</strong>, and check that k6 answers:</li>
+</ol>
+<div class="code"><pre><code class="language-powershell">k6 version
+</code></pre></div>
+<div class="code"><pre><code class="language-console">k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+</code></pre></div>
+<p>These notes were tested with version 2.4.0. A newer version 2 is fine too. For Mac and Linux, follow the <a href="https://grafana.com/docs/k6/latest/set-up/install-k6/" target="_blank" rel="noopener">k6 installation page</a>.</p>
+<p>The shop needs <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>. If <code>node --version</code> shows a number, you already have it.</p>
+<h2 id="step-2-open-the-practice-shop">Step 2. Open the practice shop</h2>
+<p>All files for Part 2 are in the folder <a href="https://github.com/Ranu28/Learning-with-AI/tree/main/PerformanceTesting/practice" target="_blank" rel="noopener">PerformanceTesting/practice</a>. In VS Code, right-click that folder and choose <strong>Open in Integrated Terminal</strong>. Then type:</p>
+<div class="code"><pre><code class="language-powershell">node shop.js
+</code></pre></div>
+<div class="code"><pre><code class="language-console">The tea shop is open: http://localhost:3000   (Ctrl+C to stop)
+</code></pre></div>
+<p>Open <code>http://localhost:3000</code> in your browser. Search for <code>ginger</code>, click a tea and put it in the cart.</p>
+<figure class="figure"><a href="assets/images/practice-shop.png" title="Open the full-size picture"><img src="assets/images/practice-shop.png" alt="The home page of the practice tea shop, with a search box and three popular teas" width="1146" height="596" loading="lazy"></a></figure>
+<aside class="callout"><p><strong>Important:</strong> Leave this terminal open. When you close it, the shop closes too. For k6, open a second terminal in the same way.</p></aside>
+<h2 id="what-is-inside-the-shop">What is inside the shop</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">What it does</th>
+<th scope="col">Work for the database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>Shows the welcome text</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Finds teas by name</td>
+<td>250 ms</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>Shows one tea and its price</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Cart</td>
+<td>Saves your choice</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>Waits for the bank, then saves the order</td>
+<td>25 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The database can answer <strong>10 questions at the same time</strong>, like a shop with 10 cashiers. When all 10 are busy, the next question waits in a queue. In topic 15, you will fill this queue on purpose.</p>
+<aside class="callout"><p><strong>Note:</strong> The database is only pretend. It waits, but it does not really search. That is why your results will be close to the results in these notes, even on a different computer.</p></aside>
+<p>While visitors are in the shop, its terminal shows a line every 5 seconds:</p>
+<div class="code"><pre><code class="language-console">12:05:45     55 requests/s   database:  4.7 of 10 busy   longest queue: 1
+</code></pre></div>
+<p>This is the shop's <strong>monitoring</strong>. k6 shows you what the <em>user</em> feels. This line shows you what happens <em>inside</em>. You need both.</p>
+<h2 id="which-system-am-i-testing">Which system am I testing?</h2>
+<p>The most important line in every script is the address.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Address</th>
+<th scope="col">What it is</th>
+<th scope="col">May I test it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>localhost:3000</code></td>
+<td>Your own computer. <strong>localhost</strong> always means "this computer"</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>A test copy at work</td>
+<td>Not used by customers</td>
+<td>Yes, when the team agrees</td>
+</tr>
+<tr>
+<td>The live system</td>
+<td>Real customers are using it</td>
+<td>Only with clear permission and a plan</td>
+</tr>
+<tr>
+<td>Somebody else's website</td>
+<td>Not yours</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Read the address before every run. It takes five seconds, and it can save you a very bad day.</p>
+<h2 id="real-world-incident">Real-world incident</h2>
+<section class="incident " aria-labelledby="hawaii-and-the-missile-alert-2018"><div class="when"><b>2018</b><span>Went wrong</span></div><div class="what"><h3 id="hawaii-and-the-missile-alert-2018">Hawaii and the missile alert</h3><p class="fact "><b>What happened</b> On 13 January 2018, people in Hawaii received an official warning on their phones: a missile was on its way. There was no missile. The correction came 38 minutes later.</p><p class="fact "><b>Why</b> The office was only having a practice drill. The officer at the computer thought that the danger was real, and sent the real alert. The software did not help him to notice: "Test missile alert" and "Missile alert" were in the same menu, and the question "Are you sure that you want to send this Alert?" was the same for both.</p><p class="fact lesson"><b>Lesson</b> A test system and a live system should look different. Check your target before you start, and do not depend on one person paying attention.</p><p class="fact source"><b>Source</b> <a href="https://docs.fcc.gov/public/attachments/DOC-350119A1.pdf" target="_blank" rel="noopener">FCC, the US communications authority</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=ghuo8m7AXEM" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/ghuo8m7AXEM/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How to do Performance Testing with k6</b><span class="m">Alex Hyett, 10 minutes. A quick overview of k6 before you start.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>What does <code>localhost</code> mean?</li>
+<li>Why do you need two terminals?</li>
+<li>A friend says, "Let's try k6 on a famous shopping website. They have big servers and will not notice." What do you answer?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>"This computer". Nobody else can reach your practice shop.</li>
+<li>The shop must keep running in the first one, while k6 runs in the second one.</li>
+<li>No. It is somebody else's system. A load test without permission can look like an attack and may be illegal, even if nothing breaks.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="08-common-mistakes-and-checklist.html">Previous<b>Common mistakes and checklist</b></a><a class="nx" href="10-first-script.html">Next<b>Your first k6 script</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -20,7 +20,13 @@ const OUT = option("--out") ?? s.html, ASSETS = path.join(OUT, "assets"), brand 
 const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const upper = t => t[0].toUpperCase() + t.slice(1);
 const probe = (file, what, extra = []) => String(execFileSync("ffprobe", ["-v", "error", ...extra, "-show_entries", what, "-of", "csv=p=0", file])).trim();
-const ffmpeg = args => execFileSync("ffmpeg", ["-y", "-v", "error", ...args]);
+// Windows can lock a picture for a moment, for example while the learner has the page open, so try again before giving up.
+const ffmpeg = args => {
+  for (let tries = 1; ; tries++) {
+    try { return execFileSync("ffmpeg", ["-y", "-v", "error", ...args], { stdio: ["ignore", "pipe", tries < 5 ? "ignore" : "inherit"] }); }
+    catch (error) { if (tries === 5) throw error; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 700); }
+  }
+};
 for (const f of ["README.md", "Terminology.md"]) mustExist(path.join(s.notes, f), "The website needs it, as explained in tools/README.md");
 if (!topics.length) stop("No topics found. Put files such as 01-name.md in a folder such as \"1. Fundamentals of X\"");
 
@@ -63,10 +69,11 @@ const videos = topics.flatMap(topic => (topic.videos ?? []).map((v, i) => {
 }));
 const videoBox = v => `<figure class="video" id="${v.anchor}"><video controls preload="metadata" playsinline poster="assets/videos/${v.id}.jpg" width="1280" height="720" aria-label="${esc(v.title)}"><source src="assets/videos/${v.id}.mp4" type="video/mp4"><a href="assets/videos/${v.id}.mp4">${w.openVideo}</a></video><figcaption><strong>${w.watch}: ${esc(v.title)} (${w.length(v.seconds)})</strong><details><summary>${w.readWords}</summary><p>${esc(v.beats.map(b => b.c).join(" "))}</p></details></figcaption></figure>`;
 
-/* links between Markdown files become links between pages */
-function link(href) {
+/* links between Markdown files become links between pages. Other files, such as practice scripts, are not copied: the link leads to the file itself */
+function link(href, from = s.notes) {
   if (/^https?:/.test(href) || href[0] === "#") return href;
   const [file, anchor] = decodeURIComponent(href).split("#"), name = path.basename(file);
+  if (!name.endsWith(".md")) return path.relative(OUT, path.resolve(from, file)).split(path.sep).map(encodeURIComponent).join("/");
   const page = /^README/i.test(name) ? "index.html" : /^Terminology/i.test(name) ? "terminology.html" : name.replace(/\.md$/, ".html");
   return page + (anchor ? "#" + withoutJoiner(anchor) : "");
 }
@@ -131,7 +138,7 @@ topics.forEach((topic, n) => {
   const lede = summary.find("p").html().replace(`<strong>${labels.oneLine}:</strong>`, "").trim();
   nav.remove(); summary.remove(); $("h1").remove(); $("hr").remove();
 
-  $("a").each((_, a) => { const h = link($(a).attr("href")); $(a).attr("href", h); if (/^http/.test(h)) $(a).attr({ target: "_blank", rel: "noopener" }); });
+  $("a").each((_, a) => { const h = link($(a).attr("href"), topic.dir); $(a).attr("href", h); if (/^http/.test(h)) $(a).attr({ target: "_blank", rel: "noopener" }); });
   $("img").each((_, i) => {
     const f = path.basename(decodeURIComponent($(i).attr("src")));
     if (!(f in size)) stop(`${topic.file} shows ${f}, but that picture is not in the images folder`);

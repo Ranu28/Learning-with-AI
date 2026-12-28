@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. ඔබේ පළවෙනි k6 script එක | Performance Testing පාඩම්</title>
+<meta name="description" content="Script එකකින් එක බොරු user කෙනෙකුට කරන්න ඕනේ දේ කියනවා. ඔබට ඕනේ users ගාණකට, ඕනේ වෙලාවක් වෙනකම්, k6 ඒක ආයෙ ආයෙත් කරනවා.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක" aria-current="page">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/10-first-script.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">10</span> ඔබේ පළවෙනි k6 script එක</h1><p>Script එකකින් එක බොරු user කෙනෙකුට කරන්න ඕනේ දේ කියනවා. ඔබට ඕනේ users ගාණකට, ඕනේ වෙලාවක් වෙනකම්, k6 ඒක ආයෙ ආයෙත් කරනවා.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="30" y="55" width="70" height="24" rx="12"/><rect class="pop fill" style="--i:1" x="115" y="55" width="190" height="24" rx="12"/><rect class="pop soft" style="--i:2" x="65" y="110" width="250" height="24" rx="12"/><rect class="pop fill" style="--i:3" x="65" y="165" width="160" height="24" rx="12"/><rect class="pop soft" style="--i:4" x="30" y="220" width="70" height="24" rx="12"/><path class="ln " pathLength="1" style="--i:6" d="M478 70 A82 82 0 1 1 402 121"/><path class="ln " pathLength="1" style="--i:9" d="M396 84 L401 124 L441 118"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#script-එක">Script එක</a></li><li><a href="#run-කරලා-බලමු">Run කරලා බලමු</a></li><li><a href="#script-එක-එකමයි-users-වැඩියි">Script එක එකමයි, users වැඩියි</a></li><li><a href="#sleep-එකෙන්-ඇත්තටම-වෙන්නේ-මොකක්ද">Sleep එකෙන් ඇත්තටම වෙන්නේ මොකක්ද?</a></li><li><a href="#තත්පර-ද-milliseconds-ද">තත්පර ද, milliseconds ද?</a></li><li><a href="#අලුත්-අය-හැමෝම-දකින-messages-තුනක්">අලුත් අය හැමෝම දකින messages තුනක්</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>Script එකක් කියන්නේ උදව්කාරයෙකුට දෙන පොඩි ලැයිස්තුවක් වගේ දෙයක්: මුල් පිටුව අරින්න, තත්පරයක් ඉන්න, ආයෙත් මුල ඉඳන් කරන්න.</p>
+<p>ඒ ලැයිස්තුවම උදව්කාරයෝ එක්කෙනෙකුට දෙන්නත් පුළුවන්, 100 දෙනෙකුට දෙන්නත් පුළුවන්. k6 වලදී උදව්කාරයෙකුට කියන්නේ <strong>virtual user</strong> (VU) කෙනෙක් කියලා. ලැයිස්තුව එක පාරක් ඉවර කරන එකට කියන්නේ <strong>iteration</strong> එකක් කියලා.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/one-script-many-users.jpg" width="1280" height="720" aria-label="එක script එකක්, users ගොඩක්"><source src="assets/videos/one-script-many-users.mp4" type="video/mp4"><a href="assets/videos/one-script-many-users.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: එක script එකක්, users ගොඩක් (විනාඩි 1 තත්පර 9)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>k6 script එකක් කියන්නේ කරන්න ඕනේ දේවල් ලැයිස්තුවක්. මුල් පිටුව අරින්න, තත්පරයක් ඉන්න, ආයෙත් මුල ඉඳන් කරන්න. k6 මේ ලැයිස්තුව එක virtual user කෙනෙකුට දෙනවා. එයා ඒක ආයෙ ආයෙත් කරනවා. එක වටයකට කියන්නේ iteration එකක් කියලා. හැම request එකකටම k6 ඔරලෝසුවක් පටන් ගන්නවා. සම්පූර්ණ උත්තරය ආවාම ඒක නවත්වනවා. දැන් අපි users පස් දෙනෙක් ඉල්ලනවා. අලුතින් code ලියන්න ඕනේ නෑ. හැමෝටම ඒ ලැයිස්තුවම දෙනවා. පස් දෙනෙක් තත්පරයට requests පහක් විතර යවනවා, මොකද හැමෝම තත්පරයක් ඉන්නවා. ඒ විරාමය නැතුව, එක user කෙනෙක් තත්පර දහයකට requests 12,000ක් යැව්වා. ඒක robot කෙනෙක්, මනුස්සයෙක් නෙවෙයි. අන්තිමට k6 ඒ වෙලාවල් ඔක්කොම පිළිවෙළට තියලා, median එක, p95 එක සහ errors පෙන්වනවා.</p></details></figcaption></figure>
+<h2 id="script-එක">Script එක</h2>
+<p>මේ තියෙන්නේ practice folder එකේ <a href="../../practice/first.js">first.js</a> එක:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// first.js: one pretend user opens the home page, again and again</span>
+<span class="hljs-keyword">import</span> http <span class="hljs-keyword">from</span> <span class="hljs-string">"k6/http"</span>;
+<span class="hljs-keyword">import</span> { sleep } <span class="hljs-keyword">from</span> <span class="hljs-string">"k6"</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">vus</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">duration</span>: <span class="hljs-string">"10s"</span>,
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+  http.<span class="hljs-title function_">get</span>(<span class="hljs-string">"http://localhost:3000/"</span>);
+  <span class="hljs-title function_">sleep</span>(<span class="hljs-number">1</span>);
+}
+</code></pre></div>
+<p>හැම k6 script එකකම මේ කොටස් තුන තියෙනවා:</p>
+<figure class="figure"><a href="assets/images/script-parts.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/script-parts.png" alt="Script එක පාට තුනකින්: මට ඕනේ මොනවද, කොච්චරක් ඕනෙද, හැම user කෙනෙක්ම කරන්න ඕනේ මොනවද" width="1430" height="611" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පේළිය</th>
+<th scope="col">තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import</code></td>
+<td>k6 පෙට්ටියෙන් tools දෙකක් ගන්නවා: <code>http</code> එකෙන් requests යවනවා, <code>sleep</code> එකෙන් විරාමයක් ගන්නවා</td>
+</tr>
+<tr>
+<td><code>vus</code> සහ <code>duration</code></td>
+<td>Virtual user එක්කෙනයි, තත්පර 10ක්</td>
+</tr>
+<tr>
+<td><code>http.get(...)</code></td>
+<td>මේ address එක ඇරලා, උත්තරය එනකම් ඉන්නවා</td>
+</tr>
+<tr>
+<td><code>sleep(1)</code></td>
+<td>Think time: තත්පරයක් මුකුත් නොකර ඉන්නවා</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="run-කරලා-බලමු">Run කරලා බලමු</h2>
+<p>පළවෙනි terminal එකේ කඩේ ඇරලා තියෙන්න ඕනේ. දෙවෙනි terminal එකේ මේක type කරන්න:</p>
+<div class="code"><pre><code class="language-powershell">k6 run first.js
+</code></pre></div>
+<p>තත්පර 10කට පස්සේ k6 සාරාංශයක් පෙන්වනවා. වැදගත්ම පේළි මේවා:</p>
+<div class="code"><pre><code class="language-console">TOTAL RESULTS
+
+http_req_duration..: avg=2.37ms min=1.34ms med=1.74ms max=6.96ms p(90)=2.95ms p(95)=4.96ms
+http_req_failed....: 0.00%  0 out of 10
+http_reqs..........: 10     0.996213/s
+iterations.........: 10     0.996213/s
+vus................: 1      min=1       max=1
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පේළිය</th>
+<th scope="col">සරල සිංහලෙන්</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_req_duration</code></td>
+<td>Response time එක. උත්තරවලින් 95%ක් ආවේ 4.96 ms ඇතුළත. <code>med</code> කියන්නේ median එක, ඒ කියන්නේ p50</td>
+</tr>
+<tr>
+<td><code>http_req_failed</code></td>
+<td>Fail වුණු requests: 10න් 0යි</td>
+</tr>
+<tr>
+<td><code>http_reqs</code></td>
+<td>Requests 10ක්. තත්පරයකට එකක් විතර</td>
+</tr>
+<tr>
+<td><code>iterations</code></td>
+<td>ලැයිස්තුව 10 පාරක් ඉවර කළා</td>
+</tr>
+<tr>
+<td><code>vus</code></td>
+<td>Virtual user එක්කෙනයි</td>
+</tr>
+</tbody>
+</table></div>
+<p>ඔබට එන ගණන් ටිකක් වෙනස් වෙන්න පුළුවන්. ඒක සාමාන්‍ය දෙයක්.</p>
+<h2 id="script-එක-එකමයි-users-වැඩියි">Script එක එකමයි, users වැඩියි</h2>
+<p>File එක අරින්නේ නැතුවම test එකේ ප්‍රමාණය වෙනස් කරන්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--vus</span> <span class="hljs-number">5</span> <span class="hljs-literal">--duration</span> <span class="hljs-number">10</span>s first.js
+</code></pre></div>
+<p>මෙතන type කරන දේට, <code>options</code> වල ලියලා තියෙන දේට වඩා බලය තියෙනවා. අපි මේක run කළාම requests 50ක් ගියා: users 5 × තත්පර 10 × තත්පරයකට request 1.</p>
+<h2 id="sleep-එකෙන්-ඇත්තටම-වෙන්නේ-මොකක්ද">Sleep එකෙන් ඇත්තටම වෙන්නේ මොකක්ද?</h2>
+<p>අපි <code>sleep(1)</code> පේළිය අයින් කරලා test එක ආයෙත් කළා:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"><code>sleep(1)</code> එක්ක</th>
+<th scope="col">ඒක නැතුව</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtual users</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>වෙලාව</td>
+<td>තත්පර 10</td>
+<td>තත්පර 10</td>
+</tr>
+<tr>
+<td>Requests</td>
+<td><strong>10</strong></td>
+<td><strong>12,047</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>විරාම නොගත්ත එක user කෙනෙක්, විරාම ගන්න users 1,200ක් විතර කරන වැඩේ කළා. ඇත්ත මනුස්සයෙක් එච්චර ඉක්මනට click කරන්නේ නෑ. ඒ නිසා හැම script එකකම විරාමය තියන්න.</p>
+<h2 id="තත්පර-ද-milliseconds-ද">තත්පර ද, milliseconds ද?</h2>
+<p>k6 මේ දෙකම පාවිච්චි කරනවා. ඒ නිසා හැම ඉලක්කමකම ඒකකය බලන්න:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">තැන</th>
+<th scope="col">මොකක්ද</th>
+<th scope="col">තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sleep(1)</code></td>
+<td>විරාමයක්</td>
+<td><strong>තත්පර</strong> 1යි</td>
+</tr>
+<tr>
+<td><code>duration: "10s"</code></td>
+<td>Test එකේ දිග</td>
+<td>ඒකකය ලියලා තියෙනවා: <code>s</code> තත්පර, <code>m</code> විනාඩි, <code>h</code> පැය</td>
+</tr>
+<tr>
+<td><code>"p(95)&lt;500"</code></td>
+<td>Response time ඉලක්කයක්</td>
+<td><strong>Milliseconds</strong> 500යි</td>
+</tr>
+</tbody>
+</table></div>
+<p>ගොඩක් අය කරන වැරැද්දක් තමයි <code>sleep(500)</code>. ඒකෙන් ගන්නේ තත්පර භාගයක විරාමයක් නෙවෙයි. විනාඩි 8කටත් වඩා දිග එකක්.</p>
+<h2 id="අලුත්-අය-හැමෝම-දකින-messages-තුනක්">අලුත් අය හැමෝම දකින messages තුනක්</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Message එක</th>
+<th scope="col">හේතුව</th>
+<th scope="col">කරන්න ඕනේ දේ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The term 'k6' is not recognized</code></td>
+<td>Windows වලට k6 හොයාගන්න බෑ</td>
+<td>Install කරලා, VS Code වහලා ආයෙත් අරින්න</td>
+</tr>
+<tr>
+<td><code>the target machine actively refused it</code></td>
+<td>කඩේ ඇරලා නෑ</td>
+<td>පළවෙනි terminal එකේ <code>node shop.js</code> run කරන්න</td>
+</tr>
+<tr>
+<td><code>Line 4:1 Unexpected token }</code></td>
+<td>Script එක type කරද්දී වුණු වැරැද්දක්</td>
+<td>4 වෙනි පේළියයි ඊට කලින් පේළියයි බලන්න. ගොඩක් වෙලාවට වරහනක් අඩුයි</td>
+</tr>
+</tbody>
+</table></div>
+<p>කඩේ වහලා තියෙද්දී k6 කියන දේ හොඳට බලන්න:</p>
+<div class="code"><pre><code class="language-console">http_req_duration....: avg=0s min=0s med=0s max=0s    p(90)=0s p(95)=0s
+http_req_failed......: 100.00% 10 out of 10
+</code></pre></div>
+<p>Response time එක තත්පර 0යි! මේ පාඩම් ඔක්කොගෙන්ම "වේගවත්ම" test එක මේක. ඒත් හැම request එකක්ම fail වුණා. ඒ නිසා වේගය බලන්න <strong>කලින්</strong>, හැම වෙලේම errors බලන්න.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</h2>
+<section class="incident " aria-labelledby="අඟහරු-ළඟට-ගිය-යානය-සහ-වැරදි-ඒකකය-1999"><div class="when"><b>1999</b><span>වැරදුණා</span></div><div class="what"><h3 id="අඟහරු-ළඟට-ගිය-යානය-සහ-වැරදි-ඒකකය-1999">අඟහරු ළඟට ගිය යානය සහ වැරදි ඒකකය</h3><p class="fact "><b>මොකද වුණේ</b> NASA එකේ Mars Climate Orbiter යානය මාස නවයකටත් වඩා ගමන් කරලා, අඟහරු ළඟට ආපු දවසේම නැති වුණා. ඒක යන්න තිබුණේ අඟහරුට 226 km උඩින්. ඒත් ඇත්ත උස 57 km විතරයි. බේරෙන්න ඒ උස මදි.</p><p class="fact "><b>හේතුව</b> එක program එකක් ගණන් ලිව්වේ pound-seconds වලින්. ඒ ගණන් කියවපු program එකට ඕනේ වුණේ metric ඒකකය, ඒ කියන්නේ newton-seconds. ඒ නිසා ගණන් 4.45 ගුණයකින් වැරදුණා. ගමන අතරතුර සමහර අයට පොඩි වෙනස්කම් පෙනුණා. ඒත් වෙලාවට කවුරුත් ඒක විසඳුවේ නෑ.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඒකකය නැති ඉලක්කමක් කියන්නේ තොරතුරෙන් භාගයක් විතරයි. Test එකකට දාන හැම ඉලක්කමකමයි, ඒකෙන් එන හැම ඉලක්කමකමයි ඒකකය බලන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank" rel="noopener">NASA, විමර්ශන මණ්ඩලයේ වාර්තාව</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=B-nelaotYeE" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/B-nelaotYeE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Grafana k6 Tutorial for Beginners: Your First Load Test</b><span class="m">Dmitry Lambert, විනාඩි 6. Script එකක් ලියලා, ප්‍රතිඵලය පේළියෙන් පේළිය කියවනවා. එයා පාවිච්චි කරන්නේ Linux, ඒත් script එක Windows වලත් ඒ විදිහටම වැඩ (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>Script එකක <code>vus: 3</code>, <code>duration: "20s"</code> සහ <code>sleep(1)</code> තියෙනවා. පිටුව එන්නේ හරිම ඉක්මනට. k6 යවන්නේ requests කීයක් විතරද?</li>
+<li><code>sleep(500)</code> එකෙන් වෙන්නේ මොකක්ද?</li>
+<li>සාරාංශයේ response time එක 0 ms. ඒක හොඳද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>60ක් විතර: users 3 × තත්පර 20 × තත්පරයකට request 1.</li>
+<li>තත්පර 500ක් ඉන්නවා. ඒ කියන්නේ විනාඩි 8කටත් වඩා. තත්පර භාගයකට ලියන්න ඕනේ <code>sleep(0.5)</code>.</li>
+<li>හොඳ නැති වෙන්න පුළුවන්. මුලින්ම <code>http_req_failed</code> බලන්න. System එක කිසිම උත්තරයක් දීලා නැති වෙන්න පුළුවන්.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="09-get-ready.html">පෙර පාඩම<b>ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ</b></a><a class="nx" href="11-smoke-test.html">ඊළඟ පාඩම<b>Checks එක්ක smoke test එකක්</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

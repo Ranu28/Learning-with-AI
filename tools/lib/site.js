@@ -34,8 +34,11 @@
   if (clear) { clear.hidden = false; clear.onclick = () => boxes.forEach(b => { b.checked = false; b.onchange(); }); }
 
   $$(".code").forEach(box => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = W.copy; box.append(b);
+    const b = document.createElement("button"), text = document.createRange(); b.type = "button"; b.textContent = W.copy; box.append(b);
     b.onclick = async () => { try { await navigator.clipboard.writeText($("code", box).textContent); b.textContent = W.copied; } catch { b.textContent = W.copyByHand; } setTimeout(() => { b.textContent = W.copy; }, 2000); };
+    // When the first line is so long that it ends under the button, the text starts below the button
+    const fit = () => { box.classList.remove("below"); const at = b.getBoundingClientRect(); box.classList.toggle("below", [...text.getClientRects()].some(r => r.right > at.left && r.top < at.bottom)); };
+    text.selectNodeContents($("code", box)); new ResizeObserver(fit).observe(b); addEventListener("resize", fit);
   });
 
   const plain = t => t.toLowerCase().replace(/\u200d/g, ""), match = (t, q) => { t = plain(t); return plain(q).split(/\s+/).filter(Boolean).every(w => t.includes(w)); };

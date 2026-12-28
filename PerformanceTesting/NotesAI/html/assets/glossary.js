@@ -66,6 +66,18 @@ window.GLOSSARY = [
   "l": ""
  },
  {
+  "t": "Check",
+  "m": "A small test of one answer, such as \"the page shows the price\". k6 counts how many checks pass.",
+  "h": "11-smoke-test.html",
+  "l": "Topic 11"
+ },
+ {
+  "t": "CI (continuous integration)",
+  "m": "A service that runs your tests automatically after every change",
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
+ },
+ {
   "t": "Closed workload",
   "m": "A fixed number of users, each waiting for a reply before sending the next request",
   "h": "04-workload-modelling.html",
@@ -96,6 +108,12 @@ window.GLOSSARY = [
   "l": "Topic 4"
  },
  {
+  "t": "Correlation",
+  "m": "Taking a value from one answer, such as a link or an order number, and using it in the next request",
+  "h": "12-realistic-users.html",
+  "l": "Topic 12"
+ },
+ {
   "t": "CPU",
   "m": "The part of a computer that does the calculating",
   "h": "",
@@ -112,6 +130,12 @@ window.GLOSSARY = [
   "m": "Time when the service is not working",
   "h": "05-goals-sli-slo-sla.html",
   "l": "Topic 5"
+ },
+ {
+  "t": "Dropped iteration",
+  "m": "A visit that k6 wanted to start but could not, because no virtual user was free",
+  "h": "15-find-the-limit.html",
+  "l": "Topic 15"
  },
  {
   "t": "Endurance test",
@@ -132,10 +156,28 @@ window.GLOSSARY = [
   "l": "Topic 2"
  },
  {
+  "t": "Executor",
+  "m": "The k6 setting that decides how the load is created, such as a fixed number of users, or a fixed number of new visits per second",
+  "h": "15-find-the-limit.html",
+  "l": "Topic 15"
+ },
+ {
+  "t": "Exit code",
+  "m": "A number that a program leaves behind when it stops. 0 means that everything is fine.",
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
+ },
+ {
   "t": "Game day",
   "m": "A planned rehearsal of a big event or failure",
   "h": "03-types-of-performance-tests.html#a-good-example-hotstar-live-cricket-2019",
   "l": "Topic 3"
+ },
+ {
+  "t": "GitHub Actions",
+  "m": "The CI service of GitHub. It runs the steps of a workflow file on a fresh computer.",
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
  },
  {
   "t": "Graceful degradation",
@@ -146,8 +188,8 @@ window.GLOSSARY = [
  {
   "t": "Headroom",
   "m": "Spare capacity kept for surprises",
-  "h": "",
-  "l": ""
+  "h": "15-find-the-limit.html",
+  "l": "Topic 15"
  },
  {
   "t": "Horizontal scaling",
@@ -164,8 +206,14 @@ window.GLOSSARY = [
  {
   "t": "Iteration",
   "m": "One complete run of a test script by one virtual user",
-  "h": "",
-  "l": ""
+  "h": "10-first-script.html",
+  "l": "Topic 10"
+ },
+ {
+  "t": "k6",
+  "m": "A free tool that plays the part of many users. You write its tests in JavaScript.",
+  "h": "09-get-ready.html",
+  "l": "Topic 9"
  },
  {
   "t": "Knee",
@@ -210,6 +258,12 @@ window.GLOSSARY = [
   "l": "Topic 3"
  },
  {
+  "t": "localhost",
+  "m": "A name that always means \"this computer\"",
+  "h": "09-get-ready.html",
+  "l": "Topic 9"
+ },
+ {
   "t": "Median",
   "m": "The middle value. The same as p50.",
   "h": "02-key-metrics.html",
@@ -238,6 +292,12 @@ window.GLOSSARY = [
   "m": "Watching the health of a system while it runs",
   "h": "06-testing-process.html",
   "l": "Topic 6"
+ },
+ {
+  "t": "Node.js",
+  "m": "A program that runs JavaScript outside the browser. The practice shop needs it.",
+  "h": "09-get-ready.html",
+  "l": "Topic 9"
  },
  {
   "t": "Non-functional requirement (NFR)",
@@ -314,8 +374,8 @@ window.GLOSSARY = [
  {
   "t": "Ramp-down",
   "m": "Removing users gradually at the end of a test",
-  "h": "",
-  "l": ""
+  "h": "13-load-test.html",
+  "l": "Topic 13"
  },
  {
   "t": "Ramp-up",
@@ -326,8 +386,14 @@ window.GLOSSARY = [
  {
   "t": "Regression",
   "m": "Something that was fine before and became worse after a change",
-  "h": "",
-  "l": ""
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
+ },
+ {
+  "t": "Release",
+  "m": "A new version of a system that is given to its users",
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
  },
  {
   "t": "Request",
@@ -364,6 +430,12 @@ window.GLOSSARY = [
   "m": "The ability to handle more load by adding resources",
   "h": "03-types-of-performance-tests.html#scalability-testing",
   "l": "Topic 3"
+ },
+ {
+  "t": "Script",
+  "m": "The file that tells each virtual user what to do",
+  "h": "10-first-script.html",
+  "l": "Topic 10"
  },
  {
   "t": "Server",
@@ -408,6 +480,18 @@ window.GLOSSARY = [
   "l": "Topic 3"
  },
  {
+  "t": "Stage",
+  "m": "One part of a load test, such as \"go up to 60 users in 30 seconds\"",
+  "h": "13-load-test.html",
+  "l": "Topic 13"
+ },
+ {
+  "t": "Status code",
+  "m": "A number at the start of every answer: 200 is OK, 404 is not found, 503 is too busy",
+  "h": "11-smoke-test.html",
+  "l": "Topic 11"
+ },
+ {
   "t": "Steady state",
   "m": "The part of a test where the load is constant. Measure here.",
   "h": "06-testing-process.html",
@@ -420,10 +504,28 @@ window.GLOSSARY = [
   "l": "Topic 3"
  },
  {
+  "t": "Tag",
+  "m": "A label on a request, so that the results can be grouped by page",
+  "h": "12-realistic-users.html",
+  "l": "Topic 12"
+ },
+ {
   "t": "Tail latency",
   "m": "The slowest few requests, such as those beyond p99",
   "h": "02-key-metrics.html",
   "l": "Topic 2"
+ },
+ {
+  "t": "Terminal",
+  "m": "A window where you type commands",
+  "h": "09-get-ready.html",
+  "l": "Topic 9"
+ },
+ {
+  "t": "Test data",
+  "m": "The words, products and accounts that the virtual users work with",
+  "h": "12-realistic-users.html",
+  "l": "Topic 12"
  },
  {
   "t": "Think time",
@@ -440,8 +542,8 @@ window.GLOSSARY = [
  {
   "t": "Threshold",
   "m": "A pass or fail limit set in the test tool",
-  "h": "",
-  "l": ""
+  "h": "11-smoke-test.html",
+  "l": "Topic 11"
  },
  {
   "t": "Throughput",
@@ -502,6 +604,18 @@ window.GLOSSARY = [
   "m": "A short period at the start that lets caches fill before you measure",
   "h": "",
   "l": ""
+ },
+ {
+  "t": "Web dashboard",
+  "m": "A page with live charts of a running k6 test",
+  "h": "14-read-the-results.html",
+  "l": "Topic 14"
+ },
+ {
+  "t": "Workflow",
+  "m": "A file with the steps that a CI service should run",
+  "h": "16-run-automatically.html",
+  "l": "Topic 16"
  },
  {
   "t": "Workload model",

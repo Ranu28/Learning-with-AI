@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. Run your tests automatically | Performance Testing Notes</title>
+<meta name="description" content="Let a computer run the smoke test after every change, so that you find a broken or slow version before your users do.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically" aria-current="page">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/16-run-automatically.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">16</span> Run your tests automatically</h1><p>Let a computer run the smoke test after every change, so that you find a broken or slow version before your users do.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="ln " pathLength="1" style="--i:0" d="M300 35 A115 115 0 1 1 185 150"/><path class="ln " pathLength="1" style="--i:5" d="M157 178 L185 146 L217 174"/><path class="ln " pathLength="1" style="--i:7" d="M245 152 L287 196 L365 104"/><circle class="pop fill" style="--i:9" cx="480" cy="150" r="16"/><circle class="pop fill" style="--i:10" cx="530" cy="150" r="16"/><circle class="pop soft" style="--i:11" cx="120" cy="150" r="16"/><circle class="pop soft" style="--i:12" cx="70" cy="150" r="16"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#how-does-a-program-know-that-a-test-failed">How does a program know that a test failed?</a></li><li><a href="#a-helper-that-tests-every-change">A helper that tests every change</a></li><li><a href="#which-test-and-when">Which test, and when?</a></li><li><a href="#many-small-steps-in-the-wrong-direction">Many small steps in the wrong direction</a></li><li><a href="#from-the-tea-shop-to-your-own-project">From the tea shop to your own project</a></li><li><a href="#real-world-scenario">Real-world scenario</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#final-self-test">Final self-test</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A smoke alarm works while you sleep. You do not have to remember it.</p>
+<p>A test that somebody has to start by hand will be forgotten. It usually happens in the busiest week, exactly when you need the test most. So let a computer do it.</p>
+<h2 id="how-does-a-program-know-that-a-test-failed">How does a program know that a test failed?</h2>
+<p>A program does not look for green ticks. It reads the <strong>exit code</strong>, the number that k6 leaves behind:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Exit code</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Everything is fine</td>
+</tr>
+<tr>
+<td>99</td>
+<td>A threshold failed</td>
+</tr>
+<tr>
+<td>107</td>
+<td>There is a mistake in the script</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are more numbers, but the rule is simple: 0 means "continue", and everything else means "stop and look". You can use it in your own terminal:</p>
+<div class="code"><pre><code class="language-powershell">k6 run smoke.js
+<span class="hljs-keyword">if</span> (<span class="hljs-variable">$LASTEXITCODE</span> <span class="hljs-operator">-eq</span> <span class="hljs-number">0</span>) { <span class="hljs-string">"OK, continue"</span> } <span class="hljs-keyword">else</span> { <span class="hljs-string">"Stop, and look at the test"</span> }
+</code></pre></div>
+<h2 id="a-helper-that-tests-every-change">A helper that tests every change</h2>
+<p>A service that runs your tests after every change is called <strong>CI</strong> (continuous integration). This project is on GitHub, so it uses the CI service there, <strong>GitHub Actions</strong>. It is free for public projects.</p>
+<figure class="figure"><a href="assets/images/automatic-test.png" title="Open the full-size picture"><img src="assets/images/automatic-test.png" alt="After every change, GitHub starts a fresh computer, opens the shop and runs the smoke test. Exit code 0 means continue, 99 means stop and repair" width="1495" height="507" loading="lazy"></a></figure>
+<p>The steps are written in a <strong>workflow</strong> file. This is the main part of the real file, <a href="https://github.com/Ranu28/Learning-with-AI/blob/main/.github/workflows/practice-smoke-test.yml" target="_blank" rel="noopener">practice-smoke-test.yml</a>:</p>
+<div class="code"><pre><code class="language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">Practice</span> <span class="hljs-string">smoke</span> <span class="hljs-string">test</span>
+
+<span class="hljs-attr">on:</span>
+  <span class="hljs-attr">workflow_dispatch:</span>
+  <span class="hljs-attr">push:</span>
+    <span class="hljs-attr">paths:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">"PerformanceTesting/practice/**"</span>
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">smoke-test:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Copy</span> <span class="hljs-string">the</span> <span class="hljs-string">project</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v7</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span> <span class="hljs-string">k6</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">grafana/setup-k6-action@v1</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Open</span> <span class="hljs-string">the</span> <span class="hljs-string">shop</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">node</span> <span class="hljs-string">shop.js</span> <span class="hljs-string">&amp;</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Run</span> <span class="hljs-string">the</span> <span class="hljs-string">smoke</span> <span class="hljs-string">test</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">k6</span> <span class="hljs-string">run</span> <span class="hljs-string">smoke.js</span>
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">Question</th>
+<th scope="col">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on</code></td>
+<td>When?</td>
+<td>When a practice file changes, or when you press the button <strong>Run workflow</strong></td>
+</tr>
+<tr>
+<td><code>runs-on</code></td>
+<td>Where?</td>
+<td>On a fresh Linux computer at GitHub</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>What?</td>
+<td>Copy the project, install k6, open the shop, run the smoke test</td>
+</tr>
+</tbody>
+</table></div>
+<p>When k6 ends with 99, the last step fails, and GitHub shows a red cross. Our first run was green and needed 1 minute and 12 seconds. You can see every run on the <a href="https://github.com/Ranu28/Learning-with-AI/actions/workflows/practice-smoke-test.yml" target="_blank" rel="noopener">Actions page</a>.</p>
+<p><strong>Try it yourself:</strong> in <code>smoke.js</code>, change the word <code>Ginger</code> to <code>Coffee</code>, and run it on your computer. The check fails, and <code>$LASTEXITCODE</code> is 99. Then change it back.</p>
+<aside class="callout"><p><strong>Note:</strong> Many people share the free computers of a CI service, so their speed can change. They are good for the question "Does it work?" For exact times, use a computer that does nothing else.</p></aside>
+<h2 id="which-test-and-when">Which test, and when?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Test</th>
+<th scope="col">When</th>
+<th scope="col">How long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smoke</td>
+<td>After every change</td>
+<td>About a minute</td>
+</tr>
+<tr>
+<td>Load</td>
+<td>Every night, or before every release</td>
+<td>Minutes to an hour</td>
+</tr>
+<tr>
+<td>Limit and stress</td>
+<td>Before a big event, and after big changes</td>
+<td>About an hour</td>
+</tr>
+<tr>
+<td>Soak</td>
+<td>Before a big release</td>
+<td>Many hours</td>
+</tr>
+</tbody>
+</table></div>
+<p>A test after every change has to be short. If people must wait too long, somebody will switch it off.</p>
+<h2 id="many-small-steps-in-the-wrong-direction">Many small steps in the wrong direction</h2>
+<p>A <strong>release</strong> is a new version for the users. Imagine that every release makes a page only 5% slower:</p>
+<figure class="figure"><a href="assets/images/small-steps.png" title="Open the full-size picture"><img src="assets/images/small-steps.png" alt="Simulated chart: every release is only 5% slower than the one before. After ten releases, the page needs 326 ms and not 200 ms" width="1300" height="559" loading="lazy"></a></figure>
+<p>Nobody notices 5%. But after ten releases, the page is 63% slower. The goal of 300 ms is only missed at release 9. By then, there are nine changes to search through.</p>
+<p>So use two alarms:</p>
+<ol>
+<li><strong>A fixed goal:</strong> "95% of searches within 500 ms." This is your threshold.</li>
+<li><strong>A comparison with the baseline:</strong> "Not more than 10% slower than the result that we saved." It rings much earlier.</li>
+</ol>
+<p>When something becomes worse after a change, testers call it a <strong>regression</strong>.</p>
+<h2 id="from-the-tea-shop-to-your-own-project">From the tea shop to your own project</h2>
+<ul class="checks">
+<li><label><input type="checkbox" id="check-16"><span>I have permission, and a test system that no customer uses</span></label></li>
+<li><label><input type="checkbox" id="check-17"><span>I changed the address in <code>visitor.js</code>, and the visit does what real visitors do</span></label></li>
+<li><label><input type="checkbox" id="check-18"><span>My checks look for words from my own pages</span></label></li>
+<li><label><input type="checkbox" id="check-19"><span>The smoke test passed, then the load test, then the limit test</span></label></li>
+<li><label><input type="checkbox" id="check-20"><span>I saved the baseline</span></label></li>
+<li><label><input type="checkbox" id="check-21"><span>The smoke test runs automatically after every change</span></label></li>
+</ul><p><button class="gifbtn" id="clear-checks" type="button" style="margin-left:0" hidden="">Clear all ticks</button> Your ticks are saved in this browser.</p>
+<h2 id="real-world-scenario">Real-world scenario</h2>
+<section class="incident good" aria-labelledby="a-good-example-meta-finds-very-small-slow-downs-2024"><div class="when"><b>2024</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-meta-finds-very-small-slow-downs-2024">Meta finds very small slow-downs</h3><p class="fact "><b>What they do</b> Meta, the company behind Facebook and Instagram, has millions of servers. A system called FBDetect watches about 800,000 measurements all the time, such as waiting times and CPU use. It finds changes in the code that make something slower, even if the difference is as small as 0.005%.</p><p class="fact "><b>What they gain</b> Small slow-downs happen often. The authors write that, without this system, they would waste millions of servers every year.</p><p class="fact lesson"><b>Lesson</b> You do not need 0.005%. But the idea works for everybody: compare automatically after every change, and find a slow-down while it is still small.</p><p class="fact source"><b>Source</b> <a href="https://tangchq74.github.io/FBDetect-SOSP24.pdf" target="_blank" rel="noopener">Research paper from Meta (PDF)</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=GzR2Z25-Yqo" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/GzR2Z25-Yqo/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How to add performance testing to CI/CD pipelines using k6 and GitHub Actions</b><span class="m">k6, 10 minutes. Builds an automatic test from the beginning. It is from 2021, so some screens look different today.</span></span></a><section class="quiz"><h2 id="final-self-test">Final self-test</h2><p>If you can answer these without looking, you can test a real system.</p><ol>
+<li>Why does a smoke test check the text of a page, and not only the status code?</li>
+<li>You expect 20 visits per second, and one visit takes 5 seconds in your test. How many virtual users do you need?</li>
+<li>The home page is fast, but all pages that use the database are slow. The CPU has almost nothing to do. What do you check first?</li>
+<li>What does exit code 99 tell the next program?</li>
+<li>Why is a fixed goal alone not enough?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>An error page can also have status 200, and it is often faster than the right page.</li>
+<li>20 × 5 = 100 virtual users.</li>
+<li>The connections of the database. Probably all of them are busy, and the requests are waiting in a queue.</li>
+<li>A threshold failed. The next step should not start.</li>
+<li>Many small slow-downs stay below the goal for a long time. A comparison with the baseline finds each of them early.</li>
+</ol>
+</details></section>
+
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="15-find-the-limit.html">Previous<b>Find the limit and fix the slow part</b></a><a class="nx" href="index.html">Finished<b>All topics</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

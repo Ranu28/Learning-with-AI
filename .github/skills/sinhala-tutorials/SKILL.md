@@ -21,9 +21,10 @@ The Sinhala version has the same content as the English version.
 1. Keep the same file names, topic numbers, order, facts, numbers, sources and YouTube links. Do not research the subject again. You may add one good Sinhala YouTube video. If you find a mistake in the English notes, tell the learner.
 2. Explain each idea again in Sinhala. Do not translate sentence by sentence.
 3. Copy the files of `NotesAI\source` to `NotesAI-Sinhala\source` and change only the words in them: the labels in `diagrams.py` and `scenes.js`, and the texts in `subject.mjs` and `videos.json`. In `subject.mjs`, also change everything that looks for a heading (`after`, `doneWell`, `caseStudy` and `customise`), and choose each `poster` again, because the voice needs more or less time. Copy `area` and, for a standalone course, `parentSubject` without translating them. Write `summary` in Sinhala. The dashboard card uses it only if the subject has no English version.
-4. Make all diagrams, GIFs and videos again, because they have words in them. Do not copy the English pictures.
-5. Run `check.mjs`. It lists what the English version has and the Sinhala version does not.
-6. Leave everything in `NotesAI` as it is.
+4. Make all diagrams, GIFs and videos again, because they have words in them. Do not copy the English pictures. Only screenshots of a program stay the same.
+5. Keep code boxes and program output exactly as they are, also the English comments, so that they match the files in the `practice` folder. Explain them in Sinhala below the box.
+6. Run `check.mjs`. It lists what the English version has and the Sinhala version does not.
+7. Leave everything in `NotesAI` as it is.
 
 If the learner names only some lessons, translate those and keep their numbers. In `diagrams.py`, `videos.json`, `scenes.js` and `subject.mjs`, and also in `README.md` and `Terminology.md`, keep only the parts for these lessons. Leave out links to lessons that are not in Sinhala yet. When such a lesson explains a term that you need, explain the term briefly yourself.
 

@@ -67,6 +67,18 @@ window.GLOSSARY = [
   "l": ""
  },
  {
+  "t": "Check",
+  "m": "එක උත්තරයක් හරිද කියලා බලන පොඩි test එකක්. උදාහරණයක් විදිහට, පිටුවේ මිල තියෙනවද කියලා බලන එක. Pass වෙන checks ගාණ k6 එකෙන් ගණන් කරනවා.",
+  "h": "11-smoke-test.html",
+  "l": "11 වෙනි පාඩම"
+ },
+ {
+  "t": "CI (continuous integration)",
+  "m": "හැම වෙනසකටම පස්සේ ඔබේ tests තනියෙන්ම run කරන service එකක්",
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
+ },
+ {
   "t": "Closed workload",
   "m": "Users ගාණ ස්ථිරයි. හැම කෙනෙක්ම උත්තරය එනකම් ඉඳලා ඊළඟ request එක යවනවා.",
   "h": "04-workload-modelling.html",
@@ -97,6 +109,12 @@ window.GLOSSARY = [
   "l": "4 වෙනි පාඩම"
  },
  {
+  "t": "Correlation",
+  "m": "එක උත්තරයකින් ගත්ත දෙයක්, උදාහරණයක් විදිහට link එකක් හරි order අංකයක් හරි, ඊළඟ request එකේ පාවිච්චි කරන එක",
+  "h": "12-realistic-users.html",
+  "l": "12 වෙනි පාඩම"
+ },
+ {
   "t": "CPU",
   "m": "පරිගණකයේ ගණනය කිරීම් කරන කොටස",
   "h": "",
@@ -113,6 +131,12 @@ window.GLOSSARY = [
   "m": "Service එක වැඩ කරන්නේ නැති වෙලාව",
   "h": "05-goals-sli-slo-sla.html",
   "l": "5 වෙනි පාඩම"
+ },
+ {
+  "t": "Dropped iteration",
+  "m": "k6 එකට පටන් ගන්න ඕනේ වුණත්, නිදහස් virtual user කෙනෙක් නැති නිසා පටන් ගන්න බැරි වුණු visit එකක්",
+  "h": "15-find-the-limit.html",
+  "l": "15 වෙනි පාඩම"
  },
  {
   "t": "Endurance test",
@@ -133,10 +157,28 @@ window.GLOSSARY = [
   "l": "2 වෙනි පාඩම"
  },
  {
+  "t": "Executor",
+  "m": "Load එක හදන විදිහ තීරණය කරන k6 setting එක. උදාහරණයක් විදිහට, ස්ථිර users ගාණක්ද, නැත්නම් තත්පරයකට අලුත් visits ස්ථිර ගාණක්ද කියලා.",
+  "h": "15-find-the-limit.html",
+  "l": "15 වෙනි පාඩම"
+ },
+ {
+  "t": "Exit code",
+  "m": "Program එකක් නවතිද්දී ඉතුරු කරලා යන ඉලක්කමක්. 0 කියන්නේ ඔක්කොම හරි කියන එක.",
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
+ },
+ {
   "t": "Game day",
   "m": "ලොකු දවසකට, නැත්නම් ප්‍රශ්නයකට සූදානම් වෙන්න, කලින්ම සැලසුම් කරලා කරන පෙරහුරුවක්",
   "h": "03-types-of-performance-tests.html#හොඳ-උදාහරණයක්-hotstar-live-cricket-2019",
   "l": "3 වෙනි පාඩම"
+ },
+ {
+  "t": "GitHub Actions",
+  "m": "GitHub එකේ තියෙන CI service එක. Workflow file එකක තියෙන පියවර, අලුත් පරිගණකයක run කරනවා.",
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
  },
  {
   "t": "Graceful degradation",
@@ -147,8 +189,8 @@ window.GLOSSARY = [
  {
   "t": "Headroom",
   "m": "හිතපු නැති දේවල් වෙයි කියලා ඉතුරු කරලා තියන capacity එක",
-  "h": "",
-  "l": ""
+  "h": "15-find-the-limit.html",
+  "l": "15 වෙනි පාඩම"
  },
  {
   "t": "Horizontal scaling",
@@ -165,8 +207,14 @@ window.GLOSSARY = [
  {
   "t": "Iteration",
   "m": "එක virtual user කෙනෙක් test script එක මුල ඉඳන් අගටම එක පාරක් කරන එක",
-  "h": "",
-  "l": ""
+  "h": "10-first-script.html",
+  "l": "10 වෙනි පාඩම"
+ },
+ {
+  "t": "k6",
+  "m": "Users ගොඩක් වගේ රඟපාන, නොමිලේ ගන්න පුළුවන් tool එකක්. ඒකේ tests ලියන්නේ JavaScript වලින්.",
+  "h": "09-get-ready.html",
+  "l": "9 වෙනි පාඩම"
  },
  {
   "t": "Knee",
@@ -211,6 +259,12 @@ window.GLOSSARY = [
   "l": "3 වෙනි පාඩම"
  },
  {
+  "t": "localhost",
+  "m": "හැම වෙලේම \"මේ පරිගණකය\" කියන තේරුම තියෙන නමක්",
+  "h": "09-get-ready.html",
+  "l": "9 වෙනි පාඩම"
+ },
+ {
   "t": "Median",
   "m": "හරි මැද තියෙන ගාණ. p50 කියන්නෙත් මේකටමයි.",
   "h": "02-key-metrics.html",
@@ -239,6 +293,12 @@ window.GLOSSARY = [
   "m": "System එක වැඩ කරද්දී ඒකේ තත්ත්වය දිගටම බලාගෙන ඉන්න එක",
   "h": "06-testing-process.html",
   "l": "6 වෙනි පාඩම"
+ },
+ {
+  "t": "Node.js",
+  "m": "Browser එකෙන් පිටත JavaScript run කරන program එකක්. පුහුණු කඩේට මේක ඕනේ.",
+  "h": "09-get-ready.html",
+  "l": "9 වෙනි පාඩම"
  },
  {
   "t": "Non-functional requirement (NFR)",
@@ -315,8 +375,8 @@ window.GLOSSARY = [
  {
   "t": "Ramp-down",
   "m": "Test එක ඉවර වෙද්දී users ටිකෙන් ටික අයින් කරන එක",
-  "h": "",
-  "l": ""
+  "h": "13-load-test.html",
+  "l": "13 වෙනි පාඩම"
  },
  {
   "t": "Ramp-up",
@@ -327,8 +387,14 @@ window.GLOSSARY = [
  {
   "t": "Regression",
   "m": "කලින් හොඳට තිබිලා, වෙනසක් කළාට පස්සේ නරක් වුණු දෙයක්",
-  "h": "",
-  "l": ""
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
+ },
+ {
+  "t": "Release",
+  "m": "Users ලාට දෙන, system එකක අලුත් version එකක්",
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
  },
  {
   "t": "Request (ඉල්ලීම)",
@@ -365,6 +431,12 @@ window.GLOSSARY = [
   "m": "Resources එකතු කරලා වැඩි load එකක් දරන්න පුළුවන් බව",
   "h": "03-types-of-performance-tests.html#scalability-testing",
   "l": "3 වෙනි පාඩම"
+ },
+ {
+  "t": "Script",
+  "m": "හැම virtual user කෙනෙක්ම කරන්න ඕනේ දේ ලියලා තියෙන file එක",
+  "h": "10-first-script.html",
+  "l": "10 වෙනි පාඩම"
  },
  {
   "t": "Server",
@@ -409,6 +481,18 @@ window.GLOSSARY = [
   "l": "3 වෙනි පාඩම"
  },
  {
+  "t": "Stage",
+  "m": "Load test එකක එක කොටසක්. උදාහරණයක් විදිහට, තත්පර 30කින් users 60ට යන එක.",
+  "h": "13-load-test.html",
+  "l": "13 වෙනි පාඩම"
+ },
+ {
+  "t": "Status code",
+  "m": "හැම උත්තරයක්ම පටන් ගන්න ඉලක්කම: 200 කියන්නේ හරි, 404 කියන්නේ පිටුව නෑ, 503 කියන්නේ වැඩ වැඩියි",
+  "h": "11-smoke-test.html",
+  "l": "11 වෙනි පාඩම"
+ },
+ {
   "t": "Steady state",
   "m": "Test එකේ load එක වෙනස් වෙන්නේ නැති කොටස. මනින්න ඕනේ මෙතනදී.",
   "h": "06-testing-process.html",
@@ -421,10 +505,28 @@ window.GLOSSARY = [
   "l": "3 වෙනි පාඩම"
  },
  {
+  "t": "Tag",
+  "m": "ප්‍රතිඵල පිටුවෙන් පිටුවට වෙන් කරලා බලන්න, request එකකට දාන නමක්",
+  "h": "12-realistic-users.html",
+  "l": "12 වෙනි පාඩම"
+ },
+ {
   "t": "Tail latency",
   "m": "හෙමින්ම එන requests ටික, p99 එකටත් එහා තියෙන ඒවා වගේ",
   "h": "02-key-metrics.html",
   "l": "2 වෙනි පාඩම"
+ },
+ {
+  "t": "Terminal",
+  "m": "Commands type කරන window එක",
+  "h": "09-get-ready.html",
+  "l": "9 වෙනි පාඩම"
+ },
+ {
+  "t": "Test data",
+  "m": "Virtual users පාවිච්චි කරන වචන, බඩු සහ accounts",
+  "h": "12-realistic-users.html",
+  "l": "12 වෙනි පාඩම"
  },
  {
   "t": "Think time",
@@ -441,8 +543,8 @@ window.GLOSSARY = [
  {
   "t": "Threshold",
   "m": "Pass ද, fail ද කියලා තීරණය කරන්න test tool එකේ දාන සීමාවක්",
-  "h": "",
-  "l": ""
+  "h": "11-smoke-test.html",
+  "l": "11 වෙනි පාඩම"
  },
  {
   "t": "Throughput",
@@ -503,6 +605,18 @@ window.GLOSSARY = [
   "m": "මනින්න කලින් caches පිරෙන්න දෙන, මුලින්ම තියෙන කෙටි කාලයක්",
   "h": "",
   "l": ""
+ },
+ {
+  "t": "Web dashboard",
+  "m": "k6 test එකක් යද්දී, ඒකේ charts පෙන්වන පිටුවක්",
+  "h": "14-read-the-results.html",
+  "l": "14 වෙනි පාඩම"
+ },
+ {
+  "t": "Workflow",
+  "m": "CI service එකක් කරන්න ඕනේ පියවර ලියලා තියෙන file එකක්",
+  "h": "16-run-automatically.html",
+  "l": "16 වෙනි පාඩම"
  },
  {
   "t": "Workload model",

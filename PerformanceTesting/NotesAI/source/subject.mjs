@@ -25,12 +25,14 @@ function miniChart(id, width, height) {
 export default ({ line, dashes, dot, block }) => ({
   name: "Performance Testing",
   area: "Testing",
-  summary: "Measure how fast and reliably a system responds under load.",
-  description: "Beginner notes on performance testing in simple language, with real incidents, diagrams, animations and short videos.",
-  intro: "Beginner notes in simple language, with real incidents, diagrams, animations and short videos. Read the eight topics in order, because each one builds on the last.",
+  summary: "Measure how fast and reliably a system responds under load, first in theory and then with your own tests.",
+  description: "Beginner notes on performance testing in simple language, with real incidents, diagrams, short videos and hands-on tests with k6.",
+  intro: "Beginner notes in simple language, with real incidents, diagrams, animations and short videos. Part 1 explains the ideas. In Part 2, you test a small practice shop on your own computer.",
   about: [
     "Each incident links to its source. The lessons are learning points written for these notes, not statements from the companies.",
-    "The charts use simulated or example numbers to explain ideas. They are not measurements from the companies mentioned."
+    "The charts in Part 1 use simulated or example numbers to explain ideas. They are not measurements from the companies mentioned.",
+    "The results in Part 2 are real. We ran every test on 28 December 2026 with k6 2.4.0 and the practice shop, on a Windows laptop.",
+    "All practice files are [on GitHub](https://github.com/Ranu28/Learning-with-AI/tree/main/PerformanceTesting/practice)."
   ],
   ticks: "ptn-",
   map: {
@@ -85,6 +87,52 @@ export default ({ line, dashes, dot, block }) => ({
     8: {
       short: "Common mistakes",
       art: times(3).map(i => line(`M20 ${35 + i * 90} h50 v50 h-50 z`, i, "dim") + line(`M30 ${60 + i * 90} l13 14 l38 -46`, i + 2) + block(125, 48 + i * 90, [330, 250, 390][i], 22, i * 2 + 3, "soft", 11)).join("")
+    },
+
+    // Part 2
+    9: {
+      short: "Get ready",
+      art: line("M30 95 L95 150 L30 205") + line("M130 210 H235", 2) + block(310, 45, 270, 210, 3, "soft", 18) + times(10).map(i => { const x = 336 + (i % 5) * 45, y = 105 + Math.floor(i / 5) * 55; return i < 4 ? block(x, y, 34, 34, i + 5, "fill", 6) : line(`M${x} ${y} h34 v34 h-34 z`, i + 3, "dim"); }).join(""),
+      watch: [["ghuo8m7AXEM", "How to do Performance Testing with k6", "Alex Hyett, 10 minutes. A quick overview of k6 before you start."]]
+    },
+    10: {
+      short: "First script",
+      art: [[30, 55, 70, 0], [115, 55, 190, 1], [65, 110, 250, 2], [65, 165, 160, 1], [30, 220, 70, 0]].map(([x, y, w, k], i) => block(x, y, w, 24, i, k === 1 ? "fill" : "soft", 12)).join("") + line("M478 70 A82 82 0 1 1 402 121", 6) + line("M396 84 L401 124 L441 118", 9),
+      videos: [{ id: "one-script-many-users", after: "the-simple-idea", poster: 58 }],
+      watch: [["B-nelaotYeE", "Grafana k6 Tutorial for Beginners: Your First Load Test", "Dmitry Lambert, 6 minutes. He writes a script and reads the result line by line. He uses Linux, but the script works in the same way on Windows."]]
+    },
+    11: {
+      short: "Smoke test",
+      art: times(2).map(i => line(`M20 ${35 + i * 90} h50 v50 h-50 z`, i, "dim") + line(`M30 ${60 + i * 90} l13 14 l38 -46`, i + 2) + block(125, 48 + i * 90, [390, 300][i], 22, i * 2 + 3, "soft", 11)).join("") + line("M20 215 h50 v50 h-50 z", 5, "dim") + dot(45, 240, 19, 7, "#FF7A5C") + block(125, 229, 350, 22, 8, "soft", 11),
+      videos: [{ id: "fast-but-wrong", after: "now-break-the-shop", poster: 40 }],
+      watch: [["fT1t4mx5Ado", "Learn k6 Series - E6 - Thresholds", "QAInsights, 7 minutes. More examples of rules for pass and fail."]]
+    },
+    12: {
+      short: "Real users",
+      art: [4, 4, 4, 2, 1].map((n, c) => times(4).map(j => dot(65 + c * 117, 245 - j * 64, 21, c * 2 + j, j < n ? "fill" : "soft")).join("")).join(""),
+      watch: [["OBZ4q6b0Iq0", "k6 Test Data Tutorial - Load Testing", "Learn with RV, 15 minutes. Four ways to give every virtual user different data."]]
+    },
+    13: {
+      short: "Load test",
+      art: dashes("M10 85H590") + line("M20 270 L140 85 H460 L580 270") + times(5).map(i => dot(180 + i * 60, 185, 15, i + 6)).join("") + line("M20 270 H580", 1, "dim"),
+      videos: [{ id: "how-many-users", after: "from-visits-to-virtual-users", poster: 34 }],
+      watch: [["0snxFF6atvU", "smoke testing, load testing, stress testing, and soak testing with K6 - Complete tutorial", "Dev tips by MoHo, 29 minutes. The different test types in one project."]]
+    },
+    14: {
+      short: "Read results",
+      art: [38, 44, 50, 58, 66, 76, 88, 104, 126, 172, 226].map((h, i) => block(25 + i * 50, 268 - h, 36, h, i, i === 9 ? "fill" : "soft", 7)).join("") + line("M493 30 V84", 12) + line("M475 64 L493 86 L511 64", 13),
+      watch: [["IW7I_vWV93A", "How to analyze load testing results with k6 (k6 Office Hours #47)", "k6, 62 minutes. Two experts talk about different ways to show and understand results."]]
+    },
+    15: {
+      short: "The limit",
+      art: dashes("M10 78H590") + line("M20 268 H130 V218 H240 V168 H350 V118 H440 L510 38") + dot(510, 38, 17, 9, "#FF7A5C") + times(3).map(i => block(48 + i * 110, 236 - i * 50, 54, 14, i + 3, "soft", 7)).join(""),
+      videos: [{ id: "find-the-limit", after: "calculate-the-limit", poster: 26 }],
+      watch: [["Qly25AWC_5c", "Learn k6 Series - E7 - Scenarios and  Executors", "QAInsights, 17 minutes. The different ways in which k6 can create load."]]
+    },
+    16: {
+      short: "Automatic",
+      art: line("M300 35 A115 115 0 1 1 185 150") + line("M157 178 L185 146 L217 174", 5) + line("M245 152 L287 196 L365 104", 7) + dot(480, 150, 16, 9) + dot(530, 150, 16, 10) + dot(120, 150, 16, 11, "soft") + dot(70, 150, 16, 12, "soft"),
+      watch: [["GzR2Z25-Yqo", "How to add performance testing to CI/CD pipelines using k6 and GitHub Actions", "k6, 10 minutes. Builds an automatic test from the beginning. It is from 2021, so some screens look different today."]]
     }
   },
 

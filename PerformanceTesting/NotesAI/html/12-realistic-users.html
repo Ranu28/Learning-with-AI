@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Make the test act like real users | Performance Testing Notes</title>
+<meta name="description" content="Write one realistic visit, with pauses, different searches and different decisions. Then many users can repeat it.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users" aria-current="page">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/12-realistic-users.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">12</span> Make the test act like real users</h1><p>Write one realistic visit, with pauses, different searches and different decisions. Then many users can repeat it.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><circle class="pop fill" style="--i:0" cx="65" cy="245" r="21"/><circle class="pop fill" style="--i:1" cx="65" cy="181" r="21"/><circle class="pop fill" style="--i:2" cx="65" cy="117" r="21"/><circle class="pop fill" style="--i:3" cx="65" cy="53" r="21"/><circle class="pop fill" style="--i:2" cx="182" cy="245" r="21"/><circle class="pop fill" style="--i:3" cx="182" cy="181" r="21"/><circle class="pop fill" style="--i:4" cx="182" cy="117" r="21"/><circle class="pop fill" style="--i:5" cx="182" cy="53" r="21"/><circle class="pop fill" style="--i:4" cx="299" cy="245" r="21"/><circle class="pop fill" style="--i:5" cx="299" cy="181" r="21"/><circle class="pop fill" style="--i:6" cx="299" cy="117" r="21"/><circle class="pop fill" style="--i:7" cx="299" cy="53" r="21"/><circle class="pop fill" style="--i:6" cx="416" cy="245" r="21"/><circle class="pop fill" style="--i:7" cx="416" cy="181" r="21"/><circle class="pop soft" style="--i:8" cx="416" cy="117" r="21"/><circle class="pop soft" style="--i:9" cx="416" cy="53" r="21"/><circle class="pop fill" style="--i:8" cx="533" cy="245" r="21"/><circle class="pop soft" style="--i:9" cx="533" cy="181" r="21"/><circle class="pop soft" style="--i:10" cx="533" cy="117" r="21"/><circle class="pop soft" style="--i:11" cx="533" cy="53" r="21"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#one-visit-to-the-tea-shop">One visit to the tea shop</a></li><li><a href="#give-every-page-a-name">Give every page a name</a></li><li><a href="#try-one-visit-first">Try one visit first</a></li><li><a href="#did-the-actors-follow-the-story">Did the actors follow the story?</a></li><li><a href="#real-world-scenarios">Real-world scenarios</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>Think of a film scene in a busy market. If all the actors walk the same way in the same second, it looks false. In a good scene, they stop at different places, and only some of them buy something.</p>
+<p>Your virtual users are actors. Give them a story, not only one page.</p>
+<h2 id="one-visit-to-the-tea-shop">One visit to the tea shop</h2>
+<figure class="figure"><a href="assets/images/visitor-journey.png" title="Open the full-size picture"><img src="assets/images/visitor-journey.png" alt="Ten visitors open the home page, search and open a product. Three of them use the cart, and one pays. There is a pause after every step" width="1495" height="455" loading="lazy"></a></figure>
+<p>In <a href="04-workload-modelling.html">topic 4</a>, this was called a workload model: who does what, and how often. The numbers for the tea shop are only an example. At work, you find the real ones in web analytics, in server logs or with the business team.</p>
+<p>The complete script is <a href="../../practice/visitor.js">visitor.js</a>. Four things make it realistic.</p>
+<h3 id="1-pauses-that-are-not-all-the-same">1. Pauses that are not all the same</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> <span class="hljs-title function_">think</span> = (<span class="hljs-params"></span>) =&gt; <span class="hljs-title function_">sleep</span>(<span class="hljs-number">0.5</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>()); <span class="hljs-comment">// 0.5 to 1.5 seconds</span>
+</code></pre></div>
+<p><code>Math.random()</code> gives a new number between 0 and 1 every time. So every pause is a little different, as in real life.</p>
+<p>Real people read for much longer. We use short pauses so that you do not have to wait so long for your results.</p>
+<h3 id="2-different-data-for-everyone">2. Different data for everyone</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// dice(10) gives 0, 1, 2 ... or 9</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">dice</span> = (<span class="hljs-params">sides</span>) =&gt; <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">floor</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>() * sides);
+<span class="hljs-keyword">const</span> tea = <span class="hljs-variable constant_">TEAS</span>[<span class="hljs-title function_">dice</span>(<span class="hljs-number">10</span>)];
+</code></pre></div>
+<p>The script throws a dice and picks one of ten teas. If everybody searches for the same word, a system may answer from its cache, and looks faster than it really is.</p>
+<h3 id="3-click-on-something-that-is-really-there">3. Click on something that is really there</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// one of the 5 links on the search page, for example /products/17</span>
+<span class="hljs-keyword">const</span> link = search.<span class="hljs-title function_">html</span>(<span class="hljs-string">"#results a"</span>).<span class="hljs-title function_">eq</span>(<span class="hljs-title function_">dice</span>(<span class="hljs-number">5</span>)).<span class="hljs-title function_">attr</span>(<span class="hljs-string">"href"</span>);
+<span class="hljs-keyword">const</span> product = http.<span class="hljs-title function_">get</span>(<span class="hljs-variable constant_">SHOP</span> + link, { <span class="hljs-attr">tags</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">"Product"</span> } });
+</code></pre></div>
+<p>A person clicks on a tea that the search has found. The script does the same: it reads the links from the search page and opens one of them.</p>
+<p>Taking a value from one answer and using it in the next request is called <strong>correlation</strong>. You will need it often, for example for order numbers or when a user logs in.</p>
+<h3 id="4-different-decisions">4. Different decisions</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// only 3 of 10 visitors put the tea in the cart</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-title function_">dice</span>(<span class="hljs-number">10</span>) &gt;= <span class="hljs-number">3</span>) <span class="hljs-keyword">return</span>;
+</code></pre></div>
+<p><code>return</code> ends the visit. The other seven visitors have only looked around, and that is normal.</p>
+<h2 id="give-every-page-a-name">Give every page a name</h2>
+<p>Look at the end of this line:</p>
+<div class="code"><pre><code class="language-js">http.<span class="hljs-title function_">get</span>(<span class="hljs-string">`<span class="hljs-subst">${SHOP}</span>/search?q=<span class="hljs-subst">${tea}</span>`</span>, { <span class="hljs-attr">tags</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">"Search"</span> } });
+</code></pre></div>
+<p>The shop has 50 product pages. Without names, k6 would treat them as 50 different things. With the name <code>Product</code>, they all count together, and you can set a goal for each kind of page:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-string">"http_req_duration{name:Search}"</span>: [<span class="hljs-string">"p(95)&lt;500"</span>]
+</code></pre></div>
+<h2 id="try-one-visit-first">Try one visit first</h2>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--once</span> visitor.js
+</code></pre></div>
+<p><code>--once</code> means one user and one visit. It is the fastest way to find mistakes in a script. When it works, let two users walk around for a minute:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--vus</span> <span class="hljs-number">2</span> <span class="hljs-literal">--duration</span> <span class="hljs-number">1</span>m visitor.js
+</code></pre></div>
+<div class="code"><pre><code class="language-console">✓ home page is right
+✓ search finds 5 teas
+✓ product page shows a price
+✓ tea is in the cart
+✓ order is accepted
+
+iteration_duration.............: avg=3.92s   min=2.62s med=3.74s   max=6.03s
+iterations.....................: 31     0.504816/s
+</code></pre></div>
+<p>One visit takes <strong>about 4 seconds</strong>. Remember this number. You need it in the next topic.</p>
+<h2 id="did-the-actors-follow-the-story">Did the actors follow the story?</h2>
+<p>Always check this. In our load test (topic 13), the virtual users made 2,278 visits:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Plan</th>
+<th scope="col">What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visits</td>
+<td></td>
+<td>2,278</td>
+</tr>
+<tr>
+<td>Tea in the cart</td>
+<td>3 of 10 (30%)</td>
+<td>701 (31%)</td>
+</tr>
+<tr>
+<td>Paid</td>
+<td>1 of 10 (10%)</td>
+<td>235 (10%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>If these numbers are far away from your plan, repair the script before you believe any response time.</p>
+<h2 id="real-world-scenarios">Real-world scenarios</h2>
+<section class="incident " aria-labelledby="instagram-and-justin-bieber-2015"><div class="when"><b>2015</b><span>Went wrong</span></div><div class="what"><h3 id="instagram-and-justin-bieber-2015">Instagram and Justin Bieber</h3><p class="fact "><b>What happened</b> In its early years, Instagram sometimes became slow for people all over the world. The reason was often a single person: the singer Justin Bieber.</p><p class="fact "><b>Why</b> When he posted a photo, so many people pressed "Like" that the cache could not hold all the likes. The system had to read them from the database, one by one, and the database could not keep up. Later, Instagram repaired this by keeping one ready number of likes for every photo.</p><p class="fact lesson"><b>Lesson</b> Real traffic is not shared equally. A few people, products or songs get most of the attention. Put one "superstar" into your test data.</p><p class="fact source"><b>Source</b> <a href="https://www.wired.com/2015/11/how-instagram-solved-its-justin-bieber-problem/" target="_blank" rel="noopener">WIRED</a></p></div></section>
+
+<section class="incident " aria-labelledby="roblox-the-right-size-but-a-different-mix-2021"><div class="when"><b>2021</b><span>Went wrong</span></div><div class="what"><h3 id="roblox-the-right-size-but-a-different-mix-2021">Roblox: the right size, but a different mix</h3><p class="fact "><b>What happened</b> The game platform Roblox, used by 50 million players every day, was down for 73 hours.</p><p class="fact "><b>Why</b> There were two causes. One was a new feature in Consul, a program that Roblox's services depend on. The feature became slow when there was very much reading <strong>and</strong> very much writing at the same time. The company that makes Consul had tested the feature at a similar size. But it had not seen this problem, because its tests did not have the same combination.</p><p class="fact lesson"><b>Lesson</b> The right <em>number</em> of requests is not enough. The <em>mix</em> must be like real life too.</p><p class="fact source"><b>Source</b> <a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021" target="_blank" rel="noopener">Roblox</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=OBZ4q6b0Iq0" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/OBZ4q6b0Iq0/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>k6 Test Data Tutorial - Load Testing</b><span class="m">Learn with RV, 15 minutes. Four ways to give every virtual user different data.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>All your virtual users search for "ginger". What can go wrong?</li>
+<li>Why does the script read the links from the search page, and not always open <code>/products/17</code>?</li>
+<li>The virtual users make 500 visits. About how many of them should pay?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>The answer may come from a cache, so the search looks faster than it is for real users.</li>
+<li>Real visitors open different products. Also, the script notices when the search shows no links at all.</li>
+<li>About 50, because 1 of 10 visitors pays.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="11-smoke-test.html">Previous<b>Smoke test with checks</b></a><a class="nx" href="13-load-test.html">Next<b>Your first load test</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

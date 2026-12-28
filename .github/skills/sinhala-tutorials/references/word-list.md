@@ -31,6 +31,10 @@ Use the same word for the same thing in every subject. The corrections from the 
 | warning, promise, penalty, evidence | අනතුරු ඇඟවීම, පොරොන්දුව, දඩය, සාක්ෂි |
 | what is X? | X කියන්නේ මොකක්ද? |
 | for example, that is why, but | උදාහරණයක් විදිහට, ඒ නිසා, ඒත් |
+| (tea) shop, practice shop, in a shop | (තේ) කඩේ, පුහුණු කඩේ, කඩයක |
+| pause, unit (such as seconds), summary, clue | විරාමය, ඒකකය, සාරාංශය, සාක්ෂිය |
+| by itself, automatically | තනියෙන්ම |
+| delay, permission, comparison | ප්‍රමාදය, අවසරය, සැසඳීම |
 
 ## Technical words
 
@@ -56,6 +60,12 @@ The voice says ෆ (software, file, Facebook) and ගූගල් weakly, so let
 | peak, bottleneck, memory leaks | පීක්, බොටල්නෙක්, මෙමරි ලීක්ස් |
 | smoke test, stress test, spike test, soak test | ස්මෝක් ටෙස්ට්, ස්ට්‍රෙස් ටෙස්ට්, ස්පයික් ටෙස්ට්, සෝක් ටෙස්ට් |
 | volume test, scalability test, breakpoint test | වොලියුම් ටෙස්ට්, ස්කේලබිලිටි ටෙස්ට්, බ්‍රේක් පොයින්ට් ටෙස්ට් |
+| k6, script, version | කේ සික්ස්, ස්ක්‍රිප්ට්, වර්ෂන් |
+| virtual user, iteration, visits, robot | වර්චුවල් යූසර්, ඉටරේෂන්, විසිට්ස්, රොබෝ |
+| check, threshold, pass, fail | චෙක්, ත්‍රෙෂෝල්ඩ්, පාස්, ෆේල් |
+| status code, error, errors | ස්ටේටස් කෝඩ්, එරර්, එරර්ස් |
+| ramp-up, Little's Law | රැම්ප් අප්, ලිට්ල්ස් ලෝ |
+| connections, search, index | කනෙක්ෂන්ස්, සර්ච්, ඉන්ඩෙක්ස් |
 | save, key, hash, salt, encryption | සේව්, කී, හෑෂ්, සෝල්ට්, එන්ක්‍රිප්ෂන් |
 | API, DNS, URL | ඒ පී අයි, ඩී එන් එස්, යූ ආර් එල් |
 | Google, Amazon, Facebook | ගූගල්, ඇමසන්, ෆේස්බුක් |

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. ප්‍රතිඵල කියවන හැටි | Performance Testing පාඩම්</title>
+<meta name="description" content="හැම ප්‍රතිඵලයක්ම එකම පිළිවෙළට කියවන්න: test එක හරිද, errors තිබුණද, pass ද, හෙමින් පිටුව මොකක්ද?">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි" aria-current="page">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/14-read-the-results.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">14</span> ප්‍රතිඵල කියවන හැටි</h1><p>හැම ප්‍රතිඵලයක්ම එකම පිළිවෙළට කියවන්න: test එක හරිද, errors තිබුණද, pass ද, හෙමින් පිටුව මොකක්ද?</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="25" y="230" width="36" height="38" rx="7"/><rect class="pop soft" style="--i:1" x="75" y="224" width="36" height="44" rx="7"/><rect class="pop soft" style="--i:2" x="125" y="218" width="36" height="50" rx="7"/><rect class="pop soft" style="--i:3" x="175" y="210" width="36" height="58" rx="7"/><rect class="pop soft" style="--i:4" x="225" y="202" width="36" height="66" rx="7"/><rect class="pop soft" style="--i:5" x="275" y="192" width="36" height="76" rx="7"/><rect class="pop soft" style="--i:6" x="325" y="180" width="36" height="88" rx="7"/><rect class="pop soft" style="--i:7" x="375" y="164" width="36" height="104" rx="7"/><rect class="pop soft" style="--i:8" x="425" y="142" width="36" height="126" rx="7"/><rect class="pop fill" style="--i:9" x="475" y="96" width="36" height="172" rx="7"/><rect class="pop soft" style="--i:10" x="525" y="42" width="36" height="226" rx="7"/><path class="ln " pathLength="1" style="--i:12" d="M493 30 V84"/><path class="ln " pathLength="1" style="--i:13" d="M475 64 L493 86 L511 64"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#ප්රශ්න-පහක්-හැම-වෙලේම-මේ-පිළිවෙළට">ප්‍රශ්න පහක්, හැම වෙලේම මේ පිළිවෙළට</a></li><li><a href="#response-time-එක-ඇතුළේ-තියෙන්නේ-මොනවද">Response time එක ඇතුළේ තියෙන්නේ මොනවද?</a></li><li><a href="#p99-එකත්-ඉල්ලන්න">p99 එකත් ඉල්ලන්න</a></li><li><a href="#test-එක-පින්තූරයක්-විදිහට-බලමු">Test එක පින්තූරයක් විදිහට බලමු</a></li><li><a href="#එක-ඉලක්කමකින්-peak-එකක්-හැංගෙන්න-පුළුවන්">එක ඉලක්කමකින් peak එකක් හැංගෙන්න පුළුවන්</a></li><li><a href="#report-එක-ලියමු">Report එක ලියමු</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>වෛද්‍යවරියක් ලේ පරීක්ෂණ වාර්තාවක් මුල ඉඳන් අගට කියවන්නේ නෑ. එයා මුලින්ම වැදගත් ගණන් කිහිපයක් බලනවා, හැම වෙලේම එකම පිළිවෙළට. එතකොට, තව ළඟින් බලන්න ඕනේ කොහෙද කියලා එයාට තේරෙනවා.</p>
+<p>k6 දෙන සාරාංශයත් ඒ විදිහට කියවන්න.</p>
+<h2 id="ප්රශ්න-පහක්-හැම-වෙලේම-මේ-පිළිවෙළට">ප්‍රශ්න පහක්, හැම වෙලේම මේ පිළිවෙළට</h2>
+<figure class="figure"><a href="assets/images/read-the-summary.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/read-the-summary.png" alt="අපේ load test එකේ සාරාංශය. මුලින්ම බලන්න ඕනේ තැන් අංක පහකින් පෙන්වලා තියෙනවා" width="1430" height="858" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">ප්‍රශ්නය</th>
+<th scope="col">බලන්න ඕනේ තැන</th>
+<th scope="col">අපේ load test එකේ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Test එක වුණේ මම සැලසුම් කරපු විදිහටද?</td>
+<td><code>vus_max</code>, <code>iterations</code></td>
+<td>Users 60, visits 2,278</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Errors තිබුණද?</td>
+<td><code>http_req_failed</code>, <code>checks_failed</code></td>
+<td>නෑ</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ඉලක්කවලට ආවද?</td>
+<td><code>THRESHOLDS</code></td>
+<td>ඔව්, ඔක්කොටම</td>
+</tr>
+<tr>
+<td>4</td>
+<td>හෙමින්ම පිටුව ආපු අය කොච්චර වෙලා හිටියද?</td>
+<td><code>p(95)</code> සහ <code>max</code></td>
+<td>253 ms සහ 380 ms</td>
+</tr>
+<tr>
+<td>5</td>
+<td>හෙමින්ම පිටුව මොකක්ද?</td>
+<td><code>{ name:Search }</code> සහ අනිත් නම්</td>
+<td>Search. Product එකට වඩා 9 ගුණයක් හෙමින්</td>
+</tr>
+</tbody>
+</table></div>
+<p>1 වෙනි හරි 2 වෙනි හරි ප්‍රශ්නයේ උත්තරය හොඳ නැත්නම්, එතනින් නවතින්න. අවුල් test එකක වේගයෙන් කිසිම තේරුමක් නෑ.</p>
+<h2 id="response-time-එක-ඇතුළේ-තියෙන්නේ-මොනවද">Response time එක ඇතුළේ තියෙන්නේ මොනවද?</h2>
+<p><code>http_req_duration</code> එකේ කොටස් තුනක් තියෙනවා. <code>k6 run --summary-mode full smoke.js</code> එකෙන් ඒවා බලන්න පුළුවන්:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">කොටස</th>
+<th scope="col">වෙන දේ</th>
+<th scope="col">අපේ smoke test එකේ average එක</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_req_sending</code></td>
+<td>k6 ප්‍රශ්නය යවනවා</td>
+<td>0.01 ms වලටත් අඩුයි</td>
+</tr>
+<tr>
+<td><code>http_req_waiting</code></td>
+<td>කඩේ උත්තරය හදනවා</td>
+<td>13.71 ms</td>
+</tr>
+<tr>
+<td><code>http_req_receiving</code></td>
+<td>උත්තරය එනවා</td>
+<td>0.30 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>මුළු වෙලාවම වගේ යන්නේ <strong>waiting</strong> වලට. ඒ කියන්නේ වෙලාව ගන්නේ කඩේ, network එක නෙවෙයි. ඈත තියෙන ඇත්තම වෙබ් අඩවියක් නම්, network කොටස්වලට මීට වඩා වෙලා යනවා.</p>
+<p>Think time එක කවදාවත් response time එකට එකතු වෙන්නේ නෑ.</p>
+<h2 id="p99-එකත්-ඉල්ලන්න">p99 එකත් ඉල්ලන්න</h2>
+<p>k6 පෙන්වන්නේ p90 සහ p95 විතරයි, p99 නෑ. ඕනේ ඒවා ඔබටම තෝරන්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--summary-trend-stats</span> <span class="hljs-string">"med,p(95),p(99),max"</span> load.js
+</code></pre></div>
+<div class="code"><pre><code class="language-console">{ name:Product }...: med=26.5ms   p(95)=28.44ms  p(99)=40.93ms  max=98.31ms
+{ name:Search }....: med=251.48ms p(95)=253.33ms p(99)=256.43ms max=337.72ms
+</code></pre></div>
+<h2 id="test-එක-පින්තූරයක්-විදිහට-බලමු">Test එක පින්තූරයක් විදිහට බලමු</h2>
+<p>සාරාංශයෙන් දෙන්නේ මුළු test එකටම එක ඉලක්කමයි. දේවල් වුණේ <em>කවදද</em> කියලා බලන්න පින්තූරයක් ඕනේ. ඒකට k6 වල <strong>web dashboard</strong> එකක් තියෙනවා:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--out</span> web<span class="hljs-literal">-dashboard</span> load.js
+</code></pre></div>
+<p>Test එක යද්දී browser එකෙන් <code>http://127.0.0.1:5665</code> අරින්න:</p>
+<figure class="figure"><a href="assets/images/k6-dashboard.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/k6-dashboard.png" alt="අපේ load test එක යද්දී k6 web dashboard එක" width="1284" height="608" loading="lazy"></a></figure>
+<aside class="callout"><p><strong>අවවාදය:</strong> Peak එකක් දැකලා බය වෙන්න කලින්, පැත්තේ තියෙන ඉලක්කම් කියවන්න. නිල් පාට ඉර 12:39:10ට උඩට පනිනවා වගේ පේනවා. ඒත් දකුණු පැත්තේ ඉලක්කම් බලන්න: තියෙන්නේ 253 ඉඳන් 255 ms වෙනකම් විතරයි. මේ "peak" එකේ උස milliseconds 2යි.</p></aside>
+<p>ඔක්කොම එක file එකක් විදිහට save කරලා, ඔබේ team එකට යවන්නත් පුළුවන්. ඕනෑම browser එකකින් ඒක අරින්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--out</span> <span class="hljs-string">"web-dashboard=export=report.html"</span> load.js
+</code></pre></div>
+<p>මේ හැඩවලින් ගොඩක් වෙලාවට කියවෙන දේ:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">හැඩය</th>
+<th scope="col">වෙන්න පුළුවන් තේරුම</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users වැඩි වෙනවා, response time එක එහෙමම තියෙනවා</td>
+<td>හොඳයි. තව ඉඩ තියෙනවා</td>
+</tr>
+<tr>
+<td>Users වැඩි වෙනවා, තත්පරයට requests එහෙමම තියෙනවා</td>
+<td>සීමාවට ඇවිත්</td>
+</tr>
+<tr>
+<td>Users ගාණ එහෙමමයි, response time එක වැඩි වෙනවා</td>
+<td>මොකක් හරි හෙමින් පිරෙනවා, උදාහරණයක් විදිහට පෝලිමක්, නැත්නම් memory එක</td>
+</tr>
+<tr>
+<td>කෙටි peak එකක් ආයෙ ආයෙත් එනවා</td>
+<td>නියමිත වෙලාවට පටන් ගන්න දෙයක්, උදාහරණයක් විදිහට backup එකක්</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="එක-ඉලක්කමකින්-peak-එකක්-හැංගෙන්න-පුළුවන්">එක ඉලක්කමකින් peak එකක් හැංගෙන්න පුළුවන්</h2>
+<p>මේ chart එකේ, පරිගණකයෙන් හදපු එකම traffic එක විදිහ දෙකකට පෙන්වනවා:</p>
+<figure class="figure"><a href="assets/images/average-hides-peak.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/average-hides-peak.png" alt="පරිගණකයෙන් හදපු chart එකක්: හැම විනාඩියකම average එක තත්පරයට connections 300යි. ඒත් හැම විනාඩියකම මුල් තත්පර කිහිපයේ ඇත්ත ගාණ 750ට යනවා" width="1300" height="559" loading="lazy"></a></figure>
+<p>හැම විනාඩියකම average එක තත්පරයට 300යි. කිසිම අවුලක් නෑ වගේ. ඒත් හැම විනාඩියකම මුල් තත්පර කිහිපයේ ඒක 750ක් වෙනවා. System එකට පුළුවන් 500ක් විතරක් නම්, හැම විනාඩියකම සමහර users ලාට errors එනවා. Average එකෙන් ඒක කවදාවත් පේන්නේ නෑ.</p>
+<p>ඒ නිසා මුළු test එකටම එක ඉලක්කමක් විතරක් බලන්න එපා. පොඩි පොඩි කාල කොටසුත් බලන්න.</p>
+<h2 id="report-එක-ලියමු">Report එක ලියමු</h2>
+<p>මේ තියෙන්නේ <a href="06-testing-process.html#සරල-report-එකක්">6 වෙනි පාඩමේ සරල report එක</a>, දැන් අපේ ඇත්තම ගණන් එක්ක:</p>
+<dl class="report"><div><dt>ප්‍රතිඵලය</dt><dd>PASSED. කාර්යබහුලම පැයට කඩේ ලෑස්තියි.</dd></div><div><dt>ඉලක්කය</dt><dd>තත්පරයකට visits 15ක් ඉද්දී, searches වලින් 95%ක් 500 ms ඇතුළත, errors 1%ට අඩුවෙන්</dd></div><div><dt>මැනපු ගාණ</dt><dd>තත්පරයකට visits 16ක්, 95%ක් 253 ms ඇතුළත, errors නෑ</dd></div><div><dt>Test කරපු හැටි</dt><dd>Virtual users 60ක්, විනාඩි 2ක්, laptop එකක, බොරු database එකක් එක්ක</dd></div><div><dt>බලාගන්න</dt><dd>මේ load එකටත් database එකෙන් භාගයක් විතර වැඩ</dd></div><div><dt>කරන්න ඕනේ දේ</dt><dd>ඊළඟ ලොකු sale එකට කලින් සීමාව හොයාගන්න</dd></div></dl>
+<p>Test කළේ කොහෙද කියලා ඇත්තටම කියන්න. Laptop එකක් කියන්නේ ඇත්තම කඩේ නෙවෙයි.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</h2>
+<section class="incident " aria-labelledby="gitlab-සහ-හැම-විනාඩියකම-මුල්-තත්පර-දහය-2019"><div class="when"><b>2019</b><span>වැරදුණා</span></div><div class="what"><h3 id="gitlab-සහ-හැම-විනාඩියකම-මුල්-තත්පර-දහය-2019">GitLab සහ හැම විනාඩියකම මුල් තත්පර දහය</h3><p class="fact "><b>මොකද වුණේ</b> GitLab කියන්නේ software teams පාවිච්චි කරන වෙබ් අඩවියක්. එයාලගේ සමහර පාරිභෝගිකයන්ට සමහර වෙලාවට connect වෙන්න බැරි වුණා. හිතාමතාම ඒ ප්‍රශ්නය ඇති කරලා බලන්න කාටවත් බැරි වුණා. Charts වලත් පැහැදිලිව මුකුත් පෙනුණේ නෑ.</p><p class="fact "><b>හේතුව</b> දවසකට connections මිලියන 26ක් විතර තිබුණා. ඒකේ <em>average</em> එක තත්පරයට 300යි. ඒක ප්‍රශ්නයක් නෑ වගේ. ඊට පස්සේ team එක errors එන තත්පරය බැලුවා. හැම විනාඩියකම මුල් තත්පර 10 ඇතුළත errors එකපාරටම වැඩි වුණා. ලෝකේ වටේම තියෙන automatic වැඩ ගොඩක් පටන් ගන්නේ හරියටම විනාඩිය මුලදී. ඒ තත්පර කිහිපයේදී ඒවා, හැංගිලා තිබුණු සීමාවකට වඩා වැඩි වුණා. නරකම වෙලාවේදී connections වලින් 1.5%ක් විතර නැති වුණා.</p><p class="fact "><b>එයාලා කරපු දේ</b> සීමාව වැඩි කළා. Connections servers අතරේ වඩා හොඳට බෙදුවා. ඊට පස්සේ errors නැති වුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Users ලාට errors එද්දීත් average එක හොඳට පේන්න පුළුවන්. විනාඩි විතරක් නෙවෙයි, තත්පරත් බලන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://web.archive.org/web/20201230180952/https://about.gitlab.com/blog/2019/08/27/tyranny-of-the-clock/" target="_blank" rel="noopener">GitLab, පරණ පිටපත</a>, <a href="https://gigazine.net/gsc_news/en/20190917-gitlab-tyranny-of-the-clock/" target="_blank" rel="noopener">GIGAZINE</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=IW7I_vWV93A" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/IW7I_vWV93A/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>How to analyze load testing results with k6 (k6 Office Hours #47)</b><span class="m">k6, විනාඩි 62. ප්‍රතිඵල පෙන්වන්නයි තේරුම් ගන්නයි පුළුවන් විදිහ ගැන දෙන්නෙක් කතා කරනවා (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><p>ඔබත් එක්ක වැඩ කරන කෙනෙක් මේ ප්‍රතිඵලය පෙන්වලා, "බලන්න මේක කොච්චර වේගවත්ද!" කියනවා.</p><div class="code"><pre><code class="language-console">http_req_duration..: med=12ms   p(95)=31ms   max=80ms
+http_req_failed....: 18.50% 740 out of 4000
+</code></pre></div><ol>
+<li>ඔබ දෙන උත්තරය මොකක්ද?</li>
+<li>ඕනෑම ප්‍රතිඵලයක් බලද්දී, ඔබ මුලින්ම අහන ප්‍රශ්නය මොකක්ද?</li>
+<li>ඔබේ chart එකේ විනාඩි 5න් 5ට කෙටි peak එකක් පේනවා. ඒක මොකක් වෙන්න පුළුවන්ද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>Requests පහෙන් එකක් විතර fail වෙලා කියලා. Error pages ගොඩක් වෙලාවට වේගවත්. ඒ නිසා මෙතන වේගයෙන් තේරුමක් නෑ. මුලින්ම errors වලට හේතුව හොයන්න.</li>
+<li>Test එක වුණේ මම සැලසුම් කරපු විදිහටද කියන එක. Users ගාණයි visits ගාණයි බලන්න.</li>
+<li>නියමිත වෙලාවට පටන් ගන්න දෙයක්: backup එකක්, report එකක්, නැත්නම් cache එක හිස් කරන වැඩක්. Peak එක එන වෙලාවල්, system එකේ වැඩ පටන් ගන්න වෙලාවල් එක්ක සසඳන්න.</li>
+</ol>
+</details></section>
+
+
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="13-load-test.html">පෙර පාඩම<b>ඔබේ පළවෙනි load test එක</b></a><a class="nx" href="15-find-the-limit.html">ඊළඟ පාඩම<b>සීමාව හොයලා, හෙමින් කොටස හදමු</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

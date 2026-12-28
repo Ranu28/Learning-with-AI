@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. ඇත්තම users වගේ test එකක් | Performance Testing පාඩම්</title>
+<meta name="description" content="විරාම, වෙනස් සෙවීම් සහ වෙනස් තීරණ එක්ක, ඇත්තට සමාන එක visit එකක් ලියන්න. ඊට පස්සේ users ගොඩකට ඒක කරන්න පුළුවන්.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්" aria-current="page">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/12-realistic-users.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">12</span> ඇත්තම users වගේ test එකක්</h1><p>විරාම, වෙනස් සෙවීම් සහ වෙනස් තීරණ එක්ක, ඇත්තට සමාන එක visit එකක් ලියන්න. ඊට පස්සේ users ගොඩකට ඒක කරන්න පුළුවන්.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><circle class="pop fill" style="--i:0" cx="65" cy="245" r="21"/><circle class="pop fill" style="--i:1" cx="65" cy="181" r="21"/><circle class="pop fill" style="--i:2" cx="65" cy="117" r="21"/><circle class="pop fill" style="--i:3" cx="65" cy="53" r="21"/><circle class="pop fill" style="--i:2" cx="182" cy="245" r="21"/><circle class="pop fill" style="--i:3" cx="182" cy="181" r="21"/><circle class="pop fill" style="--i:4" cx="182" cy="117" r="21"/><circle class="pop fill" style="--i:5" cx="182" cy="53" r="21"/><circle class="pop fill" style="--i:4" cx="299" cy="245" r="21"/><circle class="pop fill" style="--i:5" cx="299" cy="181" r="21"/><circle class="pop fill" style="--i:6" cx="299" cy="117" r="21"/><circle class="pop fill" style="--i:7" cx="299" cy="53" r="21"/><circle class="pop fill" style="--i:6" cx="416" cy="245" r="21"/><circle class="pop fill" style="--i:7" cx="416" cy="181" r="21"/><circle class="pop soft" style="--i:8" cx="416" cy="117" r="21"/><circle class="pop soft" style="--i:9" cx="416" cy="53" r="21"/><circle class="pop fill" style="--i:8" cx="533" cy="245" r="21"/><circle class="pop soft" style="--i:9" cx="533" cy="181" r="21"/><circle class="pop soft" style="--i:10" cx="533" cy="117" r="21"/><circle class="pop soft" style="--i:11" cx="533" cy="53" r="21"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#තේ-කඩේට-එන-එක-visit-එකක්">තේ කඩේට එන එක visit එකක්</a></li><li><a href="#හැම-පිටුවකටම-නමක්-දෙන්න">හැම පිටුවකටම නමක් දෙන්න</a></li><li><a href="#මුලින්ම-එක-visit-එකක්-බලමු">මුලින්ම එක visit එකක් බලමු</a></li><li><a href="#නළුවෝ-කතාවට-අනුව-රඟපෑවද">නළුවෝ කතාවට අනුව රඟපෑවද?</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>චිත්‍රපටියක සෙනඟ පිරුණු පොළක් පෙන්වනවා කියලා හිතන්න. නළුවෝ ඔක්කොම එකම තත්පරේ, එකම පාරේ ඇවිද්දොත් ඒක බොරුවක් වගේ පේනවා. හොඳ චිත්‍රපටියක එක එක්කෙනා එක එක තැන්වල නවතිනවා. බඩු ගන්නේ සමහර අය විතරයි.</p>
+<p>ඔබේ virtual users ත් නළුවෝ වගේ. එයාලට එක පිටුවක් විතරක් නෙවෙයි, කතාවක් දෙන්න.</p>
+<h2 id="තේ-කඩේට-එන-එක-visit-එකක්">තේ කඩේට එන එක visit එකක්</h2>
+<figure class="figure"><a href="assets/images/visitor-journey.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/visitor-journey.png" alt="දහ දෙනෙක් මුල් පිටුව අරිනවා, හොයනවා, product එකක් බලනවා. එයාලගෙන් තුන් දෙනෙක් cart එකට දානවා, එක්කෙනෙක් ගෙවනවා. හැම පියවරකටම පස්සේ විරාමයක් තියෙනවා" width="1495" height="455" loading="lazy"></a></figure>
+<p><a href="04-workload-modelling.html">4 වෙනි පාඩමේ</a> අපි මේකට කිව්වේ workload model එකක් කියලා: කවුද මොනවද කරන්නේ, ඒක කොච්චර නිතරද. තේ කඩේ මේ ගණන් උදාහරණයක් විතරයි. ඇත්තම වැඩේදී ඒවා ගන්නේ web analytics වලින්, server logs වලින්, නැත්නම් business team එකෙන්.</p>
+<p>සම්පූර්ණ script එක තියෙන්නේ <a href="../../practice/visitor.js">visitor.js</a> එකේ. ඒක ඇත්තට සමාන වෙන්නේ දේවල් හතරක් නිසා.</p>
+<h3 id="1-එක-වගේ-නැති-විරාම">1. එක වගේ නැති විරාම</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">const</span> <span class="hljs-title function_">think</span> = (<span class="hljs-params"></span>) =&gt; <span class="hljs-title function_">sleep</span>(<span class="hljs-number">0.5</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>()); <span class="hljs-comment">// 0.5 to 1.5 seconds</span>
+</code></pre></div>
+<p><code>Math.random()</code> එකෙන් හැම පාරම 0ත් 1ත් අතර අලුත් ඉලක්කමක් දෙනවා. ඒ නිසා විරාමය තත්පර 0.5 ඉඳන් 1.5 වෙනකම් වෙනස් වෙනවා. ඇත්ත ජීවිතෙත් එහෙමයි.</p>
+<p>ඇත්ත මිනිස්සු මීට වඩා ගොඩක් වෙලා කියවනවා. අපි කෙටි විරාම දාන්නේ, නැත්නම් ප්‍රතිඵල එනකම් ඔබට ගොඩක් වෙලා ඉන්න වෙන නිසා.</p>
+<h3 id="2-හැමෝටම-වෙනස්-data">2. හැමෝටම වෙනස් data</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// dice(10) gives 0, 1, 2 ... or 9</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">dice</span> = (<span class="hljs-params">sides</span>) =&gt; <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">floor</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>() * sides);
+<span class="hljs-keyword">const</span> tea = <span class="hljs-variable constant_">TEAS</span>[<span class="hljs-title function_">dice</span>(<span class="hljs-number">10</span>)];
+</code></pre></div>
+<p>Script එක දාදු කැටයක් දාලා, තේ වර්ග දහයෙන් එකක් තෝරනවා. හැමෝම එකම වචනය හෙව්වොත්, උත්තරය එන්නේ cache එකෙන් වෙන්න පුළුවන්. එතකොට system එක ඇත්තට වඩා වේගවත් වගේ පේනවා.</p>
+<h3 id="3-ඇත්තටම-තියෙන-දෙයක්-click-කරන්න">3. ඇත්තටම තියෙන දෙයක් click කරන්න</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// one of the 5 links on the search page, for example /products/17</span>
+<span class="hljs-keyword">const</span> link = search.<span class="hljs-title function_">html</span>(<span class="hljs-string">"#results a"</span>).<span class="hljs-title function_">eq</span>(<span class="hljs-title function_">dice</span>(<span class="hljs-number">5</span>)).<span class="hljs-title function_">attr</span>(<span class="hljs-string">"href"</span>);
+<span class="hljs-keyword">const</span> product = http.<span class="hljs-title function_">get</span>(<span class="hljs-variable constant_">SHOP</span> + link, { <span class="hljs-attr">tags</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">"Product"</span> } });
+</code></pre></div>
+<p>මනුස්සයෙක් click කරන්නේ search එකෙන් ආපු තේ එකක්. Script එකත් ඒකම කරනවා: search පිටුවේ තියෙන links කියවලා, ඒවායින් එකක් අරිනවා.</p>
+<p>එක උත්තරයකින් ගත්ත දෙයක් ඊළඟ request එකේ පාවිච්චි කරන එකට කියන්නේ <strong>correlation</strong> කියලා. මේක නිතරම ඕනේ වෙනවා, උදාහරණයක් විදිහට order අංකවලට, නැත්නම් login වෙද්දී.</p>
+<h3 id="4-වෙනස්-තීරණ">4. වෙනස් තීරණ</h3>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// only 3 of 10 visitors put the tea in the cart</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-title function_">dice</span>(<span class="hljs-number">10</span>) &gt;= <span class="hljs-number">3</span>) <span class="hljs-keyword">return</span>;
+</code></pre></div>
+<p><code>return</code> එකෙන් visit එක ඉවර වෙනවා. දහ දෙනෙක් ආවොත්, හත් දෙනෙක් බලලා විතරක් යනවා. ඒක සාමාන්‍ය දෙයක්.</p>
+<h2 id="හැම-පිටුවකටම-නමක්-දෙන්න">හැම පිටුවකටම නමක් දෙන්න</h2>
+<p>මේ පේළියේ අන්තිම කොටස බලන්න:</p>
+<div class="code"><pre><code class="language-js">http.<span class="hljs-title function_">get</span>(<span class="hljs-string">`<span class="hljs-subst">${SHOP}</span>/search?q=<span class="hljs-subst">${tea}</span>`</span>, { <span class="hljs-attr">tags</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">"Search"</span> } });
+</code></pre></div>
+<p>කඩේ product පිටු 50ක් තියෙනවා. නම් නැත්නම්, k6 ඒවා බලන්නේ වෙනස් දේවල් 50ක් විදිහට. <code>Product</code> කියලා නම දුන්නාම, ඔක්කොම එක ගොඩකට ගණන් වෙනවා. එතකොට හැම පිටු වර්ගයකටම වෙන වෙනම ඉලක්කයක් දාන්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-string">"http_req_duration{name:Search}"</span>: [<span class="hljs-string">"p(95)&lt;500"</span>]
+</code></pre></div>
+<h2 id="මුලින්ම-එක-visit-එකක්-බලමු">මුලින්ම එක visit එකක් බලමු</h2>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--once</span> visitor.js
+</code></pre></div>
+<p><code>--once</code> කියන්නේ එක user කෙනෙක්, එක visit එකක් කියන එක. Script එකක වැරදි හොයාගන්න ඉක්මන්ම විදිහ මේක. ඒක හරි නම්, users දෙන්නෙකුට විනාඩියක් කඩේ ඇවිදින්න දෙන්න:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--vus</span> <span class="hljs-number">2</span> <span class="hljs-literal">--duration</span> <span class="hljs-number">1</span>m visitor.js
+</code></pre></div>
+<div class="code"><pre><code class="language-console">✓ home page is right
+✓ search finds 5 teas
+✓ product page shows a price
+✓ tea is in the cart
+✓ order is accepted
+
+iteration_duration.............: avg=3.92s   min=2.62s med=3.74s   max=6.03s
+iterations.....................: 31     0.504816/s
+</code></pre></div>
+<p>එක visit එකකට <strong>තත්පර 4ක් විතර</strong> යනවා. මේ ගාණ මතක තියාගන්න. ඊළඟ පාඩමේදී මේක ඕනේ වෙනවා.</p>
+<h2 id="නළුවෝ-කතාවට-අනුව-රඟපෑවද">නළුවෝ කතාවට අනුව රඟපෑවද?</h2>
+<p>මේක හැම වෙලේම බලන්න. අපේ load test එකේදී (13 වෙනි පාඩම), virtual users visits 2,278ක් කළා:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පියවර</th>
+<th scope="col">සැලැස්ම</th>
+<th scope="col">ඇත්තටම වුණේ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visits</td>
+<td></td>
+<td>2,278</td>
+</tr>
+<tr>
+<td>Cart එකට දැම්මා</td>
+<td>10න් 3 (30%)</td>
+<td>701 (31%)</td>
+</tr>
+<tr>
+<td>ගෙව්වා</td>
+<td>10න් 1 (10%)</td>
+<td>235 (10%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>මේ ගණන් ඔබේ සැලැස්මට ගොඩක් වෙනස් නම්, response time එක විශ්වාස කරන්න කලින් script එක හදන්න.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</h2>
+<section class="incident " aria-labelledby="instagram-සහ-justin-bieber-2015"><div class="when"><b>2015</b><span>වැරදුණා</span></div><div class="what"><h3 id="instagram-සහ-justin-bieber-2015">Instagram සහ Justin Bieber</h3><p class="fact "><b>මොකද වුණේ</b> මුල් කාලේ Instagram එක සමහර වෙලාවට මුළු ලෝකෙටම හෙමින් වුණා. ගොඩක් වෙලාවට හේතුව එක මනුස්සයෙක්: ගායක Justin Bieber.</p><p class="fact "><b>හේතුව</b> එයා photo එකක් දැම්මාම, "Like" එබුවේ හරිම ලොකු පිරිසක්. ඒ likes ඔක්කොම cache එකට දරාගන්න බැරි වුණා. System එකට ඒවා database එකෙන් එකින් එක කියවන්න වුණා. ඒ වේගෙට database එකට වැඩ කරන්න බැරි වුණා. පස්සේ Instagram මේක විසඳුවා: හැම photo එකකටම likes ගාණ කලින්ම ගණන් කරලා, එක තැනක තියාගත්තා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> ඇත්තම traffic එක හැමෝටම සමානව බෙදෙන්නේ නෑ. වැඩි හරියක් යන්නේ මිනිස්සු, බඩු, සින්දු කිහිපයකට විතරයි. ඔබේ test data වලට එක "superstar" කෙනෙකුත් දාන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.wired.com/2015/11/how-instagram-solved-its-justin-bieber-problem/" target="_blank" rel="noopener">WIRED</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="roblox-ගාණ-හරි-ඒත්-mix-එක-වෙනස්-2021"><div class="when"><b>2021</b><span>වැරදුණා</span></div><div class="what"><h3 id="roblox-ගාණ-හරි-ඒත්-mix-එක-වෙනස්-2021">Roblox: ගාණ හරි, ඒත් mix එක වෙනස්</h3><p class="fact "><b>මොකද වුණේ</b> Roblox කියන්නේ දවසකට මිලියන 50ක් සෙල්ලම් කරන game platform එකක්. ඒක පැය 73ක් වැටිලා තිබුණා.</p><p class="fact "><b>හේතුව</b> හේතු දෙකක් තිබුණා. එකක් තමයි Consul කියන program එකේ අලුත් feature එකක්. Roblox services වලට Consul නැතුව වැඩ කරන්න බෑ. කියවන වැඩයි ලියන වැඩයි <strong>දෙකම</strong> එකවර හරිම වැඩි වුණාම, ඒ feature එක හෙමින් වුණා. Consul හදන සමාගම මේක, මේ වගේම ප්‍රමාණයකින් test කරලා තිබුණා. ඒත් ඒ tests වල මේ දෙක මේ විදිහට එකතු වෙලා තිබුණේ නෑ. ඒ නිසා ප්‍රශ්නය පෙනුණේ නෑ.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Requests <em>ගාණ</em> හරි වුණාට මදි. කරන වැඩවල <em>mix එකත්</em> ඇත්ත ජීවිතේ වගේ වෙන්න ඕනේ.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021" target="_blank" rel="noopener">Roblox</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=OBZ4q6b0Iq0" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/OBZ4q6b0Iq0/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>k6 Test Data Tutorial - Load Testing</b><span class="m">Learn with RV, විනාඩි 15. හැම virtual user කෙනෙකුටම වෙනස් data දෙන ක්‍රම හතරක් (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>ඔබේ virtual users ඔක්කොම "ginger" හොයනවා. වැරදෙන්න පුළුවන් මොකක්ද?</li>
+<li>Script එක හැම වෙලේම <code>/products/17</code> අරින්නේ නැතුව, search පිටුවෙන් links කියවන්නේ ඇයි?</li>
+<li>Virtual users visits 500ක් කරනවා. ගෙවන්න ඕනේ කී දෙනෙක් විතරද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>උත්තරය cache එකෙන් එන්න පුළුවන්. එතකොට search එක, ඇත්තම users ලාට දැනෙනවාට වඩා වේගවත් වගේ පේනවා.</li>
+<li>ඇත්තම අය බලන්නේ එක එක products. අනික, search පිටුවේ links මුකුත් නැත්නම්, script එකට ඒකත් අහු වෙනවා.</li>
+<li>50ක් විතර, මොකද ගෙවන්නේ දහ දෙනෙක්ගෙන් එක්කෙනෙක්.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="11-smoke-test.html">පෙර පාඩම<b>Checks එක්ක smoke test එකක්</b></a><a class="nx" href="13-load-test.html">ඊළඟ පාඩම<b>ඔබේ පළවෙනි load test එක</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

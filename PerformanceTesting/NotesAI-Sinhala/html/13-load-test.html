@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. ඔබේ පළවෙනි load test එක | Performance Testing පාඩම්</title>
+<meta name="description" content="සාමාන්‍ය කාර්යබහුල පැයක සෙනඟ යවන්න, ඒ ගාණ එහෙමම තියාගන්න, pass ද fail ද කියන එක thresholds වලට තීරණය කරන්න දෙන්න.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක" aria-current="page">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/13-load-test.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">13</span> ඔබේ පළවෙනි load test එක</h1><p>සාමාන්‍ය කාර්යබහුල පැයක සෙනඟ යවන්න, ඒ ගාණ එහෙමම තියාගන්න, pass ද fail ද කියන එක thresholds වලට තීරණය කරන්න දෙන්න.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 85H590"/><path class="ln " pathLength="1" style="--i:0" d="M20 270 L140 85 H460 L580 270"/><circle class="pop fill" style="--i:6" cx="180" cy="185" r="15"/><circle class="pop fill" style="--i:7" cx="240" cy="185" r="15"/><circle class="pop fill" style="--i:8" cx="300" cy="185" r="15"/><circle class="pop fill" style="--i:9" cx="360" cy="185" r="15"/><circle class="pop fill" style="--i:10" cx="420" cy="185" r="15"/><path class="ln dim" pathLength="1" style="--i:1" d="M20 270 H580"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#visits-ගාණෙන්-virtual-users-ගාණට">Visits ගාණෙන් virtual users ගාණට</a></li><li><a href="#script-එක">Script එක</a></li><li><a href="#run-කරලා-බලමු">Run කරලා බලමු</a></li><li><a href="#test-එක-හරියටම-වුණාද">Test එක හරියටම වුණාද?</a></li><li><a href="#baseline-එක-save-කරගන්න">Baseline එක save කරගන්න</a></li><li><a href="#වෙනස්-හැඩ-ඒත්-visitor-එකමයි">වෙනස් හැඩ, ඒත් visitor එකමයි</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>අලුත් restaurant එකක් අරින්න කලින්, අයිතිකාරයා යාළුවන්ට එන්න කියනවා, පුහුණුවක් වගේ. එයාලා ටිකෙන් ටික එනවා, හැම මේසයක්ම පිරෙනකම්. ඊට පස්සේ හැමෝම ටික වෙලාවක් ඉන්නවා. අයිතිකාරයා බලාගෙන ඉන්නවා: මේ සෙනඟට kitchen එකෙන් ඔරොත්තු දෙනවද?</p>
+<p>Load test එකකත් ඒ කොටස් තුන තියෙනවා:</p>
+<ol>
+<li><strong>Ramp-up:</strong> users ටිකෙන් ටික එකතු වෙනවා.</li>
+<li><strong>Steady:</strong> users ගාණ එහෙමම තියෙනවා. මනින්නේ මේ වෙලාවේ.</li>
+<li><strong>Ramp-down:</strong> users යනවා.</li>
+</ol>
+<h2 id="visits-ගාණෙන්-virtual-users-ගාණට">Visits ගාණෙන් virtual users ගාණට</h2>
+<p>තේ කඩේ අයිතිකාරයා කියනවා, කාර්යබහුලම පැයේදී visits 54,000ක් එයි කියලා. ඒ virtual users කී දෙනෙක්ද?</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පියවර</th>
+<th scope="col">ගණනය</th>
+<th scope="col">ප්‍රතිඵලය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>කාර්යබහුලම පැයේ visits</td>
+<td>අයිතිකාරයා දෙන ගාණ</td>
+<td>54,000</td>
+</tr>
+<tr>
+<td>තත්පරයකට visits</td>
+<td>54,000 ÷ 3,600</td>
+<td>15</td>
+</tr>
+<tr>
+<td>එක visit එකක දිග</td>
+<td><a href="12-realistic-users.html#මුලින්ම-එක-visit-එකක්-බලමු">12 වෙනි පාඩමේ</a> මැනපු ගාණ</td>
+<td>තත්පර 4ක් විතර</td>
+</tr>
+<tr>
+<td>Virtual users</td>
+<td>15 × 4</td>
+<td><strong>60</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>මේක තමයි 4 වෙනි පාඩමේ තිබුණු Little's Law එක: තත්පරයකට අලුත් visits × එක visit එකකට යන වෙලාව.</p>
+<aside class="callout"><p><strong>සටහන:</strong> අපේ virtual users විරාමයකට ගන්නේ තත්පරයක් විතරයි. ඇත්තම අය විනාඩි ගාණක් ඉන්නවා. ඒ නිසා ඇත්තටම එකවර කඩේ ඉන්න ගාණ මීට වඩා ගොඩක් වැඩියි. ඒත් කඩේට වැදගත් ඉලක්කම එකමයි: තත්පරයකට අලුත් visits 15ක්.</p></aside><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/how-many-users.jpg" width="1280" height="720" aria-label="Virtual users කී දෙනෙක් ඕනෙද?"><source src="assets/videos/how-many-users.mp4" type="video/mp4"><a href="assets/videos/how-many-users.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: Virtual users කී දෙනෙක් ඕනෙද? (විනාඩි 1 තත්පර 1)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>තේ කඩේට තත්පරයකට visits 15ක් එනවා. අපිට virtual users කී දෙනෙක් ඕනෙද? පොඩි උදාහරණයකින් පටන් ගමු. හැම තත්පරේම දෙන්නෙක් කඩේට එනවා. හැම කෙනෙක්ම තත්පර හතරක් ඉඳලා යනවා. දැන් ඇතුළේ ඉන්න අය ගණන් කරන්න. හැම වෙලේම අට දෙනයි. ඒ කියන්නේ දෙක හතරෙන් වැඩි කළාම එන ගාණ. මේකට කියන්නේ Little's Law කියලා. තේ කඩේටත් ඒක හරි. තත්පරයට visits 15යි, එකකට තත්පර 4යි, එතකොට users 60යි. Test එකේදී users ටිකෙන් ටික එකතු වෙනවා. ඒක තමයි ramp-up එක. ඊට පස්සේ users 60ම විනාඩි දෙකක් ඉන්නවා. අපි මනින්නේ මේ වෙලාවේ. අන්තිමට එයාලා යනවා. ඊට පස්සේ pass ද, fail ද කියලා k6 කියනවා.</p></details></figcaption></figure>
+<h2 id="script-එක">Script එක</h2>
+<p>Visitor කෙනෙක් කරන දේවල් <a href="../../practice/load.js">load.js</a> එකේ ආයෙත් ලියලා නෑ. ඒක <code>visitor.js</code> එකේ තියෙන visit එකම ගන්නවා:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// load.js: the busiest hour of a normal day</span>
+<span class="hljs-keyword">import</span> visit <span class="hljs-keyword">from</span> <span class="hljs-string">"./visitor.js"</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">stages</span>: [
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"30s"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">60</span> }, <span class="hljs-comment">// ramp-up: from 0 to 60 users</span>
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"2m"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">60</span> },  <span class="hljs-comment">// steady: stay at 60</span>
+    { <span class="hljs-attr">duration</span>: <span class="hljs-string">"10s"</span>, <span class="hljs-attr">target</span>: <span class="hljs-number">0</span> },  <span class="hljs-comment">// ramp-down</span>
+  ],
+  <span class="hljs-attr">thresholds</span>: {
+    <span class="hljs-attr">http_req_failed</span>: [<span class="hljs-string">"rate&lt;0.01"</span>],                    <span class="hljs-comment">// less than 1% errors</span>
+    <span class="hljs-attr">checks</span>: [<span class="hljs-string">"rate&gt;0.99"</span>],                             <span class="hljs-comment">// more than 99% right pages</span>
+    <span class="hljs-string">"http_req_duration{name:Search}"</span>: [<span class="hljs-string">"p(95)&lt;500"</span>],   <span class="hljs-comment">// 95% within 500 ms</span>
+    <span class="hljs-string">"http_req_duration{name:Product}"</span>: [<span class="hljs-string">"p(95)&lt;200"</span>],  <span class="hljs-comment">// 95% within 200 ms</span>
+  },
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> visit;
+</code></pre></div>
+<ul>
+<li><code>stages</code> වලින් කියන්නේ users ගාණ වෙනස් වෙන හැටි: තත්පර 30කින් 60 වෙනකම් යනවා, විනාඩි 2ක් එතනම ඉන්නවා, තත්පර 10කින් ආයෙත් 0 වෙනවා.</li>
+<li><code>thresholds</code> කියන්නේ business එකේ ඉලක්ක, පරිගණකයකට තේරෙන විදිහට ලියපු ඒවා. ඉලක්ක තෝරන හැටි 5 වෙනි පාඩමේ තියෙනවා.</li>
+</ul>
+<h2 id="run-කරලා-බලමු">Run කරලා බලමු</h2>
+<p><code>node shop.js</code> එකෙන් හොඳ කඩේ අරින්න. ඊට පස්සේ:</p>
+<div class="code"><pre><code class="language-powershell">k6 run load.js
+</code></pre></div>
+<p>මේකට විනාඩි 2යි තත්පර 40ක් යනවා. පළවෙනි terminal එකත් බලන්න. Database එකට කොච්චර වැඩද කියලා කඩේ එතන පෙන්වනවා.</p>
+<figure class="figure"><a href="assets/images/load-test-run.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/load-test-run.png" alt="මැනපු chart එකක්: users ගාණ 60ට ගිහින් එතනම ඉන්නවා. Search එකේ response time එක 250 ms විතර. ඒක 500 ms ඉලක්කයට වඩා ගොඩක් අඩුයි" width="1300" height="702" loading="lazy"></a></figure>
+<div class="code"><pre><code class="language-console">  █ THRESHOLDS
+
+    checks
+    ✓ 'rate&gt;0.99' rate=100.00%
+
+    http_req_duration{name:Product}
+    ✓ 'p(95)&lt;200' p(95)=28.45ms
+
+    http_req_duration{name:Search}
+    ✓ 'p(95)&lt;500' p(95)=253.43ms
+
+    http_req_failed
+    ✓ 'rate&lt;0.01' rate=0.00%
+</code></pre></div>
+<p>කොළ පාට හරි ලකුණු හතරක්. ඒ කියන්නේ කඩේ <strong>pass</strong>.</p>
+<h2 id="test-එක-හරියටම-වුණාද">Test එක හරියටම වුණාද?</h2>
+<p>සතුටු වෙන්න කලින් මේක බලන්න. Steady කොටසේදී users 60ක්, තත්පර 3.74ක් දිග visits කළා:</p>
+<p class="formula">Users 60 ÷ තත්පර 3.74 = තත්පරයකට visits 16ක්</p>
+<p>සැලැස්ම 15යි. ඒ කියන්නේ අපිට ඕනේ කරපු load එක ඇත්තටම හැදුණා. ඒ වෙලාවේම කඩේ terminal එකේ තිබුණේ මේක:</p>
+<div class="code"><pre><code class="language-console">12:05:45     55 requests/s   database:  4.7 of 10 busy   longest queue: 1
+</code></pre></div>
+<p>Database connections වලින් වැඩ කරන්නේ භාගයකටත් අඩුයි. තව සෙනඟට ඉඩ තියෙනවා.</p>
+<h2 id="baseline-එක-save-කරගන්න">Baseline එක save කරගන්න</h2>
+<p>ප්‍රතිඵලය ලියාගන්න, උදාහරණයක් විදිහට ඔබේම <code>Notes</code> folder එකේ. කඩේට අලුත් version එකක් ආවාම, මේ test එකම ආයෙත් කරලා ඊළඟ තීරුව පුරවන්න.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">පළවෙනි version එක</th>
+<th scope="col">ඊළඟ version එක</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>දවස</td>
+<td>2026 දෙසැම්බර් 28</td>
+<td></td>
+</tr>
+<tr>
+<td>Load</td>
+<td>Users 60</td>
+<td>Users 60</td>
+</tr>
+<tr>
+<td>Search (p95)</td>
+<td>253 ms</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Product (p95)</td>
+<td>28 ms</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>0%</td>
+<td>?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="වෙනස්-හැඩ-ඒත්-visitor-එකමයි">වෙනස් හැඩ, ඒත් visitor එකමයි</h2>
+<p>Stress, spike, soak test එකකට අලුත් script එකක් ඕනේ නෑ. වෙනස් වෙන්නේ stages විතරයි. ඒවා command එකේම type කරන්න පුළුවන්:</p>
+<div class="code"><pre><code class="language-powershell"><span class="hljs-comment"># Stress: සැලැස්මට උඩින්, පියවරෙන් පියවර</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">120</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">120</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">180</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">180</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">10</span>s:<span class="hljs-number">0</span> load.js
+
+<span class="hljs-comment"># Spike: තත්පර 5කින් users 20 ඉඳන් 200ට</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">20</span>s:<span class="hljs-number">20</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">5</span>s:<span class="hljs-number">200</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">200</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">5</span>s:<span class="hljs-number">20</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">40</span>s:<span class="hljs-number">20</span> load.js
+
+<span class="hljs-comment"># Soak: සාමාන්‍ය load එකක් පැය 8ක්</span>
+k6 run <span class="hljs-literal">--stage</span> <span class="hljs-number">1</span>m:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">8</span><span class="hljs-built_in">h</span>:<span class="hljs-number">60</span> <span class="hljs-literal">--stage</span> <span class="hljs-number">1</span>m:<span class="hljs-number">0</span> load.js
+</code></pre></div>
+<p><code>20s:60</code> කියන්නේ "තත්පර 20ක් ඇතුළත users 60ට යන්න" කියන එක.</p>
+<figure class="figure"><a href="assets/images/stress-and-spike.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/stress-and-spike.png" alt="Stress test එකකයි spike test එකකයි මැනපු charts. Users 180ක් 200ක් ඉද්දී search එකට තත්පරයකට වඩා යනවා. Spike එක ඉවර වෙලා තත්පර කිහිපයකින් කඩේ ආයෙත් වේගවත් වෙනවා" width="1495" height="728" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Test එක</th>
+<th scope="col">අපි දැකපු දේ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stress</td>
+<td>Users 60: වේගවත්. Users 120: ටිකක් හෙමින්, ඒත් ඉලක්කය ඇතුළේ. Users 180: search එකට තත්පරයකට වඩා යනවා</td>
+</tr>
+<tr>
+<td>Spike</td>
+<td>සෙනඟ වැඩිම වෙලාවේ search එකට තත්පර 1.7ක් වෙනකම් ගියා. සෙනඟ අඩු වෙලා තත්පර කිහිපයකින් කඩේ ආයෙත් වේගවත් වුණා</td>
+</tr>
+<tr>
+<td>Soak</td>
+<td>අපි මේක පැය 8ක් run කළේ නෑ. ඒ නිසා පෙන්වන්න ප්‍රතිඵලයක් නෑ</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ඇත්තටම-වුණු-සිද්ධි">ඇත්තටම වුණු සිද්ධි</h2>
+<section class="incident good" aria-labelledby="හොඳ-උදාහරණයක්-roblox-පියවරෙන්-පියවර-දොරවල්-ඇරපු-හැටි-2021"><div class="when"><b>2021</b><span>සාර්ථකයි</span></div><div class="what"><h3 id="හොඳ-උදාහරණයක්-roblox-පියවරෙන්-පියවර-දොරවල්-ඇරපු-හැටි-2021">Roblox පියවරෙන් පියවර දොරවල් ඇරපු හැටි</h3><p class="fact "><b>එයාලා කරපු දේ</b> පැය 73ක outage එකකට පස්සේ, Roblox මිලියන 50ම එකවර ඇතුළට ගත්තේ නෑ. මුලින්ම පොඩි කොටසකට එන්න දුන්නා. ඊට පස්සේ 10%ක් විතර බැගින් වැඩි කළා. හැම පියවරකටම පස්සේ database එකයි, cache එකයි, මුළු system එකේම තත්ත්වයයි බැලුවා.</p><p class="fact "><b>එයාලට ලැබුණු දේ</b> Caches තාම හිස්ව තියෙද්දී, සෙනඟ එකපාරටම කඩාගෙන ආවේ නෑ. ඉරිදා හවස 4.45 වෙද්දී හැමෝටම ආයෙත් සෙල්ලම් කරන්න පුළුවන් වුණා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> මේක ඇත්ත මිනිස්සු එක්ක කරපු ramp-up එකක්. පියවරෙන් පියවර උඩට යන්න. හැම පියවරකටම පස්සේ බලන්න. ඔක්කොම හොඳයි නම් විතරක් ඉස්සරහට යන්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021" target="_blank" rel="noopener">Roblox</a> (ඉංග්‍රීසි)</p></div></section>
+
+<section class="incident " aria-labelledby="ඕස්ට්රේලියාවේ-සංගණනය-නැවතුණු-හැටි-2016"><div class="when"><b>2016</b><span>වැරදුණා</span></div><div class="what"><h3 id="ඕස්ට්රේලියාවේ-සංගණනය-නැවතුණු-හැටි-2016">ඕස්ට්‍රේලියාවේ සංගණනය නැවතුණු හැටි</h3><p class="fact "><b>මොකද වුණේ</b> 2016 අගෝස්තු 9 වෙනිදා, ඕස්ට්‍රේලියාවේ පවුල් මිලියන ගාණකට සංගණන පෝරමය පුරවන්න තිබුණා. ගොඩක් අය ඒක online කළා. හවස වෙබ් අඩවිය නැවතුණා. දවස් දෙකකට කිට්ටු වෙනකම් ඒක වහලා තිබුණා.</p><p class="fact "><b>හේතුව</b> සාමාන්‍ය සෙනඟ ප්‍රශ්නයක් වුණේ නෑ. හවස 7 වෙද්දී වෙබ් අඩවියට විනාඩියකට පෝරම 7,167ක් ආවා. ඒක සැලැස්මට අනුවමයි. ඊට පස්සේ කවුරුහරි requests ගොඩක් යවලා ප්‍රහාරයක් කළා. ඒක එච්චර ලොකු එකකුත් නෙවෙයි. Team එක network උපකරණ restart කළා. ඒවායින් එකක් ආයෙත් පටන් ගත්තේ settings නැතුවයි. මේ restart එක කවුරුත් කලින් test කරලා තිබුණේ නෑ.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> Load test එකකින් උත්තර දෙන්නේ එක ප්‍රශ්නයකට විතරයි: බලාපොරොත්තු වෙන සෙනඟට ඔරොත්තු දෙනවද? නරක දවසත් පුහුණු වෙන්න: ප්‍රහාරයක්, restart එකක්, කැඩුණු කොටසක්.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Economics/2016Census/Report/c06" target="_blank" rel="noopener">ඕස්ට්‍රේලියාවේ පාර්ලිමේන්තුව</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=0snxFF6atvU" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/0snxFF6atvU/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>smoke testing, load testing, stress testing, and soak testing with K6 - Complete tutorial</b><span class="m">Dev tips by MoHo, විනාඩි 29. එකම project එකක test වර්ග කිහිපයක් කරලා පෙන්වනවා (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>කඩයකට කාර්යබහුලම පැයේදී visits 36,000ක් එනවා. ඔබේ test එකේ එක visit එකකට තත්පර 6ක් යනවා. Virtual users කී දෙනෙක් ඕනෙද?</li>
+<li>හැම test එකක්ම එකම <code>visitor.js</code> එක පාවිච්චි කරන්නේ ඇයි?</li>
+<li>Thresholds ඔක්කොටම කොළ පාට හරි ලකුණ තියෙනවා. ඒත් k6 කළේ ඔබ සැලසුම් කරපු visits වලින් භාගයයි. "Pass" කියලා report කරන්න පුළුවන්ද?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>36,000 ÷ 3,600 = තත්පරයකට visits 10ක්. 10 × 6 = virtual users 60ක්.</li>
+<li>හැම test එකකදීම visitor කෙනෙක් කරන්නේ එකම දේ. වෙනස් වෙන්නේ සෙනඟ ගාණ විතරයි. කඩේ වෙනස් වුණාම, හදන්න තියෙන්නේ එක file එකයි.</li>
+<li>බෑ. කඩේ test වුණේ load එකෙන් භාගයකට විතරයි. ඒ ඇයි කියලා හොයාගෙන, test එක ආයෙත් කරන්න.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="12-realistic-users.html">පෙර පාඩම<b>ඇත්තම users වගේ test එකක්</b></a><a class="nx" href="14-read-the-results.html">ඊළඟ පාඩම<b>ප්‍රතිඵල කියවන හැටි</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

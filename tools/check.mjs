@@ -37,7 +37,8 @@ for (const f of pages) {
       if (!value || /^data:/.test(value)) continue;
       if (/^https?:/.test(value)) { web.add(value); continue; }
       const [to, anchor] = decodeURIComponent(value).split("#"), target = to || f;
-      if (!fs.existsSync(path.join(SITE, target))) fail(f, "links to a missing file:", value);
+      if (/(^|\/)\.\w/.test(to)) fail(f, "links to a hidden file or folder, which GitHub Pages does not publish. Link to it on github.com:", value);
+      else if (!fs.existsSync(path.join(SITE, target))) fail(f, "links to a missing file:", value);
       else if (anchor && !ids[target].includes(anchor)) fail(f, "links to a missing heading:", value);
     }
   });
@@ -65,6 +66,7 @@ const count = words => words.toLowerCase().replace(/[^\p{L}\p{M}\p{N}%\u200d]+/g
 for (const t of s.topics) {
   const $ = parsed.get(path.join(t.dir, t.file)), page = dom[t.page];
   if (!page) { fail(t.page, "does not exist. Build the website first"); continue; }
+  for (const q of [$, page]) q("pre").each((_, e) => { q(e).text(q(e).text()); }); // code colours cut words such as 10s in two
   $("blockquote").first().next().remove();
   $("blockquote strong").first().remove();
   $("h3").each((_, h) => { $(h).text($(h).text().replace(`${s.words.labels.goodExample}: `, "")); });
@@ -115,6 +117,14 @@ for (const width of [360, 768, 1024, 1360]) for (const f of pages) {
     const e = [...document.body.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > innerWidth + .5 && !e.closest(".table,.code,svg")).at(-1);
     return e ? `<${e.tagName.toLowerCase()}> "${e.textContent.trim().slice(0, 60)}"` : "a hidden part";
   }));
+  for (const line of await p.evaluate(async () => {
+    await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // the page makes room for the buttons when it is drawn for the first time
+    return [...document.querySelectorAll(".code")].filter(box => {
+      const text = document.createRange(), at = box.querySelector("button").getBoundingClientRect();
+      text.selectNodeContents(box.querySelector("code"));
+      return [...text.getClientRects()].some(r => r.right > at.left && r.top < at.bottom);
+    }).map(box => box.textContent.split("\n")[0]);
+  })) fail(f, `has a Copy button on top of the text on a ${width}px screen:`, line);
   if (width === 360) for (const [head, extra] of await p.evaluate(() => [...document.querySelectorAll(".table")].map(t => [t.querySelector("th")?.textContent, t.scrollWidth - t.clientWidth]).filter(t => t[1] > 2))) console.log(`Note: in ${f}, the table that starts with "${head}" is ${extra}px too wide for a small phone, so it scrolls sideways. Fewer or shorter columns would fit better`);
   await p.close();
 }

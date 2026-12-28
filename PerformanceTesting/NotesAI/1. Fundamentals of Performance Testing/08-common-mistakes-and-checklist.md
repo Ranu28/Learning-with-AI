@@ -2,7 +2,7 @@
 
 > **In one line:** Most bad performance tests fail because they were unrealistic, not because the tool was wrong.
 
-Previous: [Bottlenecks and reading results](07-bottlenecks-and-results.md) | [Terminology](../Terminology.md) | [Home](../README.md)
+Previous: [Bottlenecks and reading results](07-bottlenecks-and-results.md) | [Terminology](../Terminology.md) | Next: [Get ready: k6 and the practice shop](<../2. First Tests with k6/09-get-ready.md>)
 
 ## Mistakes beginners often make
 

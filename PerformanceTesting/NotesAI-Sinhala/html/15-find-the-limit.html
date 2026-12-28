@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. සීමාව හොයලා, හෙමින් කොටස හදමු | Performance Testing පාඩම්</title>
+<meta name="description" content="කඩේ හෙමින් වෙනකම් load එක පියවරෙන් පියවර වැඩි කරන්න, පිරිලා තියෙන කොටස හොයන්න, එක දෙයක් විතරක් හදන්න, ඒ test එකම ආයෙත් කරන්න.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">ප්‍රධාන කොටසට යන්න</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing පාඩම්</a>
+<nav aria-label="පාඩම්"><ol class="steps"><li><a href="09-get-ready.html" title="ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ" aria-label="9 වෙනි පාඩම: ලෑස්ති වෙමු: k6 සහ පුහුණු තේ කඩේ">9</a></li><li><a href="10-first-script.html" title="ඔබේ පළවෙනි k6 script එක" aria-label="10 වෙනි පාඩම: ඔබේ පළවෙනි k6 script එක">10</a></li><li><a href="11-smoke-test.html" title="Checks එක්ක smoke test එකක්" aria-label="11 වෙනි පාඩම: Checks එක්ක smoke test එකක්">11</a></li><li><a href="12-realistic-users.html" title="ඇත්තම users වගේ test එකක්" aria-label="12 වෙනි පාඩම: ඇත්තම users වගේ test එකක්">12</a></li><li><a href="13-load-test.html" title="ඔබේ පළවෙනි load test එක" aria-label="13 වෙනි පාඩම: ඔබේ පළවෙනි load test එක">13</a></li><li><a href="14-read-the-results.html" title="ප්‍රතිඵල කියවන හැටි" aria-label="14 වෙනි පාඩම: ප්‍රතිඵල කියවන හැටි">14</a></li><li><a href="15-find-the-limit.html" title="සීමාව හොයලා, හෙමින් කොටස හදමු" aria-label="15 වෙනි පාඩම: සීමාව හොයලා, හෙමින් කොටස හදමු" aria-current="page">15</a></li><li><a href="16-run-automatically.html" title="Tests තනියෙන්ම run වෙන්න හදමු" aria-label="16 වෙනි පාඩම: Tests තනියෙන්ම run වෙන්න හදමු">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI/html/15-find-the-limit.html" hreflang="en" title="මේ පිටුව English වලින් කියවන්න" aria-label="මේ පිටුව English වලින් කියවන්න"><span lang="en"><span class="long">English</span><span class="short">EN</span></span></a><a class="lookup" href="terminology.html" data-lookup>වචනයක් හොයන්න</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">15</span> සීමාව හොයලා, හෙමින් කොටස හදමු</h1><p>කඩේ හෙමින් වෙනකම් load එක පියවරෙන් පියවර වැඩි කරන්න, පිරිලා තියෙන කොටස හොයන්න, එක දෙයක් විතරක් හදන්න, ඒ test එකම ආයෙත් කරන්න.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 78H590"/><path class="ln " pathLength="1" style="--i:0" d="M20 268 H130 V218 H240 V168 H350 V118 H440 L510 38"/><circle class="pop" fill="#FF7A5C" style="--i:9" cx="510" cy="38" r="17"/><rect class="pop soft" style="--i:3" x="48" y="236" width="54" height="14" rx="7"/><rect class="pop soft" style="--i:4" x="158" y="186" width="54" height="14" rx="7"/><rect class="pop soft" style="--i:5" x="268" y="136" width="54" height="14" rx="7"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>මේ පිටුවේ තියෙන දේ</summary><ol><li><a href="#සරල-අදහස">සරල අදහස</a></li><li><a href="#දිගටම-එන-අය">දිගටම එන අය</a></li><li><a href="#පියවරෙන්-පියවර-සීමාවට">පියවරෙන් පියවර සීමාවට</a></li><li><a href="#සාක්ෂි-හොයමු-පිරිලා-තියෙන්නේ-මොන-කොටසද">සාක්ෂි හොයමු: පිරිලා තියෙන්නේ මොන කොටසද?</a></li><li><a href="#සීමාව-ගණනය-කරමු">සීමාව ගණනය කරමු</a></li><li><a href="#එක-දෙයක්-විතරක්-හදමු">එක දෙයක් විතරක් හදමු</a></li><li><a href="#ටිකක්-ඉඩ-තියාගන්න">ටිකක් ඉඩ තියාගන්න</a></li><li><a href="#ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</a></li><li><a href="#watch-more">YouTube එකේ තව වීඩියෝ බලන්න</a></li><li><a href="#ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="සරල-අදහස">සරල අදහස</h2>
+<p>Lift එකක කී දෙනෙකුට යන්න පුළුවන්ද? ඔබ ඒක අනුමාන කරන්නේ නෑ. එක්කෙනා ගාණේ ඇතුළට අරගෙන, අනතුරු ඇඟවීමේ light එක දිහා බලාගෙන ඉන්නවා. සීමාව දැනගත්තාම තීරණයක් ගන්න පුළුවන්: අඩුවෙන් ගන්නවද, නැත්නම් මීට වඩා ශක්තිමත් lift එකක් හදනවද?</p>
+<p>මේ පාඩමේදී අපි තේ කඩේට ඒක කරනවා. ඊට පස්සේ කඩේ තව ශක්තිමත් කරනවා.</p>
+<h2 id="දිගටම-එන-අය">දිගටම එන අය</h2>
+<p><code>load.js</code> එකේදී, කඩේට ආයෙ ආයෙත් එන්නේ එකම users 60 දෙනා. කඩේ හෙමින් වුණාම එයාලා බලාගෙන ඉන්නවා, අලුත් visits පටන් ගන්නේ අඩුවෙන්. ඒ නිසා වැදගත්ම වෙලාවේදී බර අඩු වෙනවා.</p>
+<p>අන්තර්ජාලයේ එහෙම වෙන්නේ නෑ. කඩේ පිරිලා තිබුණත් අලුත් අය දිගටම එනවා. 4 වෙනි පාඩමේ මේකට කිව්වේ <strong>open workload</strong> කියලා. සීමාවක් හොයන්න ඕනේ මේ වගේ test එකක්. ඒක තියෙන්නේ <a href="../../practice/limit.js">limit.js</a> එකේ:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">scenarios</span>: {
+    <span class="hljs-attr">limit</span>: {
+      <span class="hljs-attr">executor</span>: <span class="hljs-string">"constant-arrival-rate"</span>,
+      <span class="hljs-attr">rate</span>: __ENV.<span class="hljs-property">VISITS</span> || <span class="hljs-number">10</span>, <span class="hljs-comment">// new visits per second, also when the shop is slow</span>
+      <span class="hljs-attr">duration</span>: <span class="hljs-string">"1m"</span>,
+      <span class="hljs-attr">preAllocatedVUs</span>: <span class="hljs-number">400</span>,     <span class="hljs-comment">// enough pretend users, ready before the start</span>
+    },
+  },
+  <span class="hljs-comment">// the thresholds follow here, one for every page</span>
+};
+</code></pre></div>
+<ul>
+<li><strong>Executor</strong> එකෙන් තීරණය කරන්නේ load එක හදන විදිහ. <code>constant-arrival-rate</code> එකෙන් හැම තත්පරේම අලුත් visits එකම ගාණක් පටන් ගන්නවා, කඩේ හෙමින් වුණත්.</li>
+<li><code>__ENV.VISITS</code> කියන්නේ, script එක පටන් ගද්දී ඔබ දෙන ඉලක්කම.</li>
+<li><code>preAllocatedVUs</code> කියන්නේ, පටන් ගන්න කලින් ලෑස්ති කරලා තියන virtual users ගාණ.</li>
+</ul>
+<h2 id="පියවරෙන්-පියවර-සීමාවට">පියවරෙන් පියවර සීමාවට</h2>
+<p><code>node shop.js</code> එකෙන් පරණ කඩේ අරින්න. ඊට පස්සේ test එක හතර පාරක් කරන්න:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">10</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">20</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">30</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">40</span> limit.js
+</code></pre></div>
+<p>හැම පාරකටම පස්සේ, k6 කියන දේයි කඩේ terminal එකේ තියෙන දේයි ලියාගන්න. අපේ ප්‍රතිඵල මේවා:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">තත්පරයට visits</th>
+<th scope="col">Search (p95)</th>
+<th scope="col">වැඩ කරන connections</th>
+<th scope="col">පෝලිම</th>
+<th scope="col">ප්‍රතිඵලය</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>254 ms</td>
+<td>10න් 2.9</td>
+<td>0</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>20</td>
+<td>254 ms</td>
+<td>10න් 5.8</td>
+<td>5</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>30</td>
+<td>334 ms</td>
+<td>10න් 8.6</td>
+<td>16</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>40</td>
+<td><strong>3,740 ms</strong></td>
+<td><strong>10න් 10</strong></td>
+<td><strong>294</strong></td>
+<td><strong>Fail</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>10 ඉඳන් 30 වෙනකම් ලොකු වෙනසක් නෑ. 30 ඉඳන් 40ට යද්දී, search එක එකපාරටම 11 ගුණයක් හෙමින් වෙනවා. සීමාව තියෙන්නේ මේ දෙක අතරේ.</p>
+<figure class="figure"><img src="assets/images/database-queue.gif" alt="Animation එකක්: තත්පරයට visits 30ක් එද්දී connections දහයට ඔරොත්තු දෙනවා. 40ක් එද්දී දහයම වැඩ, පෝලිම දික් වෙනවා. හැදුවාට පස්සේ, visits 40කට connections කිහිපයක් ඇති" width="844" height="457" loading="lazy" data-still="assets/images/database-queue-still.png"></figure>
+<aside class="callout"><p><strong>සටහන:</strong> Visits 40ක් එද්දී, k6 එකෙන් <code>Insufficient VUs, reached 400 active VUs</code> කියලත් කියනවා. Virtual users 400ම ඉන්නේ පෝලිමේ. ඒ නිසා k6 එකට හැම visit එකක්ම පටන් ගන්න බෑ. පටන් ගන්න බැරි වුණු ඒවා <code>dropped_iterations</code> කියලා ගණන් කරනවා. ඒක දැක්ක ගමන් users වැඩි කරන්න එපා. එයාලා ඔක්කොම බලාගෙන ඉන්නේ ඇයි කියලා මුලින්ම හොයන්න.</p></aside>
+<h2 id="සාක්ෂි-හොයමු-පිරිලා-තියෙන්නේ-මොන-කොටසද">සාක්ෂි හොයමු: පිරිලා තියෙන්නේ මොන කොටසද?</h2>
+<p><strong>1 වෙනි සාක්ෂිය: සමහර පිටු තාම වේගවත්.</strong> මේ ගණන්, තත්පරයට visits 40ක් ආපු test එකෙන්:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පිටුව</th>
+<th scope="col">Database එක ඕනෙද?</th>
+<th scope="col">p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>නෑ</td>
+<td>2 ms</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>ඔව්</td>
+<td>3,550 ms</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>ඔව්</td>
+<td>3,740 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2 වෙනි සාක්ෂිය: කඩේම monitoring එක.</strong></p>
+<div class="code"><pre><code class="language-console">12:35:01    109 requests/s   database: 10.0 of 10 busy   longest queue: 294
+</code></pre></div>
+<p><strong>3 වෙනි සාක්ෂිය: පරිගණකයට වැඩක් නෑ.</strong> හෙමින්ම විනාඩියේදී වත්, කඩේ පාවිච්චි කළේ එක processor core එකකින් 3%ක් විතරයි. ඒක මහන්සි වෙලා වැඩ කළා නෙවෙයි. බලාගෙන හිටියා.</p>
+<p>සාක්ෂි තුනෙන්ම කියන්නේ එකම දේ: bottleneck එක <strong>database connections</strong>. මීට වඩා වේගවත් පරිගණකයක් ගත්තා කියලා කිසිම වෙනසක් වෙන්නේ නෑ.</p>
+<h2 id="සීමාව-ගණනය-කරමු">සීමාව ගණනය කරමු</h2>
+<p>එක visit එකකට database එකේ කොච්චර වෙලාවක් ඕනෙද?</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">පිටුව</th>
+<th scope="col">Visit එකකට වාර</th>
+<th scope="col">වෙලාව</th>
+<th scope="col">එකතුව</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search</td>
+<td>1</td>
+<td>250 ms</td>
+<td>250 ms</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>1</td>
+<td>25 ms</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Cart</td>
+<td>10න් 3</td>
+<td>25 ms</td>
+<td>7.5 ms</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>10න් 1</td>
+<td>25 ms</td>
+<td>2.5 ms</td>
+</tr>
+<tr>
+<td><strong>එක visit එකක්</strong></td>
+<td></td>
+<td></td>
+<td><strong>285 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="formula">Connections 10 ÷ තත්පර 0.285 = තත්පරයකට visits 35ක්</p>
+<p>ඒක හරියටම 30ත් 40ත් අතර. ගණනයයි test එකයි එකඟ නම්, ඔබ ඔබේ system එක ඇත්තටම තේරුම් අරගෙන.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/find-the-limit.jpg" width="1280" height="720" aria-label="තේ කඩේ සීමාව"><source src="assets/videos/find-the-limit.mp4" type="video/mp4"><a href="assets/videos/find-the-limit.mp4">වීඩියෝව බලන්න</a></video><figcaption><strong>වීඩියෝව: තේ කඩේ සීමාව (විනාඩි 1 තත්පර 9)</strong><details><summary>වීඩියෝවේ කියන දේ කියවන්න</summary><p>තේ කඩේ database එකේ connections දහයක් තියෙනවා. ඒක cashiers ලා දහ දෙනෙක් වගේ. තත්පරයට visits 20ක් එද්දී, හය දෙනෙකුට විතර වැඩ. කාටවත් පෝලිමේ ඉන්න ඕනේ නෑ. Visits 30ක් එද්දී, නව දෙනෙකුට විතර වැඩ. කෙටි පෝලිමක් ඇවිත් යනවා. Visits 40ක් එද්දී දහ දෙනාටම වැඩ. වැඩ ඉවර වෙනවාට වඩා ඉක්මනට අලුත් වැඩ එනවා. පෝලිම දිගටම දික් වෙනවා. පාට බලන්න. තැඹිලි පාට වැඩ තමයි search එක. ඒකට අනිත් ඒවාට වඩා දහ ගුණයක් වෙලා යනවා. ඒ නිසා අපි search එක විතරක් හදනවා. Database එකට index එකක් දානවා. එතකොට පෝලිම නැති වෙනවා. Visits 40යි, cashiers ලා දහ දෙනයි, ඒවා වෙනස් වුණේ නෑ. ඒත් දැන් වැඩ තියෙන්නේ දෙතුන් දෙනෙකුට විතරයි. වැඩියෙන්ම වෙලා යන වැඩේ හොයන්න, ඒක කෙටි කරන්න, ඒ test එකම ආයෙත් කරන්න.</p></details></figcaption></figure>
+<h2 id="එක-දෙයක්-විතරක්-හදමු">එක දෙයක් විතරක් හදමු</h2>
+<p>ඒ ගණන් ආයෙත් බලන්න. 285 ms වලින් 250ක්ම යන්නේ search එකට. අනිත් පිටු ඔක්කොම එකතු කළත් හරිම ටිකයි. ඒ නිසා මුලින්ම search එක හදමු.</p>
+<p>ඒක හෙමින් ඇයි? හැම search එකකටම database එක මුළු table එකම කියවනවා. හරියට පොතක වචනයක් හොයන්න හැම පිටුවක්ම කියවනවා වගේ. බලන්න ඕනේ කොහෙද කියලා <strong>index</strong> එකකින් database එකට කියනවා. කඩේ නවත්වලා, හදපු version එක අරින්න:</p>
+<div class="code"><pre><code class="language-powershell">node shop.js <span class="hljs-literal">--index</span>
+</code></pre></div>
+<p>දැන් <strong>හරියටම ඒ test එකම</strong> ආයෙත් කරන්න. මුලින්ම visits 40ක් එක්ක, ඊට පස්සේ 100ක් එක්ක:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Visits 40, කලින්</th>
+<th scope="col">Visits 40, පස්සේ</th>
+<th scope="col">Visits 100, පස්සේ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search (p95)</td>
+<td>3,740 ms</td>
+<td><strong>28 ms</strong></td>
+<td>30 ms</td>
+</tr>
+<tr>
+<td>Product (p95)</td>
+<td>3,550 ms</td>
+<td><strong>28 ms</strong></td>
+<td>29 ms</td>
+</tr>
+<tr>
+<td>වැඩ කරන connections</td>
+<td>10න් 10</td>
+<td>10න් 2.5</td>
+<td>10න් 6.1</td>
+</tr>
+<tr>
+<td>දිගම පෝලිම</td>
+<td>294</td>
+<td>0</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure"><a href="assets/images/limit-before-after.png" title="පින්තූරය ලොකුවට බලන්න"><img src="assets/images/limit-before-after.png" alt="මැනපු chart එකක්: හදන්න කලින්, තත්පරයට visits 30ට වඩා වැඩි වුණාම search එක හරිම හෙමින් වෙනවා. හැදුවාට පස්සේ, visits 100ක් එද්දීත් ඒක වේගවත්" width="1300" height="598" loading="lazy"></a></figure>
+<p>Product පිටුව දැක්කද? ඒකේ කවුරුත් මුකුත් වෙනස් කළේ නෑ. ඒත් ඒක 100 ගුණයකටත් වඩා වේගවත් වුණා. කලින් ඒකට, හෙමින් searches ඉවර වෙනකම් පෝලිමේ ඉන්න වුණා.</p>
+<p>දැන් එක visit එකකට database එකේ ඕනේ 60 ms විතරයි. ඒ නිසා අලුත් සීමාව 10 ÷ 0.06, ඒ කියන්නේ <strong>තත්පරයකට visits 165ක්</strong> විතර.</p>
+<aside class="callout"><p><strong>උපදෙස:</strong> හෙමින් search එක එහෙමම තියාගෙන, connections 20ක් දැම්මොත්? සීමාව දෙගුණ වෙලා 70ක් විතර වෙනවා. ඒත් එතකොට ඇත්තම database එකකට, බර වැඩ දෙගුණයක් එකවර කරන්න වෙනවා. මුලින්ම, කාටවත් වැඩක් නැති වැඩ අයින් කරන්න. ඊට පස්සේ capacity එක වැඩි කරන්න.</p></aside>
+<h2 id="ටිකක්-ඉඩ-තියාගන්න">ටිකක් ඉඩ තියාගන්න</h2>
+<p>සීමාවටම වැඩ කරන්න සැලසුම් කරන්න එපා. තත්පරයට visits 30ක් එද්දීත් connections වලින් 86%කට වැඩ, පොඩි පෝලිමකුත් හැදිලා. හොඳ team එකක් හැම වෙලේම ටිකක් ඉඩ ඉතුරු කරනවා. ඒකට කියන්නේ <strong>headroom</strong> කියලා. පරණ කඩේට නම්, තත්පරයකට visits 25ක් හොඳ උපරිමයක්.</p>
+<h2 id="ඇත්තටම-වුණු-සිද්ධියක්">ඇත්තටම වුණු සිද්ධියක්</h2>
+<section class="incident good" aria-labelledby="හොඳ-උදාහරණයක්-govuk-එකේ-emails-test-කරපු-හැටි-2018"><div class="when"><b>2018</b><span>සාර්ථකයි</span></div><div class="what"><h3 id="හොඳ-උදාහරණයක්-govuk-එකේ-emails-test-කරපු-හැටි-2018">GOV.UK එකේ emails test කරපු හැටි</h3><p class="fact "><b>එයාලා කරපු දේ</b> GOV.UK කියන්නේ බ්‍රිතාන්‍ය රජයේ වෙබ් අඩවිය. ඒකේ email team එකට, අලුත් system එකකින් පැයකට emails මිලියන 1ක් යවන්න ඕනේ වුණා. ඒ නිසා මුලින්ම test කළා. එක email එකකට 100 ms යයි කියලා තමයි එයාලා හිතුවේ. ඒත් load test එකෙන් පෙනුණේ 250 ms යනවා කියලා. Workers ලා 30ක් එක්ක තත්පරයට යවන්න පුළුවන් වුණේ emails 120ක් විතරයි. ඒ කියන්නේ පැයකට 432,000යි.</p><p class="fact "><b>එයාලට ලැබුණු දේ</b> Database එකේ හෙමින් වැඩ වගේ කොටස් එකින් එක හැදුවා. Workers ලා ගාණ 30 ඉඳන් 90ට වැඩි කළා. එතකොට පැයකට emails මිලියන 1.3ක් යවන්න පුළුවන් වුණා. පැයක් දිගට test කරලා, ඒක ඇත්තටම වැඩද කියලත් බැලුවා.</p><p class="fact lesson"><b>ඉගෙන ගන්න දේ</b> මේ ගණනය අපේ තේ කඩේ එකමයි: workers 30 ÷ තත්පර 0.25 = තත්පරයට 120ක්. එක පියවරකට යන වෙලාව අනුමාන කරන්න එපා. මනින්න.</p><p class="fact source"><b>මූලාශ්‍රය</b> <a href="https://technology.blog.gov.uk/2018/05/16/how-we-load-tested-our-email-notification-system-when-moving-to-gov-uk-notify/" target="_blank" rel="noopener">GOV.UK තාක්ෂණ blog එක</a> (ඉංග්‍රීසි)</p></div></section>
+
+<h2 id="watch-more">YouTube එකේ තව වීඩියෝ බලන්න</h2><a class="more" href="https://www.youtube.com/watch?v=Qly25AWC_5c" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/Qly25AWC_5c/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Learn k6 Series - E7 - Scenarios and  Executors</b><span class="m">QAInsights, විනාඩි 17. k6 එකෙන් load එක හදන්න පුළුවන් විදිහ කිහිපය (ඉංග්‍රීසි).</span></span></a><section class="quiz"><h2 id="ඔබම-පරීක්ෂා-කරලා-බලන්න">ඔබම පරීක්ෂා කරලා බලන්න</h2><ol>
+<li>System එකක database connections 5ක් තියෙනවා. එක visit එකකට database එකේ තත්පර 0.1ක් ඕනේ. සීමාව කීයද?</li>
+<li>හැදුවේ search එක විතරයි. Product පිටුවත් වේගවත් වුණේ ඇයි?</li>
+<li>සීමාව හොයන්න, ස්ථිර users ගාණක් වෙනුවට <code>constant-arrival-rate</code> ඕනේ ඇයි?</li>
+</ol><details>
+<summary>උත්තර බලන්න</summary>
+<ol>
+<li>5 ÷ 0.1 = තත්පරයකට visits 50ක්.</li>
+<li>දෙකම පාවිච්චි කරන්නේ එකම connections 10යි. කලින් product පිටුවට, හෙමින් searches ඉවර වෙනකම් පෝලිමේ ඉන්න වුණා.</li>
+<li>Users ගාණ ස්ථිර නම්, system එක හෙමින් වෙද්දී එයාලා බලාගෙන ඉන්නවා, බර අඩු වෙනවා. <code>constant-arrival-rate</code> එකෙන් අලුත් visits දිගටම එනවා, ඇත්තම අන්තර්ජාලයේ වගේ.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="පෙර පාඩම සහ ඊළඟ පාඩම"><a href="14-read-the-results.html">පෙර පාඩම<b>ප්‍රතිඵල කියවන හැටි</b></a><a class="nx" href="16-run-automatically.html">ඊළඟ පාඩම<b>Tests තනියෙන්ම run වෙන්න හදමු</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -35,5 +35,40 @@
   {"c":"What if we double the web servers? Nothing changes. The database is still the limit."},
   {"c":"Now we fix the database, so that it can handle 400 requests per second.","s":"Now we fix the database, so that it can handle four hundred requests per second."},
   {"c":"The total rises to 300, and now the app servers are the new bottleneck.","s":"The total rises to three hundred, and now the app servers are the new bottleneck."},
-  {"c":"That is why testing is a cycle. Find the narrowest part, fix it, and test again."}]}
+  {"c":"That is why testing is a cycle. Find the narrowest part, fix it, and test again."}]},
+ {"id":"one-script-many-users","title":"One script, many users","beats":[
+  {"c":"A k6 script is a small list of things to do. Open the home page, wait one second, and start again.","s":"A K six script is a small list of things to do. Open the home page, wait one second, and start again."},
+  {"c":"k6 gives this list to one virtual user, who repeats it again and again. One round is called an iteration.","s":"K six gives this list to one virtual user, who repeats it again and again. One round is called an iteration."},
+  {"c":"For every request, k6 starts a stopwatch. It stops when the whole answer has arrived.","s":"For every request, K six starts a stopwatch. It stops when the whole answer has arrived."},
+  {"c":"Now we ask for five users. We do not write more code. Everyone gets the same list."},
+  {"c":"Five users send about five requests per second, because each of them waits a second after every visit."},
+  {"c":"Without that second of waiting, one user alone sent 12,000 requests in ten seconds. That is a robot, not a customer.","s":"Without that second of waiting, one user alone sent twelve thousand requests in ten seconds. That is a robot, not a customer."},
+  {"c":"At the end, k6 sorts all the stopwatch times, and shows you the median, p95 and the errors.","s":"At the end, K six sorts all the stopwatch times, and shows you the median, P ninety five, and the errors."}]},
+ {"id":"fast-but-wrong","title":"Fast, but wrong","beats":[
+  {"c":"This page of the tea shop needs 27 milliseconds.","s":"This page of the tea shop needs twenty seven milliseconds."},
+  {"c":"Last night, somebody installed a new version. Now the same page needs only 1 millisecond. Good news?","s":"Last night, somebody installed a new version. Now the same page needs only one millisecond. Good news?"},
+  {"c":"The status code is 200. That means: everything is OK.","s":"The status code is two hundred. That means, everything is okay."},
+  {"c":"But look at the page itself. There is no tea, and no price. Only an error message."},
+  {"c":"The wrong page is so fast because the shop does not ask its database any more."},
+  {"c":"A check reads the words on the page. Is the name of the tea there? No. The check fails."},
+  {"c":"A threshold then says it clearly. Every check must pass, so this test has failed."},
+  {"c":"So always check two things: the status code, and the words on the page."}]},
+ {"id":"how-many-users","title":"How many virtual users do I need?","beats":[
+  {"c":"The tea shop expects 15 visits per second. How many virtual users do we need?","s":"The tea shop expects fifteen visits per second. How many virtual users do we need?"},
+  {"c":"Start with a small example. Every second, two people walk into a shop."},
+  {"c":"Each of them stays for four seconds, and then leaves."},
+  {"c":"Count the people inside. Soon there are always eight: two per second, times four seconds."},
+  {"c":"This is Little's Law, and it works for the tea shop too. 15 visits per second, times 4 seconds, is 60 users.","s":"This is Little's Law, and it works for the tea shop too. Fifteen visits per second, times four seconds, is sixty users."},
+  {"c":"In the test, the users join little by little. This is the ramp-up."},
+  {"c":"Then 60 users stay for two minutes. This is the time when you measure.","s":"Then sixty users stay for two minutes. This is the time when you measure."},
+  {"c":"At the end, they leave again, and k6 tells you: passed or failed.","s":"At the end, they leave again, and K six tells you, passed or failed."}]},
+ {"id":"find-the-limit","title":"The limit of the tea shop","beats":[
+  {"c":"The database of the tea shop has ten connections. Think of ten cashiers."},
+  {"c":"With 20 visits per second, about six cashiers are busy. Nobody has to wait.","s":"With twenty visits per second, about six cashiers are busy. Nobody has to wait."},
+  {"c":"With 30, almost nine are busy. A short queue comes and goes.","s":"With thirty, almost nine are busy. A short queue comes and goes."},
+  {"c":"With 40, all ten are busy, and new work arrives faster than the old work is finished. The queue only grows.","s":"With forty, all ten are busy, and new work arrives faster than the old work is finished. The queue only grows."},
+  {"c":"Look at the colours. The orange work is the search, and it takes ten times longer than everything else."},
+  {"c":"So we repair only the search. We give the database an index, and the queue disappears."},
+  {"c":"Still 40 visits per second, and the same ten cashiers. Now only two or three are busy.","s":"Still forty visits per second, and the same ten cashiers. Now only two or three are busy."},
+  {"c":"Find the work that takes the most time, make it shorter, and run the same test again."}]}
 ]

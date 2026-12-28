@@ -159,3 +159,156 @@ for i in list(range(5,300,6))+[299]:
     axs[1].set_xlabel("Users at the same time"); fig.suptitle(f"{N[i]} users:  {X_[i]:.0f} requests per second,  {R_[i]:,.0f} ms response time",x=.1,ha="left",weight="bold",fontsize=13)
     F.append(frame(fig)); plt.close(fig)
 gif(F,"knee-curve.gif",120)
+
+# ---- Part 2 ----
+part("2. First Tests with k6")
+
+def people(ax,x,y,n,on,c,r=.105,gap=.29,row=5):
+    """n little people in rows of five. The first "on" people are coloured, the others are grey."""
+    for i in range(n):
+        px,py,col=x+(i%row)*gap,y-(i//row)*.62,c if i<on else "#D3DAD7"
+        ax.add_patch(Circle((px,py),r,fc=col,ec="none")); ax.add_patch(FancyBboxPatch((px-r*1.1,py-r*3.1),r*2.2,r*1.75,boxstyle=f"round,pad=0,rounding_size={r*.8}",fc=col,ec="none"))
+
+# 13 k6 and the practice shop
+fig,ax=plt.subplots(figsize=(11,4.5)); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,11); ax.set_ylim(0,4.5)
+ax.add_patch(FancyBboxPatch((.1,.1),10.8,4.3,boxstyle="round,pad=0,rounding_size=.18",fc="#EEF2F0",ec=GRID,lw=2)); ax.text(.4,4.0,"Your own computer",weight="bold",fontsize=13,color=MUTE)
+for x,w,c,a,b in((.4,2.9,BLUE,"k6","Terminal 2:  k6 run load.js"),(5.1,2.3,GREEN,"Practice shop","Terminal 1:  node shop.js"),(8.4,2.2,ORANGE,"Database","only pretend")):
+    ax.add_patch(FancyBboxPatch((x,1.0),w,2.6,boxstyle="round,pad=0,rounding_size=.12",fc="white",ec=c,lw=2.5)); box(ax,x,2.95,w,.65,c,a,13.5); ax.text(x+w/2,.62,b,ha="center",va="center",fontsize=10.5,color=MUTE)
+people(ax,.86,2.62,10,10,BLUE,gap=.49); ax.text(1.85,1.22,"many pretend users",ha="center",va="center",fontsize=10.5)
+for i,l in enumerate(("Home","Search","Product","Cart","Pay")): ax.text(6.25,2.68-i*.35,l,ha="center",va="center",fontsize=11.5)
+for i in range(10): ax.add_patch(plt.Rectangle((8.62+(i%5)*.37,2.35-(i//5)*.42),.28,.3,fc=ORANGE if i<4 else "white",ec=ORANGE,lw=1.5))
+ax.text(9.5,1.5,"10 connections:\n4 busy, 6 free",ha="center",va="center",fontsize=10.5)
+arrow(ax,(3.4,2.75),(5.0,2.75),BLUE,lw=2.6); ax.text(4.2,2.93,"requests",ha="center",color=BLUE,weight="bold",fontsize=11); arrow(ax,(5.0,2.3),(3.4,2.3),GREEN,lw=2.6); ax.text(4.2,1.98,"answers",ha="center",color=GREEN,weight="bold",fontsize=11)
+ax.text(4.2,1.38,"k6 measures\nthis time",ha="center",va="center",fontsize=11,weight="bold"); arrow(ax,(7.5,2.55),(8.3,2.55),MUTE,lw=2.2); arrow(ax,(8.3,2.2),(7.5,2.2),MUTE,lw=2.2)
+save(fig,"k6-and-shop.png")
+
+# 14 the three parts of a script
+fig,ax=plt.subplots(figsize=(11,4.7)); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,11); ax.set_ylim(0,4.7)
+for y,h,c,n,a,b,code in((3.65,.95,BLUE,"1","What do I need?","Tools for requests and pauses",["import http from \"k6/http\";","import { sleep } from \"k6\";"]),
+    (2.0,1.5,ORANGE,"2","How much?","1 user, for 10 seconds",["export const options = {","  vus: 1,","  duration: \"10s\",","};"]),
+    (.15,1.7,GREEN,"3","What should each user do?","Open the page, wait, start again",["export default function () {","  http.get(\"http://localhost:3000/\");","  sleep(1);","}"])):
+    ax.add_patch(FancyBboxPatch((.1,y),5.9,h,boxstyle="round,pad=0,rounding_size=.1",fc="white",ec=c,lw=2.5)); step_=h/(len(code)+.35)
+    for i,l in enumerate(code): ax.text(.35,y+h-(i+.68)*step_,l,va="center",fontsize=12,family="Consolas")
+    m=y+h/2; ax.plot([6.1,6.75],[m,m],color=c,lw=2.5); ax.add_patch(Circle((7.05,m),.3,fc=c,ec="none")); ax.text(7.05,m-.02,n,ha="center",va="center",color="white",weight="bold",fontsize=14)
+    ax.text(7.55,m+.17,a,va="center",weight="bold",fontsize=13.5,color=c); ax.text(7.55,m-.2,b,va="center",fontsize=11.5)
+save(fig,"script-parts.png")
+
+# 15 fast but wrong: median times of the product page, measured with smoke.js
+fig,ax=plt.subplots(figsize=(10,2.9)); fig.subplots_adjust(.02,.06,.98,.84); ax.axis("off"); ax.set_xlim(0,42); ax.set_ylim(0,2)
+for y,v,c,a,b in((1.12,27.0,GREEN,"The right page: status 200","Shows \"Ginger Tea 100 g\""),(.12,1.1,RED,"The wrong page: status 200","Shows \"Something went wrong\"")):
+    ax.add_patch(plt.Rectangle((11.2,y),v,.62,fc=c)); ax.text(10.9,y+.43,a,ha="right",va="center",weight="bold",fontsize=11.5,color=c); ax.text(10.9,y+.13,b,ha="right",va="center",fontsize=10.5); ax.text(11.2+v+.4,y+.31,f"{v:.0f} ms",va="center",weight="bold",fontsize=14,color=c)
+ax.set_title("The error page is faster than the real page",loc="left",pad=12); save(fig,"fast-but-wrong.png")
+
+# 16 one visit
+fig,ax=plt.subplots(figsize=(11.5,3.5)); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,11.5); ax.set_ylim(0,3.5)
+for i,(l,n,c) in enumerate((("Home",10,BLUE),("Search",10,BLUE),("Product",10,BLUE),("Cart",3,ORANGE),("Pay",1,GREEN))):
+    x=.15+i*2.32; ax.add_patch(FancyBboxPatch((x,.75),1.75,2.55,boxstyle="round,pad=0,rounding_size=.12",fc="white",ec=c,lw=2.2)); box(ax,x,2.65,1.75,.65,c,l,13)
+    people(ax,x+.3,2.27,10,n,c); ax.text(x+.875,.98,f"{n} of 10",ha="center",va="center",weight="bold",fontsize=12.5,color=c)
+    if i<4: arrow(ax,(x+1.8,2.0),(x+2.27,2.0),INK,lw=2.2); ax.text(x+2.035,1.62,"pause",ha="center",va="center",fontsize=10,color=MUTE)
+ax.text(5.75,.32,"Example: of 10 visitors, 3 put something in the cart, and 1 pays",ha="center",va="center",fontsize=12); save(fig,"visitor-journey.png")
+
+def series(ax,x,y,c,l=None,lw=2.6): ax.plot(x,y,color=c,lw=lw,label=l)
+def goal(ax,y,t,x,c=INK,va="bottom"): ax.axhline(y,color=c,lw=1.6,ls=(0,(5,4)),zorder=3); ax.text(x,y+(8 if va=="bottom" else -14),t,color=c,fontsize=10.5,va=va,weight="bold")
+
+# 17 the load test, measured with load.js in steps of 5 seconds
+users=[8,18,28,38,48,58]+[60]*25+[41,13]
+search=[253,253,253,253,254,262,255,253,254,253,270,253,253,254,253,253,253,255,254,254]+[253]*13
+product=[28,28,28,29,28,28,63,29,28,28,29,28,28,29,28,29,29,28,30,28,28,28,28,28,28,28,28,28,28,29,28,27,28]
+x=np.arange(len(users))*5+2.5
+fig,(a,b)=plt.subplots(2,1,figsize=(10,5.4),sharex=True); fig.subplots_adjust(.085,.1,.98,.93,hspace=.3)
+for ax in(a,b):
+    ax.grid(color=GRID)
+    for x0,x1,c in((0,30,ORANGE),(30,150,GREEN),(150,165,ORANGE)): ax.axvspan(x0,x1,color=c,alpha=.08,lw=0)
+a.fill_between(x,users,color=BLUE,alpha=.18); series(a,x,users,BLUE,lw=3); a.set_ylim(0,84); a.set_title("Virtual users",loc="left")
+for x0,l,c in((15,"ramp-up",ORANGE),(90,"steady: measure here",GREEN),(157.5,"ramp-\ndown",ORANGE)): a.text(x0,80,l,ha="center",va="top",color=c,weight="bold",fontsize=10.5)
+series(b,x,search,RED); series(b,x,product,BLUE); goal(b,500,"Goal for search: 500 ms",1,RED); goal(b,200,"Goal for product pages: 200 ms",1,BLUE,"top")
+b.text(163,268,"Search",ha="right",color=RED,weight="bold"); b.text(163,44,"Product",ha="right",color=BLUE,weight="bold"); b.set_ylim(0,600); b.set_xlim(0,165)
+b.set_title("Response time in ms (95% of answers were at least this fast)",loc="left"); b.set_xlabel("Seconds since the start of the test"); save(fig,"load-test-run.png")
+
+# 18 stress and spike, measured with load.js and other stages
+S=(("Stress: 60, then 120, then 180 users",[12,27,42,56,60,60,60,60,60,60,60,60,71,86,101,116]+[120]*8+[131,146,161,176]+[180]*9+[134,35],
+    [253,253,253,254,253,253,254,253,253,253,253,254,253,270,258,380,409,498,472,377,353,336,460,378,390,487,889,986,1014,1018,1070,1060,1136,983,968,1150,892,264,252]),
+   ("Spike: suddenly 200 users",[4,9,14,19,163]+[200]*9+[108]+[20]*7,[253,253,253,253,557,1651,1454,1378,1432,1309,1497,1112,1258,1141,610,253,253,252,253,253,253,253]))
+fig,axs=plt.subplots(2,2,figsize=(11.5,5.6),sharex="col"); fig.subplots_adjust(.065,.1,.985,.92,.13,.3)
+for j,(t,u,p) in enumerate(S):
+    x=np.arange(len(u))*5+2.5; a,b=axs[0,j],axs[1,j]
+    a.fill_between(x,u,color=BLUE,alpha=.18); series(a,x,u,BLUE,lw=3); a.set_title(t,loc="left"); a.set_ylim(0,230); a.set_xlim(0,x[-1]+2.5); a.grid(color=GRID); b.grid(color=GRID)
+    b.fill_between(x,500,p,where=np.array(p)>500,interpolate=True,color=RED,alpha=.2); series(b,x,p,RED); b.set_ylim(0,1900); b.axhline(500,color=INK,lw=1.5,ls=(0,(5,4))); b.set_xlabel("Seconds")
+axs[0,0].set_ylabel("Virtual users"); axs[1,0].set_ylabel("Search, p95 in ms"); axs[1,0].text(3,540,"Goal: 500 ms",weight="bold",fontsize=10.5); axs[1,1].text(76,900,"The rush is over:\nfast again",color=GREEN,weight="bold",fontsize=11)
+save(fig,"stress-and-spike.png")
+
+# 19 where to look in the summary. The text is the real output of load.js, without the lines that are not needed here
+T_=["  █ THRESHOLDS","    http_req_duration{name:Product}","    ✓ 'p(95)<200' p(95)=28.45ms","    http_req_duration{name:Search}","    ✓ 'p(95)<500' p(95)=253.43ms","    http_req_failed","    ✓ 'rate<0.01' rate=0.00%","","  █ TOTAL RESULTS","    checks_failed......: 0.00%   0 out of 7770","",
+"    http_req_duration........: avg=94.35ms  med=26.57ms  max=380.23ms p(95)=253.16ms","      { name:Product }.......: avg=26.94ms  med=26.47ms  max=101.96ms p(95)=28.45ms","      { name:Search }........: avg=251.85ms med=251.44ms max=298.35ms p(95)=253.43ms","    http_req_failed..........: 0.00%  0 out of 7770","    http_reqs................: 7770   47.390139/s","",
+"    iterations...............: 2278   13.893789/s","    vus_max..................: 60     min=60        max=60"]
+fig,ax=plt.subplots(figsize=(11,6.6)); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,100); ax.set_ylim(len(T_)+.4,-.9)
+ax.add_patch(FancyBboxPatch((7,-.7),92,len(T_)+.9,boxstyle="round,pad=0,rounding_size=.9",fc="white",ec=GRID,lw=2,mutation_aspect=.22))
+for rows,c,n in(((0,6),GREEN,"3"),((9,9),RED,"2"),((11,11),ORANGE,"4"),((12,13),"#7B4BA0","5"),((14,14),RED,"2"),((17,18),BLUE,"1")):
+    ax.add_patch(plt.Rectangle((8,rows[0]-.46),90,rows[1]-rows[0]+.92,fc=c,alpha=.13,ec="none")); m=sum(rows)/2; ax.plot([5.2,8],[m,m],color=c,lw=2.5); ax.plot(3.4,m,"o",color=c,ms=27); ax.text(3.4,m+.02,n,ha="center",va="center",color="white",weight="bold",fontsize=14)
+for i,l in enumerate(T_): ax.text(8.6,i,l,va="center",fontsize=11.6,family=["Consolas","Segoe UI Symbol"])
+save(fig,"read-the-summary.png")
+
+# 20 an average hides a short peak: simulated with the shape of the GitLab story, 300 per second on average and 3 times as much in the peak
+r=np.random.default_rng(4); t=np.arange(0,180); per=248+496*np.exp(-((t%60)-5.5)**2/(2*2.5**2))+r.normal(0,9,180)
+print("average per minute",per.reshape(3,60).mean(axis=1).round(0),"highest",per.max().round(0))
+fig,ax=plt.subplots(figsize=(10,4.3)); fig.subplots_adjust(.085,.13,.98,.9); ax.grid(color=GRID); ax.fill_between(t,500,per,where=per>500,interpolate=True,color=RED,alpha=.35); series(ax,t,per,BLUE,lw=2.2)
+ax.plot([0,180],[300,300],color=ORANGE,lw=3.5); ax.axhline(500,color=RED,lw=1.6,ls=(0,(5,4))); ax.text(178,312,"Average per minute: 300",ha="right",color=ORANGE,weight="bold"); ax.text(178,512,"The system can take 500",ha="right",color=RED,weight="bold")
+ax.text(16,690,"Every second: up to 750,\nand some users get an error",color=BLUE,weight="bold"); ax.set_xlim(0,180); ax.set_ylim(0,820); ax.set_xticks([0,60,120,180]); ax.set_xticklabels(["0:00","1:00","2:00","3:00"])
+ax.set_xlabel("Minutes"); ax.set_ylabel("New connections per second"); ax.set_title("The same traffic, seen in two ways (simulated)",loc="left"); save(fig,"average-hides-peak.png")
+
+# 21 the limit before and after the repair, measured with limit.js
+fig,ax=plt.subplots(figsize=(10,4.6)); fig.subplots_adjust(.085,.13,.98,.9); ax.grid(color=GRID)
+B=([10,20,30,40],[254,254,334,3740]); A=([10,20,30,40,60,100],[28,29,28,28,28,30])
+ax.axvspan(35,104,color=RED,alpha=.06,lw=0); ax.axvline(35,color=RED,lw=1.6,ls=(0,(5,4))); ax.annotate("Calculated limit of\nthe old shop: 35",xy=(35.3,1700),xytext=(41.5,1700),color=RED,va="center",weight="bold",arrowprops=dict(arrowstyle="-|>",color=RED,lw=1.8))
+ax.plot(*B,"o-",color=RED,lw=3,ms=9); ax.plot(*A,"o-",color=GREEN,lw=3,ms=9); ax.axhline(500,color=INK,lw=1.5,ls=(0,(5,4))); ax.text(103,540,"Goal: 500 ms",ha="right",weight="bold",fontsize=10.5)
+ax.text(41.5,3740,"40 visits: 3,740 ms",color=RED,va="center",weight="bold"); ax.text(30,620,"334 ms",color=RED,ha="right",weight="bold",fontsize=10.5); ax.text(100,150,"100 visits: 30 ms",color=GREEN,ha="right",weight="bold")
+ax.text(9,1050,"Before the repair",color=RED,weight="bold",fontsize=12); ax.text(70,150,"After",color=GREEN,ha="center",weight="bold",fontsize=12)
+ax.set_xlim(5,104); ax.set_ylim(-60,4050); ax.set_xticks([10,20,30,40,60,80,100]); ax.set_xlabel("New visits per second"); ax.set_ylabel("Search, p95 in ms"); ax.set_title("The same test, before and after one repair",loc="left"); save(fig,"limit-before-after.png")
+
+# 22 the queue in front of the database: simulated with the rules of shop.js and visitor.js
+def database(rate,search,seed,T=20.):
+    """Returns busy connections (0 free, 1 short question, 2 search) and queue length, four times per second."""
+    import heapq
+    r=np.random.default_rng(seed); ask=[]
+    for t in np.arange(0,T,1/rate):
+        t+=r.uniform(.5,1.5); ask.append((t,search,2)); t+=search+r.uniform(.5,1.5); ask.append((t,.025,1))
+        if r.random()<.3: t+=r.uniform(.5,1.5); ask.append((t,.025,1))
+    free=[(0.,i) for i in range(10)]; heapq.heapify(free); work=[]
+    for t,d,k in sorted(ask): f,i=heapq.heappop(free); s=max(f,t); heapq.heappush(free,(s+d,i)); work.append((t,s,s+d,i,k))
+    ts=np.arange(2.5,T,.25); busy=np.zeros((len(ts),10),int); q=[]
+    for n,t in enumerate(ts):
+        q.append(sum(a<=t<s for a,s,_,_,_ in work))
+        for a,s,e,i,k in work:
+            if s<=t<e: busy[n,i]=k
+    return ts-2.5,busy,q
+R_=(("30 visits per second",GREEN,database(30,.25,2)),("40 visits per second",RED,database(40,.25,2)),("40 visits per second, after the repair",GREEN,database(40,.025,2)))
+print("database queue at the end",[q[-1] for _,_,(_,_,q) in R_],"longest",[max(q) for _,_,(_,_,q) in R_]); F=[]
+for n in range(0,len(R_[0][2][0])):
+    fig,ax=plt.subplots(figsize=(9.6,5.2),dpi=88); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,9.6); ax.set_ylim(0,5.2)
+    for j,(l,c,(ts,busy,q)) in enumerate(R_):
+        y=3.75-j*1.65; ax.text(.15,y+1.02,l,weight="bold",fontsize=12.5,color=c); ax.text(9.45,y+1.02,f"waiting: {q[n]}",weight="bold",fontsize=12.5,color=c if q[n] else MUTE,ha="right")
+        for i in range(10): ax.add_patch(plt.Rectangle((6.0+(i%5)*.7,y+.45-(i//5)*.45),.6,.37,fc={0:"white",1:BLUE,2:ORANGE}[busy[n,i]],ec=MUTE,lw=1.2))
+        w=min(q[n],54); ax.scatter(5.6-(np.arange(w)//3)*.27,y+.62-(np.arange(w)%3)*.29,s=62,color=c,lw=0)
+        if q[n]>54: ax.text(.12,y+.33,f"+{q[n]-54}",color=c,weight="bold",fontsize=11,va="center")
+        if q[n]==0: ax.text(5.5,y+.33,"no queue",color=MUTE,ha="right",va="center")
+    ax.text(.15,.06,f"{ts[n]:4.1f} seconds (simulated)",fontsize=11,color=MUTE)
+    for x,c,l in((3.9,ORANGE,"search"),(5.1,BLUE,"short question"),(7.05,"white","free connection")): ax.add_patch(plt.Rectangle((x,.05),.24,.2,fc=c,ec=MUTE,lw=1)); ax.text(x+.33,.06,l,fontsize=11,color=MUTE)
+    F.append(frame(fig)); plt.close(fig)
+gif(F,"database-queue.gif",170)
+
+# 23 the automatic test
+fig,ax=plt.subplots(figsize=(11.5,3.9)); fig.subplots_adjust(.01,.01,.99,.99); ax.axis("off"); ax.set_xlim(0,11.5); ax.set_ylim(0,3.9)
+for x,c,a,b in((.15,BLUE,"1. A change","You save a new\nversion on GitHub"),(3.05,BLUE,"2. A fresh computer","GitHub starts it, and\nopens the tea shop"),(5.95,BLUE,"3. The smoke test","k6 checks the most\nimportant pages")):
+    ax.add_patch(FancyBboxPatch((x,1.15),2.4,1.7,boxstyle="round,pad=0,rounding_size=.12",fc="white",ec=c,lw=2.3)); box(ax,x,2.22,2.4,.63,c,a,12); ax.text(x+1.2,1.68,b,ha="center",va="center",fontsize=11)
+for x in(2.6,5.5): arrow(ax,(x,2.0),(x+.4,2.0),INK,lw=2.4)
+for y,c,a,b in((2.45,GREEN,"Exit code 0","Continue"),(.35,RED,"Exit code 99","Stop and repair")):
+    ax.add_patch(FancyBboxPatch((9.1,y),2.25,1.1,boxstyle="round,pad=0,rounding_size=.12",fc=c,ec="none")); ax.text(10.22,y+.74,a,ha="center",va="center",color="white",weight="bold",fontsize=12.5); ax.text(10.22,y+.34,b,ha="center",va="center",color="white",fontsize=11.5)
+arrow(ax,(8.4,2.2),(9.05,2.95),GREEN,lw=2.6); arrow(ax,(8.4,1.8),(9.05,1.0),RED,lw=2.6); arrow(ax,(9.05,.55),(1.35,1.1),RED,-.12,2.4); ax.text(4.9,.72,"repair it, and try again",ha="center",color=RED,weight="bold",fontsize=11.5)
+save(fig,"automatic-test.png")
+
+# 24 many small steps: every release is 5% slower
+n=np.arange(11); v=200*1.05**n; fig,ax=plt.subplots(figsize=(10,4.3)); fig.subplots_adjust(.07,.13,.98,.9)
+ax.bar(n,v,color=[GREEN if y<=220 else ORANGE if y<=300 else RED for y in v],width=.68)
+for i,y in zip(n,v): ax.text(i,90,f"{y:.0f}",ha="center",va="center",fontsize=11.5,weight="bold",color="white")
+ax.axhline(300,color=RED,lw=1.7,ls=(0,(5,4))); ax.text(-.45,306,"Fixed goal: 300 ms. It rings at release 9",color=RED,weight="bold"); ax.axhline(220,color="#A8580E",lw=1.7,ls=(0,(5,4))); ax.text(-.45,254,"Baseline + 10%: it rings\nat release 2",color="#A8580E",weight="bold",va="center",linespacing=1.15)
+ax.set_xticks(n); ax.set_xticklabels(["Baseline"]+[str(i) for i in n[1:]]); ax.set_xlabel("Release"); ax.set_ylabel("Response time in ms"); ax.set_ylim(0,365); ax.set_xlim(-.5,10.5); ax.set_title("Every release is only 5% slower (simulated)",loc="left"); save(fig,"small-steps.png"); print("releases",v.round(0))

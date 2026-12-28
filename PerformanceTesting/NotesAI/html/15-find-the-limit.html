@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. Find the limit and fix the slow part | Performance Testing Notes</title>
+<meta name="description" content="Raise the load step by step until the shop gets slow, find the part that is full, fix one thing, and run the same test again.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part" aria-current="page">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/15-find-the-limit.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">15</span> Find the limit and fix the slow part</h1><p>Raise the load step by step until the shop gets slow, find the part that is full, fix one thing, and run the same test again.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><path class="dash" d="M10 78H590"/><path class="ln " pathLength="1" style="--i:0" d="M20 268 H130 V218 H240 V168 H350 V118 H440 L510 38"/><circle class="pop" fill="#FF7A5C" style="--i:9" cx="510" cy="38" r="17"/><rect class="pop soft" style="--i:3" x="48" y="236" width="54" height="14" rx="7"/><rect class="pop soft" style="--i:4" x="158" y="186" width="54" height="14" rx="7"/><rect class="pop soft" style="--i:5" x="268" y="136" width="54" height="14" rx="7"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#visitors-who-keep-coming">Visitors who keep coming</a></li><li><a href="#step-by-step-to-the-limit">Step by step to the limit</a></li><li><a href="#be-a-detective-which-part-is-full">Be a detective: which part is full?</a></li><li><a href="#calculate-the-limit">Calculate the limit</a></li><li><a href="#fix-one-thing">Fix one thing</a></li><li><a href="#leave-some-room">Leave some room</a></li><li><a href="#real-world-scenario">Real-world scenario</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>How many people can a lift carry? You do not guess. You let in one person after another, and you watch the warning light. When you know the limit, you can decide what to do: let in fewer people, or build a stronger lift.</p>
+<p>In this topic, you do this with the tea shop. Then you make it stronger.</p>
+<h2 id="visitors-who-keep-coming">Visitors who keep coming</h2>
+<p>In <code>load.js</code>, the same 60 users visit the shop again and again. When the shop is slow, they wait, and they start fewer new visits. So the pressure drops just when it gets interesting.</p>
+<p>On the internet, new people keep coming, even when the shop is already full. Topic 4 calls this an <strong>open workload</strong>. To find a limit, you need this kind of test. It is in <a href="../../practice/limit.js">limit.js</a>:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">scenarios</span>: {
+    <span class="hljs-attr">limit</span>: {
+      <span class="hljs-attr">executor</span>: <span class="hljs-string">"constant-arrival-rate"</span>,
+      <span class="hljs-attr">rate</span>: __ENV.<span class="hljs-property">VISITS</span> || <span class="hljs-number">10</span>, <span class="hljs-comment">// new visits per second, also when the shop is slow</span>
+      <span class="hljs-attr">duration</span>: <span class="hljs-string">"1m"</span>,
+      <span class="hljs-attr">preAllocatedVUs</span>: <span class="hljs-number">400</span>,     <span class="hljs-comment">// enough pretend users, ready before the start</span>
+    },
+  },
+  <span class="hljs-comment">// the thresholds follow here, one for every page</span>
+};
+</code></pre></div>
+<p>The <strong>executor</strong> decides how the load is created. <code>constant-arrival-rate</code> starts the same number of new visits in every second. <code>__ENV.VISITS</code> is a number that you give to the script when you start it.</p>
+<h2 id="step-by-step-to-the-limit">Step by step to the limit</h2>
+<p>Open the healthy shop with <code>node shop.js</code>. Then run the test four times:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">10</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">20</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">30</span> limit.js
+k6 run <span class="hljs-literal">-e</span> VISITS=<span class="hljs-number">40</span> limit.js
+</code></pre></div>
+<p>After each run, write down what k6 says and what the terminal of the shop says. These are our results:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Visits per second</th>
+<th scope="col">Search (p95)</th>
+<th scope="col">Database busy</th>
+<th scope="col">Queue</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>254 ms</td>
+<td>2.9 of 10</td>
+<td>0</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>20</td>
+<td>254 ms</td>
+<td>5.8 of 10</td>
+<td>5</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>30</td>
+<td>334 ms</td>
+<td>8.6 of 10</td>
+<td>16</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>40</td>
+<td><strong>3,740 ms</strong></td>
+<td><strong>10 of 10</strong></td>
+<td><strong>294</strong></td>
+<td><strong>Failed</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>From 10 to 30, almost nothing happens. Then, from 30 to 40, the search is suddenly 11 times slower. The limit is somewhere in between.</p>
+<figure class="figure"><img src="assets/images/database-queue.gif" alt="Animation: with 30 visits per second, the ten database connections can keep up. With 40, all ten are busy and the queue grows. After the repair, 40 visits need only a few connections" width="844" height="457" loading="lazy" data-still="assets/images/database-queue-still.png"></figure>
+<aside class="callout"><p><strong>Note:</strong> With 40 visits, k6 also prints <code>Insufficient VUs, reached 400 active VUs</code>. All 400 virtual users are standing in the queue, so k6 cannot start every visit. It counts the missing ones as <code>dropped_iterations</code>. Do not just add more users. First ask why they are all waiting.</p></aside>
+<h2 id="be-a-detective-which-part-is-full">Be a detective: which part is full?</h2>
+<p><strong>Clue 1: some pages are still fast.</strong> This is from the run with 40 visits per second:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">Needs the database?</th>
+<th scope="col">p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>No</td>
+<td>2 ms</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>Yes</td>
+<td>3,550 ms</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Yes</td>
+<td>3,740 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Clue 2: the shop's own monitoring.</strong></p>
+<div class="code"><pre><code class="language-console">12:35:01    109 requests/s   database: 10.0 of 10 busy   longest queue: 294
+</code></pre></div>
+<p><strong>Clue 3: the computer is bored.</strong> During the slowest minute, the shop used only 3% of one processor core. It was not working hard. It was waiting.</p>
+<p>All three clues say the same: the <strong>database connections</strong> are the bottleneck. A stronger computer would not help at all.</p>
+<h2 id="calculate-the-limit">Calculate the limit</h2>
+<p>How long does one visit keep the database busy?</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">How often per visit</th>
+<th scope="col">Time</th>
+<th scope="col">Together</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search</td>
+<td>1</td>
+<td>250 ms</td>
+<td>250 ms</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>1</td>
+<td>25 ms</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Cart</td>
+<td>3 of 10</td>
+<td>25 ms</td>
+<td>7.5 ms</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>1 of 10</td>
+<td>25 ms</td>
+<td>2.5 ms</td>
+</tr>
+<tr>
+<td><strong>One visit</strong></td>
+<td></td>
+<td></td>
+<td><strong>285 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="formula">10 connections ÷ 0.285 seconds = 35 visits per second</p>
+<p>This is exactly between 30 and 40. When the calculation and the test agree, you have really understood your system.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/find-the-limit.jpg" width="1280" height="720" aria-label="The limit of the tea shop"><source src="assets/videos/find-the-limit.mp4" type="video/mp4"><a href="assets/videos/find-the-limit.mp4">Open the video</a></video><figcaption><strong>Watch: The limit of the tea shop (59 seconds)</strong><details><summary>Read the words instead</summary><p>The database of the tea shop has ten connections. Think of ten cashiers. With 20 visits per second, about six cashiers are busy. Nobody has to wait. With 30, almost nine are busy. A short queue comes and goes. With 40, all ten are busy, and new work arrives faster than the old work is finished. The queue only grows. Look at the colours. The orange work is the search, and it takes ten times longer than everything else. So we repair only the search. We give the database an index, and the queue disappears. Still 40 visits per second, and the same ten cashiers. Now only two or three are busy. Find the work that takes the most time, make it shorter, and run the same test again.</p></details></figcaption></figure>
+<h2 id="fix-one-thing">Fix one thing</h2>
+<p>Look at the table again. The search needs 250 of the 285 ms. All the other pages together are almost nothing. So repair the search first.</p>
+<p>Why is it slow? The database reads the whole table for every search. It is like looking for a word in a book by reading every page. An <strong>index</strong> tells the database where to look. Stop the shop, and start the repaired version:</p>
+<div class="code"><pre><code class="language-powershell">node shop.js <span class="hljs-literal">--index</span>
+</code></pre></div>
+<p>Now run <strong>exactly the same test</strong> again, first with 40 visits, then with 100:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">40 visits, before</th>
+<th scope="col">40 visits, after</th>
+<th scope="col">100 visits, after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search (p95)</td>
+<td>3,740 ms</td>
+<td><strong>28 ms</strong></td>
+<td>30 ms</td>
+</tr>
+<tr>
+<td>Product (p95)</td>
+<td>3,550 ms</td>
+<td><strong>28 ms</strong></td>
+<td>29 ms</td>
+</tr>
+<tr>
+<td>Database busy</td>
+<td>10 of 10</td>
+<td>2.5 of 10</td>
+<td>6.1 of 10</td>
+</tr>
+<tr>
+<td>Longest queue</td>
+<td>294</td>
+<td>0</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure"><a href="assets/images/limit-before-after.png" title="Open the full-size picture"><img src="assets/images/limit-before-after.png" alt="Measured chart: before the repair, the search becomes very slow above 30 visits per second. After the repair, it stays fast up to 100 visits per second" width="1300" height="598" loading="lazy"></a></figure>
+<p>Did you see the product page? Nobody touched it, but it is more than 100 times faster. Before, it had to wait behind all the slow searches.</p>
+<p>One visit now needs only 60 ms of database time. So the new limit is about 10 ÷ 0.06 = <strong>165 visits per second</strong>.</p>
+<aside class="callout"><p><strong>Tip:</strong> Could you simply use 20 connections and keep the slow search? The limit would double to about 70. But a real database would then have to do twice as much heavy work at the same time. First remove work that nobody needs. Then add more capacity.</p></aside>
+<h2 id="leave-some-room">Leave some room</h2>
+<p>Do not plan with the limit itself. With 30 visits per second, the database was already 86% busy, and a small queue had started. A careful team keeps some spare capacity, called <strong>headroom</strong>. For the old shop, 25 visits per second would be a good maximum.</p>
+<h2 id="real-world-scenario">Real-world scenario</h2>
+<section class="incident good" aria-labelledby="a-good-example-govuk-tests-its-e-mails-2018"><div class="when"><b>2018</b><span>Done well</span></div><div class="what"><h3 id="a-good-example-govuk-tests-its-e-mails-2018">GOV.UK tests its e-mails</h3><p class="fact "><b>What they did</b> GOV.UK is the website of the British government. Its e-mail team had to send 1 million e-mails per hour with a new system, so they tested it first. They had guessed that one e-mail takes 100 ms. The load test showed 250 ms. With 30 workers, only 120 e-mails per second were possible, or 432,000 per hour.</p><p class="fact "><b>What they gained</b> They repaired one part after another, for example slow work with the database. They also went from 30 workers to 90. Now 1.3 million e-mails per hour were possible, and a test that ran for an hour showed that it really worked.</p><p class="fact lesson"><b>Lesson</b> It is the same calculation as in our tea shop: 30 workers ÷ 0.25 seconds = 120 per second. Do not guess the time of one step. Measure it.</p><p class="fact source"><b>Source</b> <a href="https://technology.blog.gov.uk/2018/05/16/how-we-load-tested-our-email-notification-system-when-moving-to-gov-uk-notify/" target="_blank" rel="noopener">Technology in government blog</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=Qly25AWC_5c" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/Qly25AWC_5c/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Learn k6 Series - E7 - Scenarios and  Executors</b><span class="m">QAInsights, 17 minutes. The different ways in which k6 can create load.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A system has 5 database connections. One visit needs 0.1 seconds of database time. What is the limit?</li>
+<li>Only the search was repaired. Why is the product page faster too?</li>
+<li>Why do you need <code>constant-arrival-rate</code> to find the limit, and not a fixed number of users?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>5 ÷ 0.1 = 50 visits per second.</li>
+<li>Both use the same 10 connections. The product page had to wait behind the slow searches.</li>
+<li>A fixed number of users waits when the system is slow, so the pressure drops. With <code>constant-arrival-rate</code>, new visits keep coming, as on the real internet.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="14-read-the-results.html">Previous<b>Read the results</b></a><a class="nx" href="16-run-automatically.html">Next<b>Run your tests automatically</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -25,12 +25,15 @@ function miniChart(id, width, height) {
 export default ({ line, dashes, dot, block }) => ({
   name: "Performance Testing",
   area: "Testing",
-  summary: "සෙනඟ වැඩි වෙලාවටත් system එකක් වේගෙන්, හොඳට වැඩ කරනවද කියලා බලන හැටි ඉගෙන ගන්න.",
-  description: "Performance testing ගැන සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධි, පින්තූර, animations සහ කෙටි වීඩියෝ එක්ක.",
-  intro: "අලුතින්ම පටන් ගන්න අයට, සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධිත්, පින්තූරත්, කෙටි වීඩියෝත් තියෙනවා. පාඩම් අට පිළිවෙළට කියවන්න, මොකද හැම පාඩමකටම ඊට කලින් පාඩම ඕනේ වෙනවා.",
+  summary: "සෙනඟ වැඩි වෙලාවටත් system එකක් වේගෙන්, හොඳට වැඩ කරනවද කියලා බලන හැටි ඉගෙන ගන්න. මුලින්ම මූලික කරුණු, ඊට පස්සේ ඔබේම tests.",
+  description: "Performance testing ගැන සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධි, පින්තූර, කෙටි වීඩියෝ සහ k6 එක්ක ඔබටම කරන්න පුළුවන් tests එක්ක.",
+  intro: "අලුතින්ම පටන් ගන්න අයට, සරල සිංහලෙන් ලියපු පාඩම්. ඇත්තටම වුණු සිද්ධිත්, පින්තූරත්, කෙටි වීඩියෝත් තියෙනවා. 1 වෙනි කොටසේ මූලික කරුණු තියෙනවා. 2 වෙනි කොටසේදී ඔබේම පරිගණකයේ පොඩි තේ කඩයක වෙබ් අඩවියක් test කරනවා.",
+  partTitles: { 1: "මූලික කරුණු", 2: "k6 එක්ක පළවෙනි tests" },
   about: [
     "හැම සිද්ධියකටම මූලාශ්‍රයක් තියෙනවා. \"ඉගෙන ගන්න දේ\" කියන කොටස ලිව්වේ මේ පාඩම්වලටයි. ඒවා සමාගම් කියපු දේවල් නෙවෙයි.",
-    "Charts වල තියෙන්නේ අදහස් පැහැදිලි කරන්න පරිගණකයෙන් හදපු ගණන්, නැත්නම් උදාහරණ ගණන්. ඒවා මේ සමාගම්වලින් ගත්ත මිනුම් නෙවෙයි."
+    "1 වෙනි කොටසේ charts වල තියෙන්නේ අදහස් පැහැදිලි කරන්න පරිගණකයෙන් හදපු ගණන්, නැත්නම් උදාහරණ ගණන්. ඒවා මේ සමාගම්වලින් ගත්ත මිනුම් නෙවෙයි.",
+    "2 වෙනි කොටසේ ප්‍රතිඵල ඇත්තයි. අපි හැම test එකක්ම 2026 දෙසැම්බර් 28 වෙනිදා, k6 2.4.0 සහ පුහුණු කඩේ එක්ක Windows laptop එකක run කළා.",
+    "Practice files ඔක්කොම [GitHub එකේ](https://github.com/Ranu28/Learning-with-AI/tree/main/PerformanceTesting/practice) තියෙනවා."
   ],
   ticks: "ptn-",
   map: {
@@ -85,6 +88,52 @@ export default ({ line, dashes, dot, block }) => ({
     8: {
       short: "කරන වැරදි",
       art: times(3).map(i => line(`M20 ${35 + i * 90} h50 v50 h-50 z`, i, "dim") + line(`M30 ${60 + i * 90} l13 14 l38 -46`, i + 2) + block(125, 48 + i * 90, [330, 250, 390][i], 22, i * 2 + 3, "soft", 11)).join("")
+    },
+
+    // Part 2
+    9: {
+      short: "ලෑස්ති වෙමු",
+      art: line("M30 95 L95 150 L30 205") + line("M130 210 H235", 2) + block(310, 45, 270, 210, 3, "soft", 18) + times(10).map(i => { const x = 336 + (i % 5) * 45, y = 105 + Math.floor(i / 5) * 55; return i < 4 ? block(x, y, 34, 34, i + 5, "fill", 6) : line(`M${x} ${y} h34 v34 h-34 z`, i + 3, "dim"); }).join(""),
+      watch: [["ghuo8m7AXEM", "How to do Performance Testing with k6", "Alex Hyett, විනාඩි 10. පටන් ගන්න කලින් k6 ගැන ඉක්මන් හැඳින්වීමක් (ඉංග්‍රීසි)."]]
+    },
+    10: {
+      short: "පළවෙනි script එක",
+      art: [[30, 55, 70, 0], [115, 55, 190, 1], [65, 110, 250, 2], [65, 165, 160, 1], [30, 220, 70, 0]].map(([x, y, w, k], i) => block(x, y, w, 24, i, k === 1 ? "fill" : "soft", 12)).join("") + line("M478 70 A82 82 0 1 1 402 121", 6) + line("M396 84 L401 124 L441 118", 9),
+      videos: [{ id: "one-script-many-users", after: "සරල-අදහස", poster: 68 }],
+      watch: [["B-nelaotYeE", "Grafana k6 Tutorial for Beginners: Your First Load Test", "Dmitry Lambert, විනාඩි 6. Script එකක් ලියලා, ප්‍රතිඵලය පේළියෙන් පේළිය කියවනවා. එයා පාවිච්චි කරන්නේ Linux, ඒත් script එක Windows වලත් ඒ විදිහටම වැඩ (ඉංග්‍රීසි)."]]
+    },
+    11: {
+      short: "Smoke test",
+      art: times(2).map(i => line(`M20 ${35 + i * 90} h50 v50 h-50 z`, i, "dim") + line(`M30 ${60 + i * 90} l13 14 l38 -46`, i + 2) + block(125, 48 + i * 90, [390, 300][i], 22, i * 2 + 3, "soft", 11)).join("") + line("M20 215 h50 v50 h-50 z", 5, "dim") + dot(45, 240, 19, 7, "#FF7A5C") + block(125, 229, 350, 22, 8, "soft", 11),
+      videos: [{ id: "fast-but-wrong", after: "දැන්-කඩේ-අවුල්-කරමු", poster: 41 }],
+      watch: [["fT1t4mx5Ado", "Learn k6 Series - E6 - Thresholds", "QAInsights, විනාඩි 7. Pass ද, fail ද කියලා තීරණය කරන නීතිවලට තව උදාහරණ (ඉංග්‍රීසි)."]]
+    },
+    12: {
+      short: "ඇත්තම users",
+      art: [4, 4, 4, 2, 1].map((n, c) => times(4).map(j => dot(65 + c * 117, 245 - j * 64, 21, c * 2 + j, j < n ? "fill" : "soft")).join("")).join(""),
+      watch: [["OBZ4q6b0Iq0", "k6 Test Data Tutorial - Load Testing", "Learn with RV, විනාඩි 15. හැම virtual user කෙනෙකුටම වෙනස් data දෙන ක්‍රම හතරක් (ඉංග්‍රීසි)."]]
+    },
+    13: {
+      short: "Load test",
+      art: dashes("M10 85H590") + line("M20 270 L140 85 H460 L580 270") + times(5).map(i => dot(180 + i * 60, 185, 15, i + 6)).join("") + line("M20 270 H580", 1, "dim"),
+      videos: [{ id: "how-many-users", after: "visits-ගාණෙන්-virtual-users-ගාණට", poster: 37 }],
+      watch: [["0snxFF6atvU", "smoke testing, load testing, stress testing, and soak testing with K6 - Complete tutorial", "Dev tips by MoHo, විනාඩි 29. එකම project එකක test වර්ග කිහිපයක් කරලා පෙන්වනවා (ඉංග්‍රීසි)."]]
+    },
+    14: {
+      short: "ප්‍රතිඵල",
+      art: [38, 44, 50, 58, 66, 76, 88, 104, 126, 172, 226].map((h, i) => block(25 + i * 50, 268 - h, 36, h, i, i === 9 ? "fill" : "soft", 7)).join("") + line("M493 30 V84", 12) + line("M475 64 L493 86 L511 64", 13),
+      watch: [["IW7I_vWV93A", "How to analyze load testing results with k6 (k6 Office Hours #47)", "k6, විනාඩි 62. ප්‍රතිඵල පෙන්වන්නයි තේරුම් ගන්නයි පුළුවන් විදිහ ගැන දෙන්නෙක් කතා කරනවා (ඉංග්‍රීසි)."]]
+    },
+    15: {
+      short: "සීමාව",
+      art: dashes("M10 78H590") + line("M20 268 H130 V218 H240 V168 H350 V118 H440 L510 38") + dot(510, 38, 17, 9, "#FF7A5C") + times(3).map(i => block(48 + i * 110, 236 - i * 50, 54, 14, i + 3, "soft", 7)).join(""),
+      videos: [{ id: "find-the-limit", after: "සීමාව-ගණනය-කරමු", poster: 31 }],
+      watch: [["Qly25AWC_5c", "Learn k6 Series - E7 - Scenarios and  Executors", "QAInsights, විනාඩි 17. k6 එකෙන් load එක හදන්න පුළුවන් විදිහ කිහිපය (ඉංග්‍රීසි)."]]
+    },
+    16: {
+      short: "තනියෙන්ම",
+      art: line("M300 35 A115 115 0 1 1 185 150") + line("M157 178 L185 146 L217 174", 5) + line("M245 152 L287 196 L365 104", 7) + dot(480, 150, 16, 9) + dot(530, 150, 16, 10) + dot(120, 150, 16, 11, "soft") + dot(70, 150, 16, 12, "soft"),
+      watch: [["GzR2Z25-Yqo", "How to add performance testing to CI/CD pipelines using k6 and GitHub Actions", "k6, විනාඩි 10. තනියෙන්ම run වෙන test එකක් මුල ඉඳන් හදනවා. මේක 2021 වීඩියෝවක්, ඒ නිසා සමහර screens දැන් වෙනස් (ඉංග්‍රීසි)."]]
     }
   },
 

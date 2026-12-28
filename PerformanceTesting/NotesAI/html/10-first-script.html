@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Your first k6 script | Performance Testing Notes</title>
+<meta name="description" content="A script tells one pretend user what to do. k6 repeats it for as many users, and for as long, as you want.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312372F'/%3E%3Cpath d='M4 25L11 9H21L28 25' fill='none' stroke='%23F5C93B' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ticks="ptn-">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap row">
+<a class="brand" href="index.html">Performance Testing Notes</a>
+<nav aria-label="Topics"><ol class="steps"><li><a href="09-get-ready.html" title="Get ready: k6 and the practice shop" aria-label="Topic 9: Get ready: k6 and the practice shop">9</a></li><li><a href="10-first-script.html" title="Your first k6 script" aria-label="Topic 10: Your first k6 script" aria-current="page">10</a></li><li><a href="11-smoke-test.html" title="Smoke test with checks" aria-label="Topic 11: Smoke test with checks">11</a></li><li><a href="12-realistic-users.html" title="Make the test act like real users" aria-label="Topic 12: Make the test act like real users">12</a></li><li><a href="13-load-test.html" title="Your first load test" aria-label="Topic 13: Your first load test">13</a></li><li><a href="14-read-the-results.html" title="Read the results" aria-label="Topic 14: Read the results">14</a></li><li><a href="15-find-the-limit.html" title="Find the limit and fix the slow part" aria-label="Topic 15: Find the limit and fix the slow part">15</a></li><li><a href="16-run-automatically.html" title="Run your tests automatically" aria-label="Topic 16: Run your tests automatically">16</a></li></ol></nav>
+<a class="lang" href="../../NotesAI-Sinhala/html/10-first-script.html" hreflang="si" title="Read this page in Sinhala" aria-label="Read this page in Sinhala"><span lang="si"><span class="long">සිංහල</span><span class="short">සිං</span></span></a><a class="lookup" href="terminology.html" data-lookup>Look up a word</a>
+</div><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="M0 34L160 5H840L1000 34Z"/><path class="run" d="M0 34L160 5H840L1000 34Z"/></svg></header>
+<div class="hero deep"><div class="wrap"><div><h1><span class="no">10</span> Your first k6 script</h1><p>A script tells one pretend user what to do. k6 repeats it for as many users, and for as long, as you want.</p></div><svg class="art" viewBox="0 0 600 300" aria-hidden="true"><rect class="pop soft" style="--i:0" x="30" y="55" width="70" height="24" rx="12"/><rect class="pop fill" style="--i:1" x="115" y="55" width="190" height="24" rx="12"/><rect class="pop soft" style="--i:2" x="65" y="110" width="250" height="24" rx="12"/><rect class="pop fill" style="--i:3" x="65" y="165" width="160" height="24" rx="12"/><rect class="pop soft" style="--i:4" x="30" y="220" width="70" height="24" rx="12"/><path class="ln " pathLength="1" style="--i:6" d="M478 70 A82 82 0 1 1 402 121"/><path class="ln " pathLength="1" style="--i:9" d="M396 84 L401 124 L441 118"/></svg></div></div>
+<div class="wrap page"><details class="toc" open><summary>On this page</summary><ol><li><a href="#the-simple-idea">The simple idea</a></li><li><a href="#the-script">The script</a></li><li><a href="#run-it">Run it</a></li><li><a href="#more-users-same-script">More users, same script</a></li><li><a href="#what-does-sleep-really-do">What does sleep really do?</a></li><li><a href="#seconds-or-milliseconds">Seconds or milliseconds?</a></li><li><a href="#three-messages-that-every-beginner-sees">Three messages that every beginner sees</a></li><li><a href="#real-world-incident">Real-world incident</a></li><li><a href="#watch-more">Watch more on YouTube</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></details>
+<article id="main">
+
+
+
+<h2 id="the-simple-idea">The simple idea</h2>
+<p>A script is like a small list that you give to a helper: "Open the home page. Wait one second. Start again."</p>
+<p>You can give the same list to 1 helper or to 100 helpers. In k6, a helper is called a <strong>virtual user</strong> (VU). One walk through the list is called an <strong>iteration</strong>.</p><figure class="video" id="video"><video controls="" preload="metadata" playsinline="" poster="assets/videos/one-script-many-users.jpg" width="1280" height="720" aria-label="One script, many users"><source src="assets/videos/one-script-many-users.mp4" type="video/mp4"><a href="assets/videos/one-script-many-users.mp4">Open the video</a></video><figcaption><strong>Watch: One script, many users (1 min 0 s)</strong><details><summary>Read the words instead</summary><p>A k6 script is a small list of things to do. Open the home page, wait one second, and start again. k6 gives this list to one virtual user, who repeats it again and again. One round is called an iteration. For every request, k6 starts a stopwatch. It stops when the whole answer has arrived. Now we ask for five users. We do not write more code. Everyone gets the same list. Five users send about five requests per second, because each of them waits a second after every visit. Without that second of waiting, one user alone sent 12,000 requests in ten seconds. That is a robot, not a customer. At the end, k6 sorts all the stopwatch times, and shows you the median, p95 and the errors.</p></details></figcaption></figure>
+<h2 id="the-script">The script</h2>
+<p>This is <a href="../../practice/first.js">first.js</a> from the practice folder:</p>
+<div class="code"><pre><code class="language-js"><span class="hljs-comment">// first.js: one pretend user opens the home page, again and again</span>
+<span class="hljs-keyword">import</span> http <span class="hljs-keyword">from</span> <span class="hljs-string">"k6/http"</span>;
+<span class="hljs-keyword">import</span> { sleep } <span class="hljs-keyword">from</span> <span class="hljs-string">"k6"</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> options = {
+  <span class="hljs-attr">vus</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">duration</span>: <span class="hljs-string">"10s"</span>,
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+  http.<span class="hljs-title function_">get</span>(<span class="hljs-string">"http://localhost:3000/"</span>);
+  <span class="hljs-title function_">sleep</span>(<span class="hljs-number">1</span>);
+}
+</code></pre></div>
+<p>Every k6 script has the same three parts:</p>
+<figure class="figure"><a href="assets/images/script-parts.png" title="Open the full-size picture"><img src="assets/images/script-parts.png" alt="The script in three coloured parts: what do I need, how much, and what should each user do" width="1430" height="611" loading="lazy"></a></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Line</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import</code></td>
+<td>Take two tools out of the k6 box: <code>http</code> sends requests, <code>sleep</code> waits</td>
+</tr>
+<tr>
+<td><code>vus</code> and <code>duration</code></td>
+<td>One virtual user, for 10 seconds</td>
+</tr>
+<tr>
+<td><code>http.get(...)</code></td>
+<td>Open this address, and wait for the answer</td>
+</tr>
+<tr>
+<td><code>sleep(1)</code></td>
+<td>Think time: do nothing for 1 second</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="run-it">Run it</h2>
+<p>The shop must be open in the first terminal. In the second terminal:</p>
+<div class="code"><pre><code class="language-powershell">k6 run first.js
+</code></pre></div>
+<p>After 10 seconds, k6 prints a summary. These are the most important lines:</p>
+<div class="code"><pre><code class="language-console">TOTAL RESULTS
+
+http_req_duration..: avg=2.37ms min=1.34ms med=1.74ms max=6.96ms p(90)=2.95ms p(95)=4.96ms
+http_req_failed....: 0.00%  0 out of 10
+http_reqs..........: 10     0.996213/s
+iterations.........: 10     0.996213/s
+vus................: 1      min=1       max=1
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Line</th>
+<th scope="col">In simple words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_req_duration</code></td>
+<td>Response time. 95% of the answers came within 4.96 ms. <code>med</code> is the median, or p50</td>
+</tr>
+<tr>
+<td><code>http_req_failed</code></td>
+<td>Failed requests: 0 out of 10</td>
+</tr>
+<tr>
+<td><code>http_reqs</code></td>
+<td>10 requests, which is about 1 per second</td>
+</tr>
+<tr>
+<td><code>iterations</code></td>
+<td>The list was finished 10 times</td>
+</tr>
+<tr>
+<td><code>vus</code></td>
+<td>1 virtual user</td>
+</tr>
+</tbody>
+</table></div>
+<p>Your numbers will be a little different. That is normal.</p>
+<h2 id="more-users-same-script">More users, same script</h2>
+<p>You can change the size of a test without opening the file:</p>
+<div class="code"><pre><code class="language-powershell">k6 run <span class="hljs-literal">--vus</span> <span class="hljs-number">5</span> <span class="hljs-literal">--duration</span> <span class="hljs-number">10</span>s first.js
+</code></pre></div>
+<p>What you type here is stronger than what is written in <code>options</code>. Our run made 50 requests: 5 users × 10 seconds × 1 request per second.</p>
+<h2 id="what-does-sleep-really-do">What does sleep really do?</h2>
+<p>We removed the line <code>sleep(1)</code> and ran the test again:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">With <code>sleep(1)</code></th>
+<th scope="col">Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtual users</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>10 seconds</td>
+<td>10 seconds</td>
+</tr>
+<tr>
+<td>Requests</td>
+<td><strong>10</strong></td>
+<td><strong>12,047</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>One user without pauses did the work of about 1,200 users with pauses. No real person clicks that fast. So keep the pause in every script.</p>
+<h2 id="seconds-or-milliseconds">Seconds or milliseconds?</h2>
+<p>k6 uses both, so look at the unit of every number:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Where</th>
+<th scope="col">Example</th>
+<th scope="col">It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sleep(1)</code></td>
+<td>A pause</td>
+<td>1 <strong>second</strong></td>
+</tr>
+<tr>
+<td><code>duration: "10s"</code></td>
+<td>The length of a test</td>
+<td>The unit is written: <code>s</code>, <code>m</code> or <code>h</code></td>
+</tr>
+<tr>
+<td><code>"p(95)&lt;500"</code></td>
+<td>A goal for response time</td>
+<td>500 <strong>milliseconds</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A typical mistake is <code>sleep(500)</code>. It does not wait for half a second. It waits for more than 8 minutes.</p>
+<h2 id="three-messages-that-every-beginner-sees">Three messages that every beginner sees</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th scope="col">Message</th>
+<th scope="col">Reason</th>
+<th scope="col">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The term 'k6' is not recognized</code></td>
+<td>Windows cannot find k6</td>
+<td>Install it, then close VS Code and open it again</td>
+</tr>
+<tr>
+<td><code>the target machine actively refused it</code></td>
+<td>The shop is not open</td>
+<td>Start <code>node shop.js</code> in the first terminal</td>
+</tr>
+<tr>
+<td><code>Line 4:1 Unexpected token }</code></td>
+<td>A typing mistake in the script</td>
+<td>Look at line 4 and the line before it. Often a bracket is missing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Look closely at what k6 says when the shop is closed:</p>
+<div class="code"><pre><code class="language-console">http_req_duration....: avg=0s min=0s med=0s max=0s    p(90)=0s p(95)=0s
+http_req_failed......: 100.00% 10 out of 10
+</code></pre></div>
+<p>A response time of 0 seconds! This is the "fastest" test in the whole course, and every single request failed. So always look at the errors <strong>before</strong> you look at the speed.</p>
+<h2 id="real-world-incident">Real-world incident</h2>
+<section class="incident " aria-labelledby="the-mars-orbiter-and-the-wrong-unit-1999"><div class="when"><b>1999</b><span>Went wrong</span></div><div class="what"><h3 id="the-mars-orbiter-and-the-wrong-unit-1999">The Mars orbiter and the wrong unit</h3><p class="fact "><b>What happened</b> NASA's Mars Climate Orbiter travelled for more than nine months, and was lost on the day it arrived. It should have passed Mars at a height of 226 km. The real height was only about 57 km, too low to survive.</p><p class="fact "><b>Why</b> One program wrote its numbers in pound-seconds. The program that read them expected the metric unit, newton-seconds. So the values were wrong by a factor of 4.45. People had noticed small differences during the flight, but nobody cleared them up in time.</p><p class="fact lesson"><b>Lesson</b> A number without its unit is only half of the information. Check the unit of every number that goes into a test, and of every number that comes out.</p><p class="fact source"><b>Source</b> <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank" rel="noopener">NASA, report of the investigation board</a></p></div></section>
+
+<h2 id="watch-more">Watch more on YouTube</h2><a class="more" href="https://www.youtube.com/watch?v=B-nelaotYeE" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/B-nelaotYeE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" onerror="this.remove()"><span class="pl"></span></span><span><b>Grafana k6 Tutorial for Beginners: Your First Load Test</b><span class="m">Dmitry Lambert, 6 minutes. He writes a script and reads the result line by line. He uses Linux, but the script works in the same way on Windows.</span></span></a><section class="quiz"><h2 id="check-yourself">Check yourself</h2><ol>
+<li>A script has <code>vus: 3</code>, <code>duration: "20s"</code> and <code>sleep(1)</code>. The page answers almost immediately. About how many requests will k6 send?</li>
+<li>What does <code>sleep(500)</code> do?</li>
+<li>The summary shows a response time of 0 ms. Is that good?</li>
+</ol><details>
+<summary>Show answers</summary>
+<ol>
+<li>About 60: 3 users × 20 seconds × 1 request per second.</li>
+<li>It waits for 500 seconds, which is more than 8 minutes. For half a second, write <code>sleep(0.5)</code>.</li>
+<li>Probably not. Look at <code>http_req_failed</code> first. The system may not have answered at all.</li>
+</ol>
+</details></section>
+
+
+
+<nav class="turn" aria-label="Previous and next topic"><a href="09-get-ready.html">Previous<b>Get ready: k6 and the practice shop</b></a><a class="nx" href="11-smoke-test.html">Next<b>Smoke test with checks</b></a></nav>
+</article></div>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

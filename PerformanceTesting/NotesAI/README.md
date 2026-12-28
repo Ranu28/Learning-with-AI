@@ -1,6 +1,6 @@
 # Performance Testing Notes
 
-Beginner notes in simple language, with real incidents and diagrams.
+Beginner notes in simple language, with real incidents, diagrams and tests that you can run yourself.
 
 **Prefer a designed version with videos?** Open [html/index.html](html/index.html) in your web browser.
 
@@ -22,6 +22,21 @@ Read these in order. Each topic builds on the one before it.
 | 8 | [Common mistakes and checklist](<1. Fundamentals of Performance Testing/08-common-mistakes-and-checklist.md>) | What should I check before, during and after a test? |
 
 **Short on time?** Read topics 1, 2 and 3 first.
+
+## Part 2: First tests with k6
+
+Now you do it yourself. You need a computer with Node.js and k6. Topic 9 shows how to install k6. All practice files are in the folder [practice](../practice/shop.js).
+
+| # | Topic | After reading, you can answer |
+|---|---|---|
+| 9 | [Get ready: k6 and the practice shop](<2. First Tests with k6/09-get-ready.md>) | How do I start, without harming a real system? |
+| 10 | [Your first k6 script](<2. First Tests with k6/10-first-script.md>) | What does a test script look like? |
+| 11 | [Smoke test with checks](<2. First Tests with k6/11-smoke-test.md>) | Is it the right page, or only a fast error page? |
+| 12 | [Make the test act like real users](<2. First Tests with k6/12-realistic-users.md>) | How do I copy a real visit? |
+| 13 | [Your first load test](<2. First Tests with k6/13-load-test.md>) | Can the system handle its busiest hour? |
+| 14 | [Read the results](<2. First Tests with k6/14-read-the-results.md>) | Which numbers do I look at first? |
+| 15 | [Find the limit and fix the slow part](<2. First Tests with k6/15-find-the-limit.md>) | How much is too much, and what do I repair? |
+| 16 | [Run your tests automatically](<2. First Tests with k6/16-run-automatically.md>) | How do I find a slow version before my users do? |
 
 ## Real incidents by topic
 
@@ -47,9 +62,19 @@ Read these in order. Each topic builds on the one before it.
 | [GitHub, 2022](<1. Fundamentals of Performance Testing/07-bottlenecks-and-results.md#github-database-overload-2022>) | One shared database can stop everything |
 | [Robinhood, 2020](<1. Fundamentals of Performance Testing/07-bottlenecks-and-results.md#robinhood-and-the-thundering-herd-2020>) | Supporting services can break first |
 | [Disney+, 2019](<1. Fundamentals of Performance Testing/08-common-mistakes-and-checklist.md#disney-launch-day-2019>) | Look for the real cause |
+| [Hawaii missile alert, 2018](<2. First Tests with k6/09-get-ready.md#hawaii-and-the-missile-alert-2018>) | Test and live must look different |
+| [Mars Climate Orbiter, 1999](<2. First Tests with k6/10-first-script.md#the-mars-orbiter-and-the-wrong-unit-1999>) | Check the unit of every number |
+| [Steam at Christmas, 2015](<2. First Tests with k6/11-smoke-test.md#steam-shows-pages-of-other-people-2015>) | A fast page can be the wrong page |
+| [Instagram and Justin Bieber, 2015](<2. First Tests with k6/12-realistic-users.md#instagram-and-justin-bieber-2015>) | Traffic is not shared equally |
+| [Roblox, 2021](<2. First Tests with k6/12-realistic-users.md#roblox-the-right-size-but-a-different-mix-2021>) | The mix matters, not only the size |
+| [Australian census, 2016](<2. First Tests with k6/13-load-test.md#the-australian-census-goes-offline-2016>) | Practise the bad day too |
+| [GitLab, 2019](<2. First Tests with k6/14-read-the-results.md#gitlab-and-the-full-minute-2019>) | An average can hide a short peak |
+| [GOV.UK e-mails, 2018](<2. First Tests with k6/15-find-the-limit.md#a-good-example-govuk-tests-its-e-mails-2018>) | Measure the time, do not guess it |
+| [Meta, 2024](<2. First Tests with k6/16-run-automatically.md#a-good-example-meta-finds-very-small-slow-downs-2024>) | Find slow-downs while they are small |
 
 ## About these notes
 
 - To see the diagrams and animations in VS Code, open a file and press `Ctrl+Shift+V`.
 - Each incident has a link to its source. The "Lesson" lines are learning points written for these notes, not statements from the companies.
-- The charts use simulated or example numbers to explain ideas. They are not measurements from the companies mentioned.
+- The charts in Part 1 use simulated or example numbers to explain ideas. They are not measurements from the companies mentioned.
+- The results in Part 2 are real. We ran every test on 28 December 2026 with k6 2.4.0 and the practice shop, on a Windows laptop. The two simulated charts and the animation say so.
