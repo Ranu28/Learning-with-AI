@@ -20,7 +20,7 @@ The Sinhala version has the same content as the English version.
 
 1. Keep the same file names, topic numbers, order, facts, numbers, sources and YouTube links. Do not research the subject again. You may add one good Sinhala YouTube video. If you find a mistake in the English notes, tell the learner.
 2. Explain each idea again in Sinhala. Do not translate sentence by sentence.
-3. Copy the files of `NotesAI\source` to `NotesAI-Sinhala\source` and change only the words in them: the labels in `diagrams.py` and `scenes.js`, and the texts in `subject.mjs` and `videos.json`. In `subject.mjs`, also change everything that looks for a heading (`after`, `doneWell`, `caseStudy` and `customise`), and choose each `poster` again, because the voice needs more or less time. Keep `area` in English, the same as in `NotesAI`. Write `summary` in Sinhala, but know that the dashboard card shows it only when the subject has no English version; otherwise the card keeps the English `summary` from `NotesAI`.
+3. Copy the files of `NotesAI\source` to `NotesAI-Sinhala\source` and change only the words in them: the labels in `diagrams.py` and `scenes.js`, and the texts in `subject.mjs` and `videos.json`. In `subject.mjs`, also change everything that looks for a heading (`after`, `doneWell`, `caseStudy` and `customise`), and choose each `poster` again, because the voice needs more or less time. Copy `area` and, for a standalone course, `parentSubject` without translating them. Write `summary` in Sinhala. The dashboard card uses it only if the subject has no English version.
 4. Make all diagrams, GIFs and videos again, because they have words in them. Do not copy the English pictures.
 5. Run `check.mjs`. It lists what the English version has and the Sinhala version does not.
 6. Leave everything in `NotesAI` as it is.
@@ -69,7 +69,7 @@ The website looks for many of these labels, so copy them exactly.
 | Terminology.md: Term, Simple meaning, Learn more, Topic 1 | වචනය, සරල තේරුම, තව කියවන්න, 1 වෙනි පාඩම |
 
 - `Terminology.md` stays in A to Z order of the English terms. Put the Sinhala name in brackets: `**Password (මුරපදය)**`.
-- When a subject has more than one part, add the Sinhala names in `subject.mjs`: `partTitles: { 1: "මූලික කරුණු", 2: "පුහුණුව" }`.
+- Add Sinhala part names in `subject.mjs`, with the same numbers as in English: `partTitles: { 1: "මූලික කරුණු", 2: "පුහුණුව" }`. Do not renumber part 2 as part 1 if part 1 is not translated yet.
 
 ## Diagrams and videos
 
@@ -89,10 +89,9 @@ The website looks for many of these labels, so copy them exactly.
 node tools\diagrams.mjs SecurityTesting --language si
 node tools\videos.mjs SecurityTesting --language si
 node tools\site.mjs SecurityTesting --language si
-node tools\check.mjs SecurityTesting --language si --web
 ```
 
-If the subject also has English lessons, build the English website again with `node tools\site.mjs SecurityTesting`, so that its language switch links to the Sinhala pages. Then run `node tools\library.mjs`, which adds the සිංහල button to the subject's card on the dashboard.
+If the course also has English lessons, build its English website again with `node tools\site.mjs SecurityTesting`, so that its language switch links to the Sinhala pages. Then run `node tools\library.mjs`, which puts a සිංහල button on each translated part's row, or on the standalone course's row. Run `node tools\check.mjs SecurityTesting --language si --web` after rebuilding the dashboard.
 
 Then read every page once more, only for the language. Rewrite each sentence that sounds translated from English. In the reply, say that you cannot hear the voice, and ask the learner to tell you which words sound wrong or unnatural.
 

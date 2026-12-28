@@ -22,8 +22,11 @@
     .card { display: flex; flex-direction: column; gap: .65rem; padding: 1.35rem; border: 1px solid #bfc6bc; border-top: .3rem solid #52735f; border-radius: .85rem; background: #fffdf8; }
     .card h3 { margin: 0; font-size: 1.25rem; }
     .card p { margin: 0; color: #415149; }
-    .editions { display: flex; flex-wrap: wrap; gap: .5rem; margin: auto 0 0; padding: .5rem 0 0; list-style: none; }
-    .editions a { display: flex; flex-direction: column; min-width: 7.5rem; padding: .5rem .85rem; border: 2px solid #235940; border-radius: .6rem; color: #17352b; text-decoration: none; }
+    .lessons, .editions { margin: 0; padding: 0; list-style: none; }
+    .lessons > li { margin-top: .6rem; padding-top: .85rem; border-top: 1px solid #d9d9cc; }
+    .lessons h4 { margin: 0 0 .55rem; font: 700 1.05rem/1.4 Georgia, "Nirmala UI", serif; overflow-wrap: anywhere; }
+    .editions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .editions a { display: flex; flex-direction: column; padding: .4rem .65rem; border: 2px solid #235940; border-radius: .45rem; color: #17352b; text-decoration: none; }
     .editions a:hover { background: #235940; color: #fffdf6; }
     .editions a:focus-visible { outline: .2rem solid #b96f0c; outline-offset: .15rem; }
     .editions b { font-size: 1.05rem; }
@@ -35,17 +38,22 @@
     <header>
       <p class="eyebrow">Dashboard</p>
       <h1>Learning Library</h1>
-      <p>3 subjects in 4 websites. Choose a subject, then the language you want to read it in.</p>
+      <p>3 subjects &middot; 3 lessons &middot; 4 websites. Choose a subject, then a lesson and language.</p>
     </header>
 
     <section aria-labelledby="area-design">
       <h2 id="area-design">Design</h2>
       <ul class="cards" role="list">
-        <li><article class="card" aria-labelledby="SystemDesign">
+        <li><article class="card" data-subject="SystemDesign" aria-labelledby="SystemDesign">
             <h3 id="SystemDesign">System Design</h3>
             <p>Learn how the pieces of an application fit together and handle growth.</p>
-            <ul class="editions" aria-label="Languages of System Design">
-              <li><a href="SystemDesign/NotesAI/html/index.html" hreflang="en"><b>English</b><span>9 topics, 4 videos</span></a></li>
+            <ul class="lessons" role="list">
+              <li>
+                <h4 id="SystemDesign-lesson-1">Part 1: Fundamentals of System Design</h4>
+                <ul class="editions" aria-labelledby="SystemDesign-lesson-1">
+                  <li><a href="SystemDesign/NotesAI/html/index.html#part-1" hreflang="en" aria-labelledby="SystemDesign-lesson-1 SystemDesign-lesson-1-en"><b id="SystemDesign-lesson-1-en">English</b><span>9 topics, 4 videos</span></a></li>
+                </ul>
+              </li>
             </ul>
           </article></li>
       </ul>
@@ -54,19 +62,29 @@
     <section aria-labelledby="area-testing">
       <h2 id="area-testing">Testing</h2>
       <ul class="cards" role="list">
-        <li><article class="card" aria-labelledby="PerformanceTesting">
+        <li><article class="card" data-subject="PerformanceTesting" aria-labelledby="PerformanceTesting">
             <h3 id="PerformanceTesting">Performance Testing</h3>
             <p>Measure how fast and reliably a system responds under load.</p>
-            <ul class="editions" aria-label="Languages of Performance Testing">
-              <li><a href="PerformanceTesting/NotesAI/html/index.html" hreflang="en"><b>English</b><span>8 topics, 4 videos</span></a></li>
-              <li><a href="PerformanceTesting/NotesAI-Sinhala/html/index.html" hreflang="si" lang="si"><b>සිංහල</b><span>පාඩම් 8, වීඩියෝ 4</span></a></li>
+            <ul class="lessons" role="list">
+              <li>
+                <h4 id="PerformanceTesting-lesson-1">Part 1: Fundamentals of Performance Testing</h4>
+                <ul class="editions" aria-labelledby="PerformanceTesting-lesson-1">
+                  <li><a href="PerformanceTesting/NotesAI/html/index.html#part-1" hreflang="en" aria-labelledby="PerformanceTesting-lesson-1 PerformanceTesting-lesson-1-en"><b id="PerformanceTesting-lesson-1-en">English</b><span>8 topics, 4 videos</span></a></li>
+                  <li><a href="PerformanceTesting/NotesAI-Sinhala/html/index.html#part-1" hreflang="si" aria-labelledby="PerformanceTesting-lesson-1 PerformanceTesting-lesson-1-si"><b id="PerformanceTesting-lesson-1-si" lang="si">සිංහල</b><span lang="si">පාඩම් 8, වීඩියෝ 4</span></a></li>
+                </ul>
+              </li>
             </ul>
           </article></li>
-        <li><article class="card" aria-labelledby="SecurityTesting">
+        <li><article class="card" data-subject="SecurityTesting" aria-labelledby="SecurityTesting">
             <h3 id="SecurityTesting">Security Testing</h3>
             <p>Learn how to check whether a web app protects its users and data.</p>
-            <ul class="editions" aria-label="Languages of Security Testing">
-              <li><a href="SecurityTesting/NotesAI/html/index.html" hreflang="en"><b>English</b><span>8 topics, 3 videos</span></a></li>
+            <ul class="lessons" role="list">
+              <li>
+                <h4 id="SecurityTesting-lesson-1">Part 1: Fundamentals of Security Testing</h4>
+                <ul class="editions" aria-labelledby="SecurityTesting-lesson-1">
+                  <li><a href="SecurityTesting/NotesAI/html/index.html#part-1" hreflang="en" aria-labelledby="SecurityTesting-lesson-1 SecurityTesting-lesson-1-en"><b id="SecurityTesting-lesson-1-en">English</b><span>8 topics, 3 videos</span></a></li>
+                </ul>
+              </li>
             </ul>
           </article></li>
       </ul>

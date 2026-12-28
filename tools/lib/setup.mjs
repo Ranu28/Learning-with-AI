@@ -77,3 +77,15 @@ export async function loadSubject(folder = "", language = option("--language") ?
   });
   return { ...config, id, language, words, command: command(folder, language), source, notes, html: path.join(notes, "html"), parts, topics };
 }
+
+export function lessonParts(s) {
+  const seen = new Set();
+  return s.parts.flatMap((folder, index) => {
+    const topics = s.topics.filter(t => t.part === index);
+    if (!topics.length) return [];
+    const number = parseInt(folder, 10);
+    if (seen.has(number)) stop(`${s.command}: two parts start with the number ${number}. Give each part its own number`);
+    seen.add(number);
+    return [{ number, title: s.partTitles?.[number] ?? folder.replace(/^\d+\. /, ""), anchor: `part-${number}`, topics }];
+  });
+}

@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
-import { CACHE, REPO, given, loadSubject, mustExist, option, packages, read } from "./lib/setup.mjs";
+import { CACHE, REPO, given, lessonParts, loadSubject, mustExist, option, packages, read } from "./lib/setup.mjs";
 import { LANGUAGES, withoutJoiner } from "./lib/words.mjs";
 
 const s = await loadSubject(given[0]), SITE = option("--out") ?? s.html, SHOTS = path.join(CACHE, "screenshots", s.id);
@@ -43,10 +43,20 @@ for (const f of pages) {
   });
 }
 
-/* the library dashboard in the repo root must have a button for this website */
+/* lesson part anchors and their placement on the dashboard */
+const parts = lessonParts(s);
+for (const { anchor } of parts) if (!ids["index.html"].includes(anchor)) fail("index.html has no link target for", anchor, `Run: node tools/site.mjs ${s.command}`);
 if (!option("--out")) {
-  const home = path.join(REPO, "index.html"), want = path.relative(REPO, path.join(s.html, "index.html")).split(path.sep).map(encodeURIComponent).join("/");
-  if (!fs.existsSync(home) || !read(home).includes(`href="${want}"`)) fail("the library dashboard (index.html in the repo root) has no button for this website. Run: node tools/library.mjs");
+  const home = path.join(REPO, "index.html"), site = path.relative(REPO, path.join(s.html, "index.html")).split(path.sep).map(encodeURIComponent).join("/");
+  const subject = s.parentSubject ?? path.basename(path.dirname(s.notes));
+  if (!fs.existsSync(home)) fail("the library dashboard is missing. Run: node tools/library.mjs");
+  else {
+    const $ = cheerio.load(read(home));
+    const links = $("article[data-subject]").filter((_, el) => $(el).attr("data-subject") === subject).find("a[href]").map((_, el) => $(el).attr("href")).get();
+    for (const target of s.parentSubject === undefined ? parts.map(({ anchor }) => `${site}#${anchor}`) : [site]) {
+      if (!links.includes(target)) fail(`the library dashboard has no link to ${target} under ${subject}. Run: node tools/library.mjs`);
+    }
+  }
 }
 
 /* every word in the notes must also be on the website */

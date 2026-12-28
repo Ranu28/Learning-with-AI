@@ -11,8 +11,8 @@ Run them from the repo root, in this order. `<SubjectFolder>` is the folder name
 | `node tools\diagrams.mjs <SubjectFolder>` | Draws the diagrams and GIFs from `source\diagrams.py` |
 | `node tools\videos.mjs <SubjectFolder> [video-id]` | Makes the narrated videos from `source\videos.json` and `source\scenes.js` |
 | `node tools\site.mjs <SubjectFolder>` | Builds the `html` folder from the Markdown notes |
-| `node tools\check.mjs <SubjectFolder> [--web]` | Tests links, videos, screen sizes and missing words, then saves screenshots for desktop and phone. A `Note:` is advice, a `FAIL` must be fixed. For a translation, it also lists what the English version has and this one does not. `Check by hand` means that a website blocks programs: open it in a browser, or search for its title. `--web` also tests links to other websites and YouTube. It also fails when the dashboard has no button for this website |
-| `node tools\library.mjs` | Makes the dashboard `index.html` and `README.md` in the repo root from every subject that has a website: one card per subject, a button for each language, and the cards grouped by `area`. Run it after every website build, move or rename |
+| `node tools\library.mjs` | Makes the dashboard `index.html` and `README.md` in the repo root: one card per subject, one row per numbered part or related standalone course, and language buttons on each row. Run it after every website build, move or rename |
+| `node tools\check.mjs <SubjectFolder> [--web]` | Tests links, videos, screen sizes and missing words, then saves screenshots for desktop and phone. Checks that the dashboard links to this part or standalone course under the right subject. A `Note:` is advice, a `FAIL` must be fixed. For a translation, it also lists what the English version has and this one does not. `Check by hand` means that a website blocks programs: open it in a browser, or search for its title. `--web` also tests links to other websites and YouTube |
 
 - Add `--language si` for the Sinhala version of a subject, which is in `NotesAI-Sinhala`. Without it, the tools use the English version in `NotesAI`.
 - `site.mjs` adds a language switch to the top bar when the subject has another language. It links to the same topic, or to the home page when that topic is not translated yet. So after building a new language, build the other languages of that subject again.
@@ -22,6 +22,7 @@ Run them from the repo root, in this order. `<SubjectFolder>` is the folder name
 - All fixed words on a website, such as "Look up a word", are in `lib\words.mjs`, with one block for each language.
 - A message that starts with `STOP:` says exactly what is missing or wrong.
 - `--out <folder>` builds somewhere else, which is useful for a trial.
+- To test the dashboard generator with a sample second part and standalone course, run `node --test tools\library.test.mjs`.
 
 ## Files of a subject
 
@@ -85,6 +86,7 @@ export default ({ line, dashes, dot, block }) => ({
 ```
 
 - `area` is the group on the dashboard, such as Testing or Design. Write it in English and use the same word in every language of the subject. Reuse an area that exists when it fits.
+- Optional: `parentSubject: "PerformanceTesting"` makes this website a standalone course under the Performance Testing card. Use the exact folder name of a top-level subject that already has a website, and the same `area` as that subject. Keep `parentSubject` the same in every language of the course. The row links to the course's home page.
 - `summary` is written in the language of its own edition. The dashboard card shows the English `summary` when the subject has an English version, and the Sinhala one only when it has no English version. Without it, the card uses `description`.
 - `short` is the label on the home page map. Keep it to one to three words.
 - A line in `about` can have links, written as `[text](https://...)`.
@@ -92,7 +94,7 @@ export default ({ line, dashes, dot, block }) => ({
 - `after` is the heading in lower case with hyphens and without punctuation, such as `the-simple-idea` or `සරල-අදහස`. The video goes at the end of that section. `poster` is the second used for the still picture. `videos.mjs` shows when each scene starts, and the times change a little on every run. After the last run, choose a moment in the middle of a scene with a short caption, because the play button covers the lower left corner on the home page.
 - Optional: `doneWell` and `caseStudy` are patterns for heading ids. They change the label of a card to "Done well" or "Case study".
 - Optional: `map` and `progress` change the home page line and the progress bar. The first point of `map` is for topic 1, the second for topic 2, and so on. Without them, the topics appear as steps going up.
-- Optional: `partTitles: { 1: "...", 2: "..." }` gives the parts other names than their folders.
+- Optional: `partTitles: { 1: "...", 2: "..." }` gives the numbered parts other names than their folders. The dashboard uses the English title when that part is available in English and links each language to that part on its website home page. Match parts across languages by keeping their numbers, even when earlier parts are not translated.
 - Optional: `customise($, topic)` can change a page after it is built. Use it only when Markdown is not enough.
 
 ## Diagrams

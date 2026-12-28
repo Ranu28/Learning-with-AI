@@ -3,11 +3,12 @@
 import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
-import { LIB, given, loadSubject, mustExist, option, packages, read, stop } from "./lib/setup.mjs";
+import { LIB, given, lessonParts, loadSubject, mustExist, option, packages, read, stop } from "./lib/setup.mjs";
 import { drawing } from "./lib/art.mjs";
 import { LANGUAGES, withoutJoiner } from "./lib/words.mjs";
 
 const s = await loadSubject(given[0]), { topics, parts, words: w } = s, { labels } = w, sinhala = s.language === "si";
+const lessons = lessonParts(s);
 // The same subject in other languages, for the language switch in the top bar.
 const others = [];
 for (const code of Object.keys(LANGUAGES)) if (code !== s.language && fs.existsSync(path.join(path.dirname(s.notes), LANGUAGES[code].folder, "source", "subject.mjs"))) others.push(await loadSubject(given[0], code));
@@ -236,7 +237,7 @@ const about = [...(s.about ?? []), ...(videos.length ? [w.voice(one)] : []), w.o
 fs.writeFileSync(path.join(OUT, "index.html"), page(brand, s.description, single ? undefined : "home", `<div class="deep"><div class="wrap homehead"><h1>${esc(brand)}</h1><p>${esc(s.intro)}</p><div class="cta"><a class="btn" href="${topics[0].page}">${w.start(topics[0].number)}</a><a class="btn alt" href="terminology.html">${w.openTerms}</a></div></div>
 <nav class="map" aria-label="${w.map}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${at} 100,100"/><polyline points="${at}"/></svg>${onMap.map((t, i) => { const [x, y, side] = map.points[s.map ? t.number - 1 : i] ?? stop(`In subject.mjs, "map" has no point for topic ${t.number}. The first point is for topic 1, the second for topic 2, and so on`); return `<a class="${side}" style="left:${+x.toFixed(2)}%;top:${+y.toFixed(2)}%;--i:${i}" href="${t.page}"><b>${t.number}</b><span${narrow}>${esc(t.short ?? t.title)}</span></a>`; }).join("")}</nav></div>
 <main class="wrap" id="main">
-${parts.map((part, p) => { const group = topics.filter(t => t.part === p); return `<section><h2>${single ? w.theTopics(group.length) : esc(w.part(parseInt(part), s.partTitles?.[parseInt(part)] ?? part.replace(/^\d+\. /, "")))}</h2>${!p && hurry ? `<p>${esc(hurry)}</p>` : ""}${list(group)}</section>`; }).join("\n")}
+${lessons.map(({ number, title, anchor, topics: group }, i) => `<section id="${anchor}"><h2>${single ? w.theTopics(group.length) : esc(w.part(number, title))}</h2>${!i && hurry ? `<p>${esc(hurry)}</p>` : ""}${list(group)}</section>`).join("\n")}
 ${videos.length ? `<section><h2>${w.videos(one)}</h2><p>${w.videosAbout(one)}</p><div class="reel">${videos.map(v => `<a href="${v.topic.page}#${v.anchor}"><div class="fr"><img src="assets/videos/${v.id}.jpg" alt="" width="1280" height="720" loading="lazy"></div>${esc(v.title)} <span>${w.inTopic(w.length(v.seconds), v.topic.number)}</span></a>`).join("")}</div></section>` : ""}
 ${incidents.length ? `<section><h2>${esc(years.length > 1 ? w.years(incidentTitle, years[0], years.at(-1)) : incidentTitle)}</h2><ul class="years">${incidents.map(i => `<li${i.year ? "" : ' class="plain"'}>${i.year ? `<time datetime="${i.year}">${i.year}</time>` : ""}<div><a href="${i.href}">${esc(i.name)}</a><span>${esc(i.lesson)}</span></div></li>`).join("")}</ul></section>` : ""}
 <section class="about"><h2>${w.about}</h2><ul>${about.map(a => `<li>${esc(a).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</li>`).join("")}</ul></section>
